@@ -16,6 +16,7 @@ import '../../domain/category_tree.dart';
 import '../../domain/listing_category.dart';
 // 色与图标已迁至 style 扩展（详细设计 §10.4.1）。
 import '../../domain/listing_category_style.dart';
+import '../../widgets/category_glyph.dart';
 import '../perf/layer_switch_recorder.dart';
 import 'discovery_filter.dart';
 import 'effective_filter.dart';
@@ -833,7 +834,8 @@ class _CategorySectionState extends ConsumerState<_CategorySection> {
               color: color,
               dotColor: dotColor,
               // 二级图标与文字并排（PRD §6.4.2 验收口径）；服务端名优先，本地兜底。
-              icon: nodeIconOf(mid),
+              iconId: midCategoryIconIdOf(mid.id),
+              fallbackIcon: nodeIconOf(mid),
               dense: true,
               onTap: () => _toggleGroup(_leavesOf(mid)),
               onDrill: () => _drillMid(mid),
@@ -1020,7 +1022,8 @@ class _CategoryChip extends StatelessWidget {
     required this.color,
     required this.onTap,
     this.dotColor,
-    this.icon,
+    this.iconId,
+    this.fallbackIcon,
     this.onDrill,
     this.dense = false,
   });
@@ -1031,10 +1034,13 @@ class _CategoryChip extends StatelessWidget {
   final VoidCallback onTap;
   final Color? dotColor;
 
-  /// 二级类目字形（与文字并排，PRD §6.4.2「二级在筛选面板与发布页始终与文字并排」）。
+  /// 二级类目图标 id（与文字并排，PRD §6.4.2「二级在筛选面板与发布页始终与文字并排」）。
   ///
   /// 一级仍用分类色圆点：一级的区分靠色，二级的区分靠字形（二级不持独立色相）。
-  final IconData? icon;
+  final int? iconId;
+
+  /// 资产缺失时的 Material 兜底字形（未登记叶子 / 回滚用）。
+  final IconData? fallbackIcon;
 
   final VoidCallback? onDrill;
 
@@ -1101,11 +1107,12 @@ class _CategoryChip extends StatelessWidget {
         color: foreground,
       ),
     );
-    if (icon != null) {
+    if (iconId != null) {
       return Row(
         children: [
-          Icon(
-            icon,
+          CategoryGlyph(
+            iconId: iconId,
+            fallbackIcon: fallbackIcon,
             size: dense ? 12 : 13,
             color: selected
                 ? Color(AppColors.surface)

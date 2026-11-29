@@ -37,6 +37,7 @@ import '../../domain/listing_category_style.dart';
 import '../../domain/listing_detail.dart';
 import '../../nfr_constants.dart';
 import '../../router/app_router.dart';
+import '../../widgets/category_glyph.dart';
 import '../city/city_selector_sheet.dart';
 import '../detail/post_detail_provider.dart';
 import '../discovery/condition_band.dart';
@@ -1780,8 +1781,12 @@ class _ListingInfoCard extends ConsumerWidget {
     final detailAsync = ref.watch(postDetailProvider(listingId));
     final ListingDetail? detail = detailAsync.asData?.value;
     final ListingCategory? category = detail?.listing.category;
-    // 卡片图标与 Pin 圆心同源：二级 → 一级 → 通用图钉。
+    // 卡片图标与 Pin 圆心同源：叶子 → 二级 → 一级 → 通用图钉。
     // 详情未就绪时 detail 为 null，落到通用图钉（此时文案也在「加载中…」）。
+    final int? cardIconId = midCategoryIconIdFor(
+      leafCategoryId: detail?.leafCategoryId,
+      topCategory: category,
+    );
     final IconData cardIcon =
         l2CategoryIcon(detail?.leafCategoryId) ??
         category?.icon ??
@@ -1817,9 +1822,11 @@ class _ListingInfoCard extends ConsumerWidget {
                 color: category?.color ?? Color(AppColors.border),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                cardIcon,
-                size: 20,
+              child: CategoryGlyph(
+                iconId: cardIconId,
+                fallbackIcon: cardIcon,
+                // 盘径 40，字形占盘 60%（与地图 Pin 同一档）。
+                size: 24,
                 color: Color(AppColors.surface),
               ),
             ),

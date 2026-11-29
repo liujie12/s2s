@@ -21,6 +21,7 @@ import '../../domain/listing.dart';
 import '../../domain/listing_category.dart';
 import '../../domain/listing_category_style.dart';
 import '../../domain/listing_detail.dart';
+import '../../widgets/category_glyph.dart';
 import '../detail/post_detail_provider.dart';
 
 /// 弹出叠点清单并等待用户选择。
@@ -300,9 +301,10 @@ class _OverlapRow extends ConsumerWidget {
         shape: BoxShape.circle,
         border: hollow ? Border.all(color: color, width: 2) : null,
       ),
-      child: Icon(
-        content.icon,
-        size: 19,
+      child: CategoryGlyph(
+        iconId: content.iconId,
+        fallbackIcon: content.fallbackIcon,
+        size: 24,
         color: hollow ? color : Color(AppColors.surface),
       ),
     );
@@ -315,7 +317,8 @@ class _RowContent {
     required this.title,
     required this.subtitle,
     required this.canOpen,
-    this.icon = Icons.place,
+    this.iconId,
+    this.fallbackIcon = Icons.place,
     this.pinColor,
     this.supplyDemand,
     this.completeness,
@@ -370,8 +373,12 @@ class _RowContent {
         return _RowContent(
           title: detail.displayTitle,
           subtitle: parts.join(' · '),
-          // 圆标图标与 Pin 圆心同源：二级 → 一级 → 通用图钉。
-          icon:
+          // 圆标图标与 Pin 圆心同源：叶子 → 二级 → 一级 → 通用图钉。
+          iconId: midCategoryIconIdFor(
+            leafCategoryId: detail.leafCategoryId,
+            topCategory: listing.category,
+          ),
+          fallbackIcon:
               l2CategoryIcon(detail.leafCategoryId) ??
               listing.category.icon,
           pinColor: listing.category.color,
@@ -389,7 +396,11 @@ class _RowContent {
   /// 是否可点（加载中 / 失败 / 已下架都为 false）。
   final bool canOpen;
 
-  final IconData icon;
+  /// 类目图标资产 id（I1 定稿字形）。
+  final int? iconId;
+
+  /// 资产未就绪时的 Material 兜底字形。
+  final IconData fallbackIcon;
 
   /// 分类色（Pin 与圆标共用）；加载态为 null。
   final Color? pinColor;

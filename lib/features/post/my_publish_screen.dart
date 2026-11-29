@@ -43,6 +43,7 @@ import '../../domain/listing_detail.dart';
 import '../../domain/publish_template.dart';
 import '../../domain/route_pair.dart';
 import '../../router/app_router.dart';
+import '../../widgets/category_glyph.dart';
 import '../publish/draft_store.dart';
 import '../publish/publish_form_state.dart';
 import '../publish/publish_screen_args.dart';
@@ -643,6 +644,10 @@ class _MyPostCard extends StatelessWidget {
     final accent = category?.color ?? neutralCategoryColor;
     final deep = category?.deepColor ?? neutralCategoryColor;
     // 二级 → 一级 → 中性：与地图 Pin / 列表卡同一份字形表，三处必须一致。
+    final int? iconId = midCategoryIconIdFor(
+      leafCategoryId: leafId,
+      topCategory: category,
+    );
     final icon = l2CategoryIcon(leafId) ?? category?.icon ?? neutralCategoryIcon;
     final actions = cardActionsFor(item.status);
 
@@ -679,7 +684,12 @@ class _MyPostCard extends StatelessWidget {
                     color: accent.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
-                  child: Icon(icon, size: 22, color: deep),
+                  child: CategoryGlyph(
+                    iconId: iconId,
+                    fallbackIcon: icon,
+                    size: 24,
+                    color: deep,
+                  ),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(

@@ -141,6 +141,12 @@ dependencies:
   geolocator: ^14.0.1
   fluwx: ^6.0.6
 
+  # SVG 渲染（I1 分类图标体系，方案 §P2「flutter_svg + assets/」已定）。
+  #
+  # 分类图标与后续插画均为 SVG：图标走 `assets/icons/category/`，
+  # 由 CategoryGlyph / CategoryIconPictures 统一消费，不再依赖 Material 原厂字形。
+  flutter_svg: ^2.3.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -167,6 +173,14 @@ flutter:
   # included with your application, so that you can use the icons in
   # the material Icons class.
   uses-material-design: true
+
+  # 分类图标资产（I1 / I1b 定稿，Phosphor Icons MIT，经 Iconify 拉取）。
+  #
+  # 文件名即类目 id：一级 `1`–`5`、二级 `101`–`505`、三级叶子 `10101`–`50506`。
+  # 用 id 而不是拼音/英文名做文件名：类目改名时资产无需跟着改，
+  # 而 id 是契约（`post.leaf_category_id`），本来就是稳定键。
+  assets:
+    - assets/icons/category/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -47,7 +47,8 @@ const OUT = path.join(path.dirname(BASE), 'lib', 'design_tokens.dart');
  * 取值 —— 若哪天某张表改成由函数拼装，正则会静默取空，eval 不会。
  *
  * @returns {{SEMANTIC_COLORS:Object, CATEGORY_COLORS:Object, CATEGORY_DEEP:Object,
- *            TYPE_SCALE:Object, SPACING:Object, RADIUS:Object}} 六张真源表
+ *            TYPE_SCALE:Object, SPACING:Object, RADIUS:Object, ELEVATION:Object}}
+ *         七张真源表（ELEVATION 为 annotation-only，不进 FLOAT 计数）
  */
 function loadTokenTables() {
   const figma = {
@@ -57,7 +58,7 @@ function loadTokenTables() {
   const raw = fs.readFileSync(path.join(BASE, 'code.js'), 'utf8');
   const names = [
     'SEMANTIC_COLORS', 'CATEGORY_COLORS', 'CATEGORY_DEEP',
-    'TYPE_SCALE', 'SPACING', 'RADIUS'
+    'TYPE_SCALE', 'SPACING', 'RADIUS', 'ELEVATION'
   ];
   const wrapped = new Function(
     'figma', '__html__',
@@ -158,6 +159,53 @@ function typeScaleBlock(table) {
 }
 
 /**
+ * 把 ELEVATION 的 CSS 阴影串解析成四个数值。
+ *
+ * 为什么产物不直接给 `BoxShadow`：本文件刻意不 import Flutter（见文件头），
+ * 故只导出参数，由消费侧自行组 `BoxShadow`。阴影是 annotation-only Token
+ * （Figma 变量没有阴影类型），因此不算进 FLOAT 计数。
+ *
+ * @param {string} value 真源值，形如 `0 2 8 rgba(31,41,55,0.04)`
+ * @returns {{dx:number,dy:number,blur:number,argb:string,opacity:number}}
+ */
+function parseElevation(value) {
+  const m = /^(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)\s+(\d+(?:\.\d+)?)\s+rgba?\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)$/
+    .exec(String(value).trim());
+  if (!m) throw new Error('非法光影值：' + value);
+  const hex = [m[4], m[5], m[6]]
+    .map((n) => Number(n).toString(16).padStart(2, '0'))
+    .join('')
+    .toUpperCase();
+  return {
+    dx: Number(m[1]),
+    dy: Number(m[2]),
+    blur: Number(m[3]),
+    argb: '0xFF' + hex,
+    opacity: Number(m[7])
+  };
+}
+
+/**
+ * 生成光影常量的 Dart 代码行。
+ *
+ * @param {Object<string,{value:string}>} table 真源光影表
+ * @returns {string} 拼好的 Dart 代码片段
+ */
+function elevationBlock(table) {
+  return Object.keys(table).map((key) => {
+    const e = parseElevation(table[key].value);
+    return '  /// elevation/' + key + '  ·  ' + table[key].value + '\n'
+      + '  static const AppElevationToken ' + toCamel(key) + ' = AppElevationToken(\n'
+      + '    dx: ' + e.dx + ',\n'
+      + '    dy: ' + e.dy + ',\n'
+      + '    blur: ' + e.blur + ',\n'
+      + '    argb: ' + e.argb + ',\n'
+      + '    opacity: ' + e.opacity + ',\n'
+      + '  );\n';
+  }).join('\n');
+}
+
+/**
  * 组装完整的 Dart 产物文本。
  *
  * @param {Object} t loadTokenTables() 的返回值
@@ -173,7 +221,8 @@ function render(t) {
 
   return `// 由 prototype-figma/export-dart-tokens.js 自动生成，请勿手改。
 //
-// 真源是 prototype-figma/code.js 顶部的六张 Token 表（同时也是 Figma Variables
+// 真源是 prototype-figma/code.js 顶部的七张 Token 表（其中 ELEVATION 为
+// annotation-only：Figma Variables 没有阴影类型；其余六张同时是 Figma Variables
 // 集合 "ZhaoYaZhao Tokens" 的来源），改 Token 请改那里再重跑：
 //
 //     node prototype-figma/export-dart-tokens.js
@@ -254,6 +303,47 @@ class AppRadius {
   const AppRadius._();
 
 ${numberBlock(t.RADIUS, 'radius/')}}
+
+/// 一档光影的五个参数。
+///
+/// 刻意不 import Flutter：消费侧自行组 \`BoxShadow\`（用法见 [AppElevation]）。
+class AppElevationToken {
+  const AppElevationToken({
+    required this.dx,
+    required this.dy,
+    required this.blur,
+    required this.argb,
+    required this.opacity,
+  });
+
+  /// 水平偏移，逻辑像素
+  final double dx;
+
+  /// 垂直偏移，逻辑像素
+  final double dy;
+
+  /// 模糊半径，逻辑像素
+  final double blur;
+
+  /// 阴影色（环境冷灰，0xAARRGGBB；不用纯黑，纯黑压浅灰底会发脏）
+  final int argb;
+
+  /// 阴影不透明度（0–1）
+  final double opacity;
+}
+
+/// 光影两档（PRD §1.4.7 卡片 / §6.7 浮层）。annotation-only Token：
+/// Figma 变量没有阴影类型，故只有本表与规范文档承载。
+///
+/// 用法：\`BoxShadow(
+///   color: Color(AppElevation.card.argb).withValues(alpha: AppElevation.card.opacity),
+///   offset: Offset(AppElevation.card.dx, AppElevation.card.dy),
+///   blurRadius: AppElevation.card.blur,
+/// )\`
+class AppElevation {
+  const AppElevation._();
+
+${elevationBlock(t.ELEVATION)}}
 `;
 }
 

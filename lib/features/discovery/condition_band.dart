@@ -14,6 +14,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design_tokens.dart';
 import '../../domain/listing_category_style.dart';
+import '../../widgets/category_glyph.dart';
 import 'condition_slots.dart';
 import 'effective_filter.dart';
 import 'effective_filter_provider.dart';
@@ -394,10 +395,13 @@ class _FilterChip extends StatelessWidget {
     // 持久叶子 chip 补二级图标（R9）：此类 chip 独自承担「当前只筛了这个类目」的
     // 声明 —— 此时地图 Pin 不标名（R8），图标与名字必须同时在场。
     // 意图来源的 chip 没有叶子 ID，保持纯文字（它的文本已是用户原话）。
-    final IconData? categoryIcon =
+    final int? categoryIconId =
         chip.slot == ConditionSlot.category && chip.leafCategoryId != null
-        ? l2CategoryIcon(chip.leafCategoryId)
+        ? midCategoryIconIdOf(chip.leafCategoryId)
         : null;
+    final IconData? categoryIcon = chip.leafCategoryId == null
+        ? null
+        : l2CategoryIcon(chip.leafCategoryId);
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.sm),
       child: Tooltip(
@@ -430,7 +434,7 @@ class _FilterChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (categoryIcon != null)
+                if (categoryIconId != null || categoryIcon != null)
                   Container(
                     width: 18,
                     height: 18,
@@ -438,8 +442,9 @@ class _FilterChip extends StatelessWidget {
                       shape: BoxShape.circle,
                       color: Color(AppColors.primaryLight),
                     ),
-                    child: Icon(
-                      categoryIcon,
+                    child: CategoryGlyph(
+                      iconId: categoryIconId,
+                      fallbackIcon: categoryIcon,
                       // 与筛选面板的二级图标同尺寸（13），两处看起来是同一套图形。
                       size: 13,
                       color: Color(AppColors.primary),

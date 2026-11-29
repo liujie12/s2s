@@ -17,6 +17,7 @@ import 'package:zhaoyazhao/features/category/category_dto.dart';
 import 'package:zhaoyazhao/features/category/category_repository.dart';
 import 'package:zhaoyazhao/features/category/category_tree_provider.dart';
 import 'package:zhaoyazhao/features/publish/category_selector_screen.dart';
+import 'package:zhaoyazhao/widgets/category_glyph.dart';
 
 import '../../support/category_fixtures.dart';
 
@@ -110,10 +111,14 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    // 一级卡片「工作」本就有 Icons.work；二级行「全职招聘」的服务端 icon
-    // 也是 work（V21 迁移口径）⇒ 共 2 枚。改造前二级行只有文字（1 枚），
-    // 故这条断言能识别「icon 名没有进渲染层」。
-    expect(find.byIcon(Icons.work), findsNWidgets(2));
+    // I1 定稿后分类字形走资产：一级「工作」= 资产 1，二级行「全职招聘」= 资产 101。
+    // 改造前二级行只有文字，故这条断言能识别「icon 名没有进渲染层」。
+    final iconIds = tester
+        .widgetList<CategoryGlyph>(find.byType(CategoryGlyph))
+        .map((g) => g.iconId)
+        .toList();
+    expect(iconIds, contains(1), reason: '一级卡片缺「工作」资产');
+    expect(iconIds, contains(101), reason: '二级行缺「全职招聘」资产');
   });
 
   testWidgets('点选叶子 → 面包屑实时回显 → 确认选择 pop 返回叶子 id',

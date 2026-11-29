@@ -1,6 +1,7 @@
 // 由 prototype-figma/export-dart-tokens.js 自动生成，请勿手改。
 //
-// 真源是 prototype-figma/code.js 顶部的六张 Token 表（同时也是 Figma Variables
+// 真源是 prototype-figma/code.js 顶部的七张 Token 表（其中 ELEVATION 为
+// annotation-only：Figma Variables 没有阴影类型；其余六张同时是 Figma Variables
 // 集合 "ZhaoYaZhao Tokens" 的来源），改 Token 请改那里再重跑：
 //
 //     node prototype-figma/export-dart-tokens.js
@@ -234,4 +235,62 @@ class AppRadius {
 
   /// radius/full
   static const double full = 999;
+}
+
+/// 一档光影的五个参数。
+///
+/// 刻意不 import Flutter：消费侧自行组 `BoxShadow`（用法见 [AppElevation]）。
+class AppElevationToken {
+  const AppElevationToken({
+    required this.dx,
+    required this.dy,
+    required this.blur,
+    required this.argb,
+    required this.opacity,
+  });
+
+  /// 水平偏移，逻辑像素
+  final double dx;
+
+  /// 垂直偏移，逻辑像素
+  final double dy;
+
+  /// 模糊半径，逻辑像素
+  final double blur;
+
+  /// 阴影色（环境冷灰，0xAARRGGBB；不用纯黑，纯黑压浅灰底会发脏）
+  final int argb;
+
+  /// 阴影不透明度（0–1）
+  final double opacity;
+}
+
+/// 光影两档（PRD §1.4.7 卡片 / §6.7 浮层）。annotation-only Token：
+/// Figma 变量没有阴影类型，故只有本表与规范文档承载。
+///
+/// 用法：`BoxShadow(
+///   color: Color(AppElevation.card.argb).withValues(alpha: AppElevation.card.opacity),
+///   offset: Offset(AppElevation.card.dx, AppElevation.card.dy),
+///   blurRadius: AppElevation.card.blur,
+/// )`
+class AppElevation {
+  const AppElevation._();
+
+  /// elevation/card  ·  0 2 8 rgba(31,41,55,0.04)
+  static const AppElevationToken card = AppElevationToken(
+    dx: 0,
+    dy: 2,
+    blur: 8,
+    argb: 0xFF1F2937,
+    opacity: 0.04,
+  );
+
+  /// elevation/float  ·  0 2 8 rgba(31,41,55,0.12)
+  static const AppElevationToken float = AppElevationToken(
+    dx: 0,
+    dy: 2,
+    blur: 8,
+    argb: 0xFF1F2937,
+    opacity: 0.12,
+  );
 }

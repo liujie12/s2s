@@ -13,6 +13,7 @@ import 'package:zhaoyazhao/features/discovery/discovery_filter.dart';
 import 'package:zhaoyazhao/features/discovery/effective_filter_provider.dart';
 import 'package:zhaoyazhao/features/discovery/filter_panel.dart';
 import 'package:zhaoyazhao/features/perf/layer_switch_recorder.dart';
+import 'package:zhaoyazhao/widgets/category_glyph.dart';
 
 void main() {
   /// 渲染筛选面板并返回其 Provider 容器。
@@ -129,8 +130,14 @@ void main() {
     await tester.tap(find.byIcon(Icons.chevron_right).at(3));
     await tester.pumpAndSettle();
     expect(find.text('选择子类'), findsOneWidget);
-    // 二级图标与文字并排（PRD §6.4.2 验收口径）：404 宠物相关 → Icons.pets。
-    expect(find.byIcon(Icons.pets), findsWidgets);
+    // 二级图标与文字并排（PRD §6.4.2 验收口径）：404 宠物相关 → 资产 404。
+    // I1 定稿后不再使用 Material 字形，改为断言「取到了 404 的专属资产」。
+    expect(
+      tester
+          .widgetList<CategoryGlyph>(find.byType(CategoryGlyph))
+          .map((g) => g.iconId),
+      contains(404),
+    );
 
     // 点二级「宠物相关」主体：写入该二级下全部叶子（寄养 / 领养 / 用品 / 代遛 / 医疗）。
     // 曾经的缺陷是 _leavesOf 只展开一层，传二级节点得到空集，点了没反应。

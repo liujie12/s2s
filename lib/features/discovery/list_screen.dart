@@ -26,7 +26,9 @@ import '../../domain/listing.dart';
 import '../../domain/listing_category.dart';
 // 色与图标已迁至 style 扩展（详细设计 §10.4.1）。
 import '../../domain/listing_category_style.dart';
+import '../../domain/listing_detail.dart';
 import '../../router/app_router.dart';
+import '../../widgets/category_glyph.dart';
 import '../location/location_center.dart';
 import 'condition_band.dart';
 import 'discovery_filter.dart';
@@ -121,6 +123,18 @@ class ListScreen extends ConsumerWidget {
       );
     }
 
+    /// 封面 403（签名过期）时静默重取一次（I3 D1 定稿③）。
+    ///
+    /// 参数：无 —— 固定作用于当前查询 [query]。
+    /// 返回：无。首次触发 `invalidate`；同一条件再来 403 直接忽略，
+    ///   避免「403 → 重取 → 又 403」的请求循环。
+    void onCoverForbidden() {
+      if (!ref.read(coverResignProvider.notifier).markResigned(query)) {
+        return;
+      }
+      ref.invalidate(searchPagerProvider(query));
+    }
+
     return Scaffold(
       backgroundColor: Color(AppColors.background),
       appBar: _buildAppBar(context),
@@ -158,6 +172,7 @@ class ListScreen extends ConsumerWidget {
               query,
               fallback: fallback,
               onChangeCenter: () => openFilter(locationView: true),
+              onCoverForbidden: onCoverForbidden,
             ),
           ),
         ],
@@ -179,31 +194,47 @@ class ListScreen extends ConsumerWidget {
     SearchQuery query, {
     SearchPageState? fallback,
     required VoidCallback onChangeCenter,
+    required VoidCallback onCoverForbidden,
   }) {
-    if (async.hasError && !async.isLoading) {
+    final page = async.asData?.value ?? fallback;
+    // 首屏失败（无任何可展示数据）才整屏报错；刷新失败但有旧数据时保留列表，
+    // 只在顶部加一条可点击重试的提示条 —— 把已看到的卡片清掉是更糟的体验。
+    if (async.hasError && !async.isLoading && page == null) {
       return _LoadFailedState(
         onRetry: () => ref.invalidate(searchPagerProvider(query)),
       );
     }
-    final page = async.asData?.value ?? fallback;
     if (page == null) {
-      return const Center(child: CircularProgressIndicator());
+      // 首屏用骨架而不是转圈：转圈会把「慢」感知成「卡」（详设 §15.3）。
+      return const _ListingSkeletonList();
     }
     if (page.items.isEmpty) {
       // 空态只在本轮已返回时给：否则会把「还在刷新」误读成「没有内容」。
       return async.asData != null
           ? _EmptyState(onChangeCenter: onChangeCenter)
-          : const Center(child: CircularProgressIndicator());
+          : const _ListingSkeletonList();
     }
     final list = _ListingList(
       cards: page.items,
       hasMore: page.hasMore,
       isLoadingMore: page.isLoadingMore,
       moreError: page.moreError,
+      onCoverForbidden: onCoverForbidden,
       // 读 notifier 而非 watch：翻页是命令、不是渲染输入。
       onLoadMore: () =>
           ref.read(searchPagerProvider(query).notifier).loadMore(),
     );
+    // 刷新失败但旧结果还在：顶部一条可点重试的提示，列表保持可见。
+    if (async.hasError && !async.isLoading) {
+      return Column(
+        children: [
+          _StaleBanner(
+            onRetry: () => ref.invalidate(searchPagerProvider(query)),
+          ),
+          Expanded(child: list),
+        ],
+      );
+    }
     if (async.asData == null) {
       return Column(
         children: [
@@ -360,6 +391,7 @@ class _ListingList extends StatelessWidget {
     required this.isLoadingMore,
     required this.moreError,
     required this.onLoadMore,
+    required this.onCoverForbidden,
   });
 
   final List<PostCardDto> cards;
@@ -367,6 +399,9 @@ class _ListingList extends StatelessWidget {
   final bool isLoadingMore;
   final Object? moreError;
   final VoidCallback onLoadMore;
+
+  /// 封面 403（签名过期）回调：由 [ListScreen] 做「每条件一次」去重后重取。
+  final VoidCallback onCoverForbidden;
 
   @override
   Widget build(BuildContext context) {
@@ -396,7 +431,10 @@ class _ListingList extends StatelessWidget {
               onRetry: onLoadMore,
             );
           }
-          return _ListingCard(card: cards[i]);
+          return _ListingCard(
+            card: cards[i],
+            onCoverForbidden: onCoverForbidden,
+          );
         },
       ),
     );
@@ -466,14 +504,42 @@ class _LoadMoreRow extends StatelessWidget {
   }
 }
 
-/// 列表卡片（PRD §6.4.3）。
+/// 卡片图位宽高比。J38 只允许 1:1 / 4:3 / 16:9，列表通栏取最宽的 16:9
+/// （390 宽屏 → 358×201）。与 I2 设计稿（2026-11-29）冻结值一致。
+const double _kCardCoverAspect = 16 / 9;
+
+/// 卡片按下时的遮罩不透明度。只做视觉，时长与缓动由 I4 的 AppMotion 接管。
+const double _kCardPressOverlayAlpha = 0.04;
+
+/// 卡片光影（elevation/card）。参数取自 Token 真源 [AppElevation]，不写字面值。
+///
+/// 返回：可直接用于 [BoxDecoration.boxShadow] 的阴影列表。
+List<BoxShadow> _cardShadows() {
+  return [
+    BoxShadow(
+      color: Color(
+        AppElevation.card.argb,
+      ).withValues(alpha: AppElevation.card.opacity),
+      offset: Offset(AppElevation.card.dx, AppElevation.card.dy),
+      blurRadius: AppElevation.card.blur,
+    ),
+  ];
+}
+
+/// 列表卡片（PRD §6.4.3；I2 设计稿 2026-11-29）。
+///
+/// 结构：16:9 图位通栏 + 44 分类徽标 + 定高槽位。图位无封面时用同高的
+/// 「主色浅底 + 类目字形」头图，有图 / 无图混排不塌陷（I0 定稿补偿项 C-1）。
 ///
 /// 数据来自 `/posts/search` 的 `PostCard`：距离由服务端算好随卡片下发
 /// （`distance_m`，2026-10-08 起一律下发），故本卡不必再持有基准中心。
 class _ListingCard extends StatelessWidget {
-  const _ListingCard({required this.card});
+  const _ListingCard({required this.card, required this.onCoverForbidden});
 
   final PostCardDto card;
+
+  /// 封面 403 回调（签名过期重签用），透传给 [_CardCover]。
+  final VoidCallback onCoverForbidden;
 
   @override
   Widget build(BuildContext context) {
@@ -482,6 +548,10 @@ class _ListingCard extends StatelessWidget {
     final ListingCategory? category = topCategoryOf(card.leafCategoryId ?? -1);
     final SupplyDemand supplyDemand = supplyDemandFromApi(card.type);
     final String? priceLabel = formatPriceLabel(card.price, card.priceUnit);
+    // 数字价与单位分开渲染（22 / 11）是为了 G3 的层级比；文案仍由
+    // formatPriceLabel 唯一拼装，这里只按首个空格切开，不另写格式化规则。
+    final List<String> priceParts =
+        priceLabel?.split(' ') ?? const <String>[];
     final String? age = card.publishAt == null
         ? null
         : formatRelativeAge(card.publishAt!);
@@ -493,81 +563,583 @@ class _ListingCard extends StatelessWidget {
       if (category != null) category.label,
       supplyDemand.label,
     ];
+    final CompletenessLevel completeness = CompletenessLevel.fromApi(
+      card.completenessLevel,
+    );
 
-    return GestureDetector(
+    return _PressableCard(
       onTap: () => context.push('/detail/${card.id}'),
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        margin: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
-        ),
-        padding: const EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: Color(AppColors.surface),
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _CategoryBadge(
-              category: category,
-              supplyDemand: supplyDemand,
-              leafCategoryId: card.leafCategoryId,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _CardCover(
+            card: card,
+            category: category,
+            onForbidden: onCoverForbidden,
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.md,
+              AppSpacing.md,
+              AppSpacing.lg,
+              AppSpacing.lg,
             ),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    card.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: AppTypeScale.body.size,
-                      fontWeight: FontWeight.w600,
-                      color: Color(AppColors.textPrimary),
-                      height: 1.35,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _CategoryBadge(
+                  category: category,
+                  supplyDemand: supplyDemand,
+                  leafCategoryId: card.leafCategoryId,
+                ),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // 标题槽位定高 40（2 行 × 20）：长标题不把下方元素推走（J15）。
+                      SizedBox(
+                        height: 40,
+                        child: Text(
+                          card.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: AppTypeScale.h3.size,
+                            fontWeight: FontWeight.w600,
+                            color: Color(AppColors.textPrimary),
+                            height: 20 / 15,
+                          ),
+                        ),
+                      ),
+                      // 价格槽位定高 32：数字价与「面议」同高，切换不跳版。
+                      SizedBox(
+                        height: 32,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(
+                              priceParts.isEmpty ? '面议' : priceParts.first,
+                              style: TextStyle(
+                                fontSize: AppTypeScale.h1.size,
+                                fontWeight: FontWeight.w600,
+                                // 价格用强调色而非分类色：分类色已由左侧徽标
+                                // 承担，两处同色会让价格读成分类的附属信息。
+                                color: Color(AppColors.accent),
+                              ),
+                            ),
+                            if (priceParts.length > 1) ...[
+                              const SizedBox(width: AppSpacing.xs),
+                              Text(
+                                priceParts.skip(1).join(' '),
+                                style: TextStyle(
+                                  fontSize: AppTypeScale.caption.size,
+                                  color: Color(AppColors.textSecondary),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                      ),
+                      // 元信息槽位定高 16。
+                      SizedBox(
+                        height: 16,
+                        child: Text(
+                          meta.join(' · '),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: AppTypeScale.caption.size,
+                            color: Color(AppColors.textSecondary),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      SizedBox(
+                        height: 16,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                // 面包屑本应两级（PRD §6.4.3），二级分类属
+                                // §7.4.1 模板字段，尚未建模。先出一级，
+                                // 二级到位后在此处补 ' / 二级名'。
+                                breadcrumb.join(' · '),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: AppTypeScale.caption.size,
+                                  color: Color(AppColors.textSecondary),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: AppSpacing.sm),
+                            _CompletenessTag(level: completeness),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 可按下卡片：整卡命中 + 按下时覆盖 4% 环境冷灰（I2 交付判据：100% 有反馈）。
+///
+/// 用 [StatefulWidget] 而不是 InkWell 的原因：卡内是图片 + 自定义圆角容器，
+/// 水波纹会被裁掉或压在图片下看不见；覆盖层能同时作用于图片与文字。
+class _PressableCard extends StatefulWidget {
+  const _PressableCard({required this.child, required this.onTap});
+
+  /// 卡片内容。
+  final Widget child;
+
+  /// 点击回调（跳详情）。
+  final VoidCallback onTap;
+
+  @override
+  State<_PressableCard> createState() => _PressableCardState();
+}
+
+class _PressableCardState extends State<_PressableCard> {
+  /// 当前是否处于按下态。
+  bool _pressed = false;
+
+  /// 切换按下态；值未变化时跳过重建。
+  ///
+  /// 参数：[pressed] 新的按下态。
+  /// 返回：无。
+  void _setPressed(bool pressed) {
+    if (_pressed == pressed) return;
+    setState(() => _pressed = pressed);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        onTapDown: (_) => _setPressed(true),
+        onTapUp: (_) => _setPressed(false),
+        onTapCancel: () => _setPressed(false),
+        child: Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: Color(AppColors.surface),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            boxShadow: _cardShadows(),
+          ),
+          child: Stack(
+            children: [
+              widget.child,
+              if (_pressed)
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: ColoredBox(
+                      color: Color(AppColors.textPrimary).withValues(
+                        alpha: _kCardPressOverlayAlpha,
+                      ),
                     ),
                   ),
-                  if (priceLabel != null) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      priceLabel,
-                      style: TextStyle(
-                        fontSize: AppTypeScale.body.size,
-                        fontWeight: FontWeight.w600,
-                        // 价格用强调色而非分类色：分类色已由左侧色块承担，
-                        // 两处同色会让价格看起来只是分类的附属信息。
-                        color: Color(AppColors.accent),
-                      ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 卡片图位：有封面加载网络图，无封面 / 加载中 / 失败都回落同高头图。
+///
+/// 有状态的原因只为一件事：**图片失败最多自动重试 1 次**（I3 D1 ⑤），
+/// 重试靠换 [ValueKey] 重建 [Image] 实现 —— 不能改 URL 参数，那会破坏
+/// OSS 签名（`x-oss-process` 已参与签名，拼接即 403）。
+class _CardCover extends StatefulWidget {
+  const _CardCover({
+    required this.card,
+    required this.category,
+    required this.onForbidden,
+  });
+
+  /// 列表卡片数据。
+  final PostCardDto card;
+
+  /// 一级大类；null = 分类树版本落后。
+  final ListingCategory? category;
+
+  /// 403（签名过期）回调，由上层按「每个查询条件一次」去重。
+  final VoidCallback onForbidden;
+
+  @override
+  State<_CardCover> createState() => _CardCoverState();
+}
+
+class _CardCoverState extends State<_CardCover> {
+  /// 重建计数：自增即换 Key，触发一次重新请求。
+  int _attempt = 0;
+
+  /// 是否已用掉自动重试。
+  bool _retried = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget placeholder = _CoverPlaceholder(
+      category: widget.category,
+      leafCategoryId: widget.card.leafCategoryId,
+    );
+    final String? url = widget.card.coverUrl;
+    // 只认 http(s)：契约允许历史数据是 OSS 对象键，交给 Image.network 会抛
+    // 「无法解析 URI」，这里显性降级为占位而不是让卡片崩掉。
+    final bool loadable = url != null &&
+        (url.startsWith('http://') || url.startsWith('https://'));
+    return AspectRatio(
+      aspectRatio: _kCardCoverAspect,
+      child: !loadable
+          ? placeholder
+          : Image.network(
+              url,
+              // 失败重试时换 Key 才重建图片流；URL 本身必须原样（签名不可改）。
+              key: ValueKey<String>('cover:$url#$_attempt'),
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+              errorBuilder: (context, error, stackTrace) {
+                _handleLoadError(error);
+                return const _CoverFailedPlaceholder();
+              },
+              frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                if (wasSynchronouslyLoaded || frame != null) return child;
+                return const _CoverSkeleton();
+              },
+            ),
+    );
+  }
+
+  /// 图片加载失败分流：403 走静默重签，其余自动重试 1 次后落失败占位。
+  ///
+  /// 参数：[error] 图片流抛出的错误。
+  /// 返回：无。
+  void _handleLoadError(Object error) {
+    if (error is NetworkImageLoadException && error.statusCode == 403) {
+      // 签名过期：交给上层重取一次（同条件去重）。不在本帧直接调用，
+      // 因为 errorBuilder 在构建/布局期执行，就地改 Provider 会报错。
+      WidgetsBinding.instance.addPostFrameCallback((_) => widget.onForbidden());
+      return;
+    }
+    if (_retried) {
+      return;
+    }
+    _retried = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      setState(() => _attempt++);
+    });
+  }
+}
+
+/// 封面加载失败占位（I3 ⑤/⑥）。
+///
+/// 与 [_CoverPlaceholder]（「待补封面」）**必须区分文案与色相**：网络/签名坏了
+/// 不等于这条没图，混写会让用户误判供给质量，或对着「没图」反复刷新。
+class _CoverFailedPlaceholder extends StatelessWidget {
+  const _CoverFailedPlaceholder();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        // 由语义色派生浅底（与 _StaleBanner 同法），不新增字面色值。
+        color: Color(AppColors.error).withValues(alpha: 0.06),
+        border: Border(
+          top: BorderSide(color: Color(AppColors.error), width: 4),
+        ),
+      ),
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.broken_image_outlined,
+              size: 56,
+              color: Color(AppColors.errorText),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Text(
+              '封面加载失败',
+              style: TextStyle(
+                fontSize: AppTypeScale.small.size,
+                fontWeight: FontWeight.w600,
+                color: Color(AppColors.errorText),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 无图头图（C-1）：主色浅底 + 4px 主色顶边 + 56px 类目字形 + 12px 文案。
+class _CoverPlaceholder extends StatelessWidget {
+  const _CoverPlaceholder({
+    required this.category,
+    required this.leafCategoryId,
+  });
+
+  /// 一级大类；null 时走中性字形。
+  final ListingCategory? category;
+
+  /// 叶子类目 ID，用于取「叶子 → 二级 → 一级」字形。
+  final int? leafCategoryId;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Color(AppColors.primaryLight),
+        border: Border(
+          top: BorderSide(color: Color(AppColors.primary), width: 4),
+        ),
+      ),
+      child: Center(
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            CategoryGlyph(
+              iconId: midCategoryIconIdFor(
+                leafCategoryId: leafCategoryId,
+                topCategory: category,
+              ),
+              fallbackIcon:
+                  l2CategoryIcon(leafCategoryId) ??
+                  category?.icon ??
+                  Icons.place,
+              size: 56,
+              color: Color(AppColors.primaryDark),
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Text(
+              '待补封面',
+              style: TextStyle(
+                fontSize: AppTypeScale.small.size,
+                fontWeight: FontWeight.w600,
+                color: Color(AppColors.primaryDark),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 封面加载中的骨架块（与真实图位同尺寸，落图不跳动）。
+class _CoverSkeleton extends StatelessWidget {
+  const _CoverSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return const ColoredBox(color: Color(AppColors.border));
+  }
+}
+
+/// 完整度三档小标（与详情页同一映射，不另建色表）。
+class _CompletenessTag extends StatelessWidget {
+  const _CompletenessTag({required this.level});
+
+  /// 完整度档位。
+  final CompletenessLevel level;
+
+  @override
+  Widget build(BuildContext context) {
+    final (int dot, int textColor) = switch (level) {
+      CompletenessLevel.green => (AppColors.success, AppColors.successText),
+      CompletenessLevel.yellow => (AppColors.warning, AppColors.warningText),
+      CompletenessLevel.red => (AppColors.error, AppColors.errorText),
+    };
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 6,
+          height: 6,
+          decoration: BoxDecoration(color: Color(dot), shape: BoxShape.circle),
+        ),
+        const SizedBox(width: AppSpacing.xs),
+        Text(
+          level.label,
+          style: TextStyle(
+            fontSize: AppTypeScale.caption.size,
+            color: Color(textColor),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 首屏骨架（3 卡）：几何与真实卡一致，数据落位时不跳动（J42）。
+class _ListingSkeletonList extends StatelessWidget {
+  const _ListingSkeletonList();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      // 骨架期不允许滚动：滚动到不存在的卡片会让用户以为内容在闪。
+      physics: const NeverScrollableScrollPhysics(),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+      itemCount: 3,
+      itemBuilder: (context, index) => const _SkeletonCard(),
+    );
+  }
+}
+
+/// 单张骨架卡：图位 + 徽标 + 标题两行 + 价格 + 元信息。
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        0,
+        AppSpacing.lg,
+        AppSpacing.sm,
+      ),
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: Color(AppColors.surface),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          boxShadow: _cardShadows(),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const AspectRatio(
+              aspectRatio: _kCardCoverAspect,
+              child: ColoredBox(color: Color(AppColors.border)),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                AppSpacing.md,
+                AppSpacing.lg,
+                AppSpacing.lg,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: Color(AppColors.border),
+                      shape: BoxShape.circle,
                     ),
-                  ],
-                  if (meta.isNotEmpty) ...[
-                    const SizedBox(height: AppSpacing.xs),
-                    Text(
-                      meta.join(' · '),
-                      style: TextStyle(
-                        fontSize: AppTypeScale.caption.size,
-                        color: Color(AppColors.textSecondary),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    // 面包屑本应两级（PRD §6.4.3），二级分类属 §7.4.1 模板字段，
-                    // 尚未建模。先出一级，二级到位后在此处补 ' / 二级名'。
-                    breadcrumb.join(' · '),
-                    style: TextStyle(
-                      fontSize: AppTypeScale.caption.size,
-                      color: Color(AppColors.textPlaceholder),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _SkeletonBar(widthFactor: 0.86),
+                        SizedBox(height: AppSpacing.sm),
+                        _SkeletonBar(widthFactor: 0.62),
+                        SizedBox(height: AppSpacing.md),
+                        _SkeletonBar(widthFactor: 0.38, height: 24),
+                        SizedBox(height: AppSpacing.md),
+                        _SkeletonBar(widthFactor: 0.54),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 骨架条（宽度按可用宽度比例，避免写死像素）。
+class _SkeletonBar extends StatelessWidget {
+  const _SkeletonBar({required this.widthFactor, this.height = 12});
+
+  /// 占可用宽度的比例（0–1）。
+  final double widthFactor;
+
+  /// 条高，默认 12。
+  final double height;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: FractionallySizedBox(
+        widthFactor: widthFactor,
+        child: Container(
+          height: height,
+          decoration: BoxDecoration(
+            color: Color(AppColors.border),
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 刷新失败但列表还在时的提示条：保留已加载卡，点击重试（不清屏）。
+class _StaleBanner extends StatelessWidget {
+  const _StaleBanner({required this.onRetry});
+
+  /// 重试回调。
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Color(AppColors.warning).withValues(alpha: 0.12),
+      child: InkWell(
+        onTap: onRetry,
+        child: SizedBox(
+          height: 44,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                Icons.wifi_off,
+                size: 16,
+                color: Color(AppColors.warningText),
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                '网络不可用 · 显示上次内容，点击重试',
+                style: TextStyle(
+                  fontSize: AppTypeScale.caption.size,
+                  color: Color(AppColors.warningText),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -642,15 +1214,20 @@ class _CategoryBadge extends StatelessWidget {
         color: isSupply && accent != null
             ? accent
             : Color(AppColors.background),
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        // 圆形底盘（I2 设计稿：与地图 Pin / 详情圆标同一形状语言）。
+        borderRadius: BorderRadius.circular(AppRadius.full),
         border: isSupply && accent != null
             ? null
             : Border.all(color: accent ?? Color(AppColors.border), width: 1.5),
       ),
-      child: Icon(
-        // 二级 → 一级 → 通用图钉（分类树落后时的三级降级，与地图 Pin 同序）。
-        l2CategoryIcon(leafCategoryId) ?? category?.icon ?? Icons.place,
-        size: 22,
+      child: CategoryGlyph(
+        // 叶子 → 二级 → 一级（分类树落后时的三级降级，与地图 Pin 同序）。
+        iconId: midCategoryIconIdFor(
+          leafCategoryId: leafCategoryId,
+          topCategory: category,
+        ),
+        fallbackIcon: l2CategoryIcon(leafCategoryId) ?? category?.icon ?? Icons.place,
+        size: 24,
         // 需求态/中性态用深色：分类原色在浅灰底上对比度不足
         // （design_tokens.dart:74）。
         color: isSupply && accent != null

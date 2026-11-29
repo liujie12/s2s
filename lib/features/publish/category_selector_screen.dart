@@ -375,9 +375,10 @@ class _TopCard extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(
-              category?.icon ?? neutralCategoryIcon,
-              size: 20,
+            CategoryGlyph(
+              iconId: midCategoryIconIdOf(node.id),
+              fallbackIcon: category?.icon ?? neutralCategoryIcon,
+              size: 24,
               color: active ? Colors.white : iconColor,
             ),
             const SizedBox(height: 4),
@@ -434,13 +435,12 @@ class _MidColumn extends StatelessWidget {
                         : Colors.transparent,
                   ),
                   const SizedBox(width: 8),
-                  // 二级图标与文字并排（PRD §6.4.2 验收口径）：
-                  // 服务端 `icon` 名优先，本地二级映射兜底（nodeIconOf）；
-                  // 宠物族等无贴切字形的走自绘（CategoryGlyph）。
+                  // 二级图标与文字并排（PRD §6.4.2 验收口径）。
+                  // I1 定稿后字形统一取二级资产，Material 仅作资产缺失时的兜底。
                   CategoryGlyph(
-                    name: nodeIconName(node),
-                    icon: nodeIconOf(node),
-                    size: 18,
+                    iconId: midCategoryIconIdOf(node.id),
+                    fallbackIcon: nodeIconOf(node),
+                    size: 20,
                     color: active
                         ? Color(AppColors.primary)
                         : Color(AppColors.textSecondary),
@@ -509,12 +509,12 @@ class _LeafColumn extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
                 children: [
-                  // 叶子图标：三级是图标定稿的主战场（宠物/车辆等族的自绘都在这一层），
-                  // 不给图标会出现「名称列表 + 一级图标」的断层。
+                  // 叶子图标：I1b 已为 122 个叶子全量出图，直接取自身资产；
+                  // 未登记的新叶子回落所属二级字形（`categoryIconIdOf` 内部完成）。
                   CategoryGlyph(
-                    name: nodeIconName(node),
-                    icon: nodeIconOf(node),
-                    size: 18,
+                    iconId: categoryIconIdOf(node.id),
+                    fallbackIcon: nodeIconOf(node),
+                    size: 24,
                     color: active
                         ? Color(AppColors.primary)
                         : Color(AppColors.textSecondary),

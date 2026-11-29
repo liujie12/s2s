@@ -18,6 +18,7 @@ import '../../design_tokens.dart';
 import '../../domain/listing_category.dart';
 import '../../domain/listing_category_style.dart';
 import '../../nfr_constants.dart';
+import '../../widgets/category_glyph.dart';
 import 'clustering/marker_builder.dart';
 import 'marker_label_layout.dart';
 
@@ -110,6 +111,46 @@ class _MarkerLayerState extends State<MarkerLayer> {
   /// >1 一律不判点击：捏合缩放期间位移必然超过阈值，本就不会命中；
   /// 但第二根手指抬起时若按单指判点击，会在地图缩放收尾处误报一次选中。
   int _activePointers = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _warmCategoryIcons();
+  }
+
+  @override
+  void didUpdateWidget(MarkerLayer oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.markers, widget.markers)) _warmCategoryIcons();
+  }
+
+  /// 预热本帧 Marker 会用到的类目矢量图（白色＝资源态、分类色＝需求态）。
+  ///
+  /// 为什么在 State 里预热而不是在 paint 里同步解析：SVG 解析只有异步 API，
+  /// 放进 paint 会变成「每个 Marker 每帧解析一次」；预热后按 (id, 颜色) 复用，
+  /// 解析完成由 [CategoryIconPictures.revision] 直接驱动本层重绘。
+  void _warmCategoryIcons() {
+    final Set<int?> ids = <int?>{};
+    final Set<Color> colors = <Color>{
+      Color(AppColors.surface),
+      neutralCategoryColor,
+    };
+    for (final MapMarker marker in widget.markers) {
+      ids.add(
+        midCategoryIconIdFor(
+          // 聚合簇只有配色与数字，不带二级信息（见 MapMarker 文档）。
+          leafCategoryId: switch (marker) {
+            SinglePointMarker() => marker.leafCategoryId,
+            StackMarker() => marker.leafCategoryId,
+            ClusterMarker() => null,
+          },
+          topCategory: marker.topCategory,
+        ),
+      );
+      colors.add(marker.topCategory?.color ?? neutralCategoryColor);
+    }
+    CategoryIconPictures.warmUp(ids, colors);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -304,7 +345,9 @@ class _MarkerPainter extends CustomPainter {
     required this.labels,
     required this.supplyDemandById,
     required this.selectedListingId,
-  });
+    // 类目矢量图是异步解析的：就绪后自增版本号，直接驱动本层重绘，
+    // 不必让外层 setState 重建整棵 Marker 树。
+  }) : super(repaint: CategoryIconPictures.revision);
 
   final List<MapMarker> markers;
   final List<MarkerLabelPlacement> labels;
@@ -421,12 +464,16 @@ class _MarkerPainter extends CustomPainter {
     final category = marker.topCategory;
     // 同 _paintCluster：查不到大类时降级为中性配色，Pin 仍然画出来。
     final Color pinColor = category?.color ?? neutralCategoryColor;
-    // 圆心字形按**二级**取（PRD §6.4.2 二级图标映射表，2026-10-28）：
+    // 圆心字形按「叶子 → 二级 → 一级」取（I1 定稿后叶子也有独立字形）：
     // 一级只有 5 个字形，同族 3–5 个二级共用一个时，密集处读不出「这一片在租什么」。
-    // 两级都查不到才用中性图标 —— 顺序不能反过来，否则一级字形会盖住二级。
+    // 三级都查不到才用中性图标 —— 顺序不能反过来，否则一级字形会盖住二级。
     final IconData pinIcon = category == null
         ? neutralCategoryIcon
         : l2CategoryIcon(marker.leafCategoryId) ?? category.icon;
+    final int? pinIconId = midCategoryIconIdFor(
+      leafCategoryId: marker.leafCategoryId,
+      topCategory: category,
+    );
     final isSelected = marker.listingId == selectedListingId;
     final double diameter = isSelected
         ? kSelectedMarkerDiameter
@@ -445,6 +492,7 @@ class _MarkerPainter extends CustomPainter {
       center,
       diameter: diameter,
       color: pinColor,
+      iconId: pinIconId,
       icon: pinIcon,
       isSupply: isSupply,
       isSelected: isSelected,
@@ -494,6 +542,10 @@ class _MarkerPainter extends CustomPainter {
     final IconData pinIcon = category == null
         ? neutralCategoryIcon
         : l2CategoryIcon(marker.leafCategoryId) ?? category.icon;
+    final int? pinIconId = midCategoryIconIdFor(
+      leafCategoryId: marker.leafCategoryId,
+      topCategory: category,
+    );
     assert(
       supplyDemandById.containsKey(marker.representativeId),
       '${marker.representativeId} 不在 supplyDemandById 内，markers 与该表不是同一批数据',
@@ -506,6 +558,7 @@ class _MarkerPainter extends CustomPainter {
       center,
       diameter: diameter,
       color: pinColor,
+      iconId: pinIconId,
       icon: pinIcon,
       isSupply: isSupply,
       isSelected: isSelected,
@@ -525,7 +578,8 @@ class _MarkerPainter extends CustomPainter {
   /// - [center] Pin 圆心；
   /// - [diameter] 直径（40 或选中 48）；
   /// - [color] 分类色（查不到时中性色）；
-  /// - [icon] 圆心字形（二级优先）；
+  /// - [iconId] 类目图标资产 id（I1 定稿字形）；
+  /// - [icon] 资产未就绪 / 未登记时的 Material 兜底字形；
   /// - [isSupply] 资源＝实心 / 需求＝空心；
   /// - [isSelected] 是否选中（画阴影）。
   void _paintPinBody(
@@ -533,6 +587,7 @@ class _MarkerPainter extends CustomPainter {
     Offset center, {
     required double diameter,
     required Color color,
+    required int? iconId,
     required IconData icon,
     required bool isSupply,
     required bool isSelected,
@@ -563,14 +618,29 @@ class _MarkerPainter extends CustomPainter {
       );
     }
 
-    // 图标边长＝直径 × 0.5（PRD §6.4.2 配色规则）。
-    _paintIcon(
-      canvas,
+    // 高德式 2px 白环（I1 §五）：贴在盘外缘，保证 Pin 与底图路网、相邻 Pin 分离。
+    canvas.drawCircle(
       center,
-      icon: icon,
-      size: diameter * 0.5,
-      color: isSupply ? Color(AppColors.surface) : color,
+      radius + 1,
+      Paint()
+        ..color = const Color(AppColors.surface)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2,
     );
+
+    // 字形占盘 60%（设计 §五 54–58%，取 40→24 / 48→28 的可整除档）。
+    final double glyphSize = diameter * 0.6;
+    final Color glyphColor = isSupply ? Color(AppColors.surface) : color;
+    // 矢量图未就绪时不画空白：退回 Material 兜底，避免首帧出现「无字形的圆」。
+    if (!CategoryIconPictures.paint(
+      canvas,
+      iconId,
+      center,
+      glyphSize,
+      glyphColor,
+    )) {
+      _paintIcon(canvas, center, icon: icon, size: glyphSize, color: glyphColor);
+    }
   }
 
   /// 需求态 ? 角标（右上，不占圆心 —— 圆心已被分类图标占用，PRD §6.4.2）。

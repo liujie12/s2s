@@ -442,6 +442,38 @@ class SearchQuery {
       );
 }
 
+/// 已用过「403 静默换签」的查询集合（I3 D1 定稿③）。
+///
+/// **为什么要记在 Provider 而不是 Widget 里**：一张列表有 20 张封面，过期时几乎
+/// 同时 403；若各自触发重取，就是 20 次重复请求。集合按 [SearchQuery] 值相等去重，
+/// 同一条件只在第一次 403 时重取一次。
+///
+/// **为什么只增不减**：403 的成因是签名过期，重取一次即恢复；若重取后仍 403
+/// （对象被删、URL 仍被引用），再重取只会变成请求循环。用户改条件或换中心后
+/// 是新的 [SearchQuery]，自然重新享有一次机会。
+class CoverResignNotifier extends Notifier<Set<SearchQuery>> {
+  @override
+  Set<SearchQuery> build() => const <SearchQuery>{};
+
+  /// 登记该查询已用掉一次换签机会。
+  ///
+  /// 参数：[query] 出错的查询条件。
+  /// 返回：true = 首次（调用方应触发一次重取）；false = 已用过，忽略。
+  bool markResigned(SearchQuery query) {
+    if (state.contains(query)) {
+      return false;
+    }
+    state = {...state, query};
+    return true;
+  }
+}
+
+/// 封面 403 换签去重记录。
+final coverResignProvider =
+    NotifierProvider<CoverResignNotifier, Set<SearchQuery>>(
+  CoverResignNotifier.new,
+);
+
 /// 单页检索结果（内部中间态，对外暴露的是 [SearchPageState]）。
 ///
 /// 2026-10-08 起**双选只走一次查询**（契约 `post_type` 扩为 1–2 个，服务端以

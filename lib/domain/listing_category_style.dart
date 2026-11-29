@@ -321,3 +321,116 @@ Color get neutralCategoryColor => Color(AppColors.textSecondary);
 ///
 /// `help_outline` 而非某个分类图标：同上，要让「未知」看起来就是未知。
 const IconData neutralCategoryIcon = Icons.help_outline;
+
+/// 类目 ID → 图标资产 id，**叶子优先**（I1b 全量 152 枚字形）。
+///
+/// 优先级：叶子自身 → 所属二级 → 所属一级。三者都没有（服务端新增了未登记的
+/// 类目）返回 null，渲染层显性降级为 [neutralCategoryIcon] —— 与 [nodeIconOf]
+/// 同取向：兜底成某个真实分类的字形会把「分类树落后」（§16.4 预期内状态）
+/// 伪装成「图标选错了」。
+///
+/// **只给发布选择器的叶子列用**。其余表面（列表徽标 / 地图 Pin / 筛选 chip /
+/// 详情）按方案的范围说明取二级字形（见 [midCategoryIconIdOf]）：叶子列是
+/// 18–24px 的密集列表，需要靠叶子字形区分「同二级下的哪一项」；
+/// 而地图 Pin 只有 24px 字形，122 枚叶子全量预热的代价也远高于收益。
+///
+/// 为什么以 id 为键而不是沿用 Material 图标名：I1 改判后字形来自
+/// Phosphor 资产，资产文件名就是类目 id；再维护一份「名字 → 资产」表等于
+/// 同一事实两份记录，服务端改 `category.icon` 时本地漏改一处就会静默错位。
+///
+/// 参数：[categoryId] 任意层级类目 ID（叶子 `10101` / 二级 `101` / 一级 `1`）。
+/// 返回：图标 id；入参为 null 或本地未登记时为 null。
+int? categoryIconIdOf(int? categoryId) {
+  if (categoryId == null) return null;
+  // 一级：编号 1..5（§2.4），5 枚资产恒定存在。
+  if (categoryId >= 1 && categoryId <= 5) return categoryId;
+  // 叶子：自身有资产优先，保证同二级内的叶子可区分。
+  if (_leafIconIds.contains(categoryId)) return categoryId;
+  return midCategoryIconIdOf(categoryId);
+}
+
+/// 类目 ID → **所属二级**的图标 id（叶子一律折到二级）。
+///
+/// 列表徽标、地图 Pin、筛选 chip、详情卡都用这一档：I1 的范围说明明确
+/// 「二级出现在这四处，叶子只出现在发布选择器」。这样也把地图画布层
+/// 需要预热的组合数压在 25 枚二级 × 2 种颜色以内，不随叶子数量增长。
+///
+/// 参数：[categoryId] 任意层级类目 ID（叶子 `10101` / 二级 `101` / 一级 `1`）。
+/// 返回：二级图标 id；二级未登记时回落一级；都查不到返回 null。
+int? midCategoryIconIdOf(int? categoryId) {
+  if (categoryId == null) return null;
+  if (categoryId >= 1 && categoryId <= 5) return categoryId;
+  final int mid = categoryId < 10000 ? categoryId : categoryId ~/ 100;
+  if (_midIconIds.contains(mid)) return mid;
+  final int top = mid ~/ 100;
+  return _topIconIdRange.contains(top) ? top : null;
+}
+
+/// 一级大类 → 图标 id（工作 1 / 房屋 2 / 车辆 3 / 生活 4 / 服务 5）。
+///
+/// 用显式 switch 而不是 `category.index + 1`：枚举顺序一旦调整，下标写法
+/// 不会报编译错误，只会让五类图标整体串一位（同 `category_tree.dart` 的取向）。
+///
+/// 参数：[category] 一级大类。
+/// 返回：对应图标 id。
+int categoryTopIconIdOf(ListingCategory category) => switch (category) {
+  ListingCategory.work => 1,
+  ListingCategory.house => 2,
+  ListingCategory.vehicle => 3,
+  ListingCategory.life => 4,
+  ListingCategory.service => 5,
+};
+
+/// 渲染入口（非发布选择器）：二级字形优先，未登记时回落一级大类。
+///
+/// 参数：
+/// - [leafCategoryId] 叶子类目 ID（可为空：地图聚合簇、加载中的详情）；
+/// - [topCategory] 一级大类（叶子 ID 查不到时的兜底）。
+/// 返回：图标 id；两者都无对应资产时为 null（渲染层退中性图标）。
+int? midCategoryIconIdFor({
+  int? leafCategoryId,
+  ListingCategory? topCategory,
+}) =>
+    midCategoryIconIdOf(leafCategoryId) ??
+    (topCategory == null ? null : categoryTopIconIdOf(topCategory));
+
+/// 一级类目编号区间（§2.4：工作 1 / 房屋 2 / 车辆 3 / 生活 4 / 服务 5）。
+const Set<int> _topIconIdRange = {1, 2, 3, 4, 5};
+
+/// 已出图的二级类目 ID（25 枚）。
+const Set<int> _midIconIds = {
+  101, 102, 103, 104, 105,
+  201, 202, 203, 204, 205,
+  301, 302, 303, 304, 305,
+  401, 402, 403, 404, 405,
+  501, 502, 503, 504, 505,
+};
+
+/// 已出图的叶子类目 ID（122 枚，I1b 验收页全量）。
+const Set<int> _leafIconIds = {
+  10101, 10102, 10103, 10104, 10105, 10106,
+  10201, 10202, 10203, 10204, 10205, 10206,
+  10301, 10302, 10303,
+  10401, 10402, 10403, 10404, 10405,
+  10501, 10502, 10503, 10504, 10505,
+  20101, 20102, 20103, 20104, 20105, 20106,
+  20201, 20202, 20203,
+  20301, 20302, 20303,
+  20401, 20402, 20403,
+  20501, 20502, 20503, 20504, 20505, 20506,
+  30101, 30102, 30103, 30104, 30105,
+  30201, 30202, 30203, 30204, 30205,
+  30301, 30302, 30303, 30304, 30305,
+  30401, 30402, 30403,
+  30501, 30502, 30503, 30504, 30505, 30506,
+  40101, 40102, 40103, 40104, 40105, 40106,
+  40201, 40202, 40203, 40204,
+  40301, 40302,
+  40401, 40402, 40403, 40404, 40405,
+  40501, 40502, 40503,
+  50101, 50102, 50103, 50104, 50105, 50107, 50108, 50109,
+  50201, 50202, 50203, 50204, 50205, 50206,
+  50301, 50302, 50303, 50304, 50305, 50306,
+  50401, 50402, 50403, 50404, 50405, 50406,
+  50501, 50502, 50503, 50504, 50505, 50506,
+};
