@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>找丫找 · I0 六维盲评评分表</title>
+<style>
+  body{font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#F1F5F9;color:#1F2937;margin:0;padding:24px}
+  h1{font-size:20px;margin:0 0 6px}
+  .sub{font-size:13px;color:#6B7280;margin-bottom:18px;line-height:1.7}
+  .bar{display:flex;gap:16px;align-items:flex-start}
+  .pane{background:#fff;border-radius:12px;padding:12px;box-shadow:0 1px 4px rgba(31,41,55,.1)}
+  .pane h2{font-size:13px;margin:0 0 8px;color:#374151}
+  iframe{width:390px;height:844px;border:1px solid #E5E7EB;border-radius:8px;transform-origin:top left}
+  .wrap{overflow:hidden;width:390px}
+  table{border-collapse:collapse;margin-top:20px;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 4px rgba(31,41,55,.1)}
+  th,td{padding:10px 12px;font-size:13px;border-bottom:1px solid #E5E7EB;text-align:left;vertical-align:top}
+  th{background:#F8FAFC;font-weight:600}
+  td.dim{width:220px}
+  td.dim b{display:block;margin-bottom:4px}
+  td.dim span{color:#6B7280;font-size:12px;line-height:1.5}
+  label{display:inline-flex;align-items:center;gap:4px;margin-right:12px;cursor:pointer}
+  input[type=radio]{width:18px;height:18px}
+  .foot{margin-top:18px;display:flex;gap:12px;align-items:center}
+  input[type=text]{padding:8px 10px;border:1px solid #D1D5DB;border-radius:8px;font-size:13px;width:200px}
+  button{padding:10px 18px;border:0;border-radius:10px;background:#0B7C8C;color:#fff;font-size:13px;cursor:pointer}
+  button:hover{background:#075E6B}
+  #msg{font-size:12px;color:#0A6B4C}
+  .hint{font-size:12px;color:#6B7280;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>I0 方向盲评 · 六维打分表</h1>
+<div class="sub">
+  两份稿件为同一组演示数据、同一 390×844 视口，仅编号不同，来源未知。<br>
+  请先完整浏览两侧 5 屏（可拖动内部滚动），再对每维独立打分：<b>1 = 明显不足，3 = 可用，5 = 明显优于对方</b>。不要讨论、不要回看另一份再改分。
+</div>
+
+<div class="bar">
+  <div class="pane"><h2>R1</h2><div class="wrap"><iframe src="R1.html" title="R1"></iframe></div></div>
+  <div class="pane"><h2>R2</h2><div class="wrap"><iframe src="R2.html" title="R2"></iframe></div></div>
+</div>
+
+<table id="form">
+  <tr><th>维度</th><th>R1</th><th>R2</th></tr>
+  <tbody id="rows"></tbody>
+</table>
+
+<div class="foot">
+  <input type="text" id="rater" placeholder="评分者编号，如 P01">
+  <button onclick="exportCsv()">导出本份 CSV</button>
+  <span id="msg"></span>
+</div>
+<div class="hint">导出后把文件交给汇总人，文件名保持 <code>score-&lt;编号&gt;.csv</code>。评分逻辑见同目录 <code>README.md</code>。</div>
+
+<script>
+const DIMS = [
+  ['风格统一', '整体调性是否一致：同一套圆角、线宽、图标语言，不出现风格混搭'],
+  ['配色', '五类色使用是否克制且可区分；主色面积是否得当；有无脏灰、荧光感'],
+  ['版式层级', '首屏能否一眼看出「先看什么」；卡片/信息块节奏；留白与对齐'],
+  ['图形语言', '分类字形、地图 Pin、图标是否成体系；是否仍有原厂图标拼凑感'],
+  ['内容观感', '照片/占位与信息密度匹配度；是否显得空、素或堆砌'],
+  ['界面活力', '视觉焦点与情绪强度：有无亮点区域、动势、可记忆的视觉锚点']
+];
+const rows = document.getElementById('rows');
+DIMS.forEach(([name, desc], i) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="dim"><b>${i + 1}. ${name}</b><span>${desc}</span></td>` +
+    ['R1', 'R2'].map(r => `<td>${[1, 2, 3, 4, 5].map(v =>
+      `<label><input type="radio" name="${r}_${name}" value="${v}">${v}</label>`).join('')}</td>`).join('');
+  rows.appendChild(tr);
+});
+
+function exportCsv() {
+  const rater = document.getElementById('rater').value.trim();
+  const msg = document.getElementById('msg');
+  if (!/^[A-Za-z0-9_-]{2,12}$/.test(rater)) { msg.textContent = '请先填写评分者编号（2–12 位字母数字）'; msg.style.color = '#B91C1C'; return; }
+  const head = ['rater', ...DIMS.flatMap(([n]) => [`R1_${n}`, `R2_${n}`])];
+  const vals = [];
+  for (const [n] of DIMS) {
+    for (const r of ['R1', 'R2']) {
+      const el = document.querySelector(`input[name="${r}_${n}"]:checked`);
+      if (!el) { msg.textContent = `未打分：${r} · ${n}`; msg.style.color = '#B91C1C'; return; }
+      vals.push(el.value);
+    }
+  }
+  const csv = '\ufeff' + [head.join(','), [rater, ...vals].join(',')].join('\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv;charset=utf-8'}));
+  a.download = `score-${rater}.csv`;
+  a.click();
+  msg.textContent = '已导出 ' + a.download;
+  msg.style.color = '#0A6B4C';
+}
+</script>
+</body>
+</html>

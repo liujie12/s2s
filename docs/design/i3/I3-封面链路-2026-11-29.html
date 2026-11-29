@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>I3 · 封面链路 · D1 设计稿（390×844 · 演示数据）</title>
+<style>
+  :root{
+    --primary:#0B7C8C; --primary-dark:#075E6B; --primary-light:#E6F6F8;
+    --accent:#B4531A; --danger:#DC2626;
+    --text-1:#1F2937; --text-2:#6B7280; --border:#E5E7EB;
+    --surface:#FFFFFF; --bg:#F8FAFC;
+    --el-card:0 2px 8px rgba(31,41,55,.04);
+    --r-lg:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E2E8F0;font-family:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text-1);padding:24px}
+  h1{font-size:17px;font-weight:600;text-align:center;margin-bottom:4px}
+  .lead{font-size:12px;color:#475569;text-align:center;margin-bottom:20px}
+  .board{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .col{width:390px}
+  .frame{position:relative;width:390px;height:844px;background:var(--bg);border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(31,41,55,.12)}
+  .caption{font-size:12px;color:#334155;text-align:center;margin-top:8px;line-height:1.6}
+  .banner{position:absolute;top:0;left:0;right:0;height:24px;background:var(--accent);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;letter-spacing:.5px;z-index:30}
+  .status{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 8px;font-size:11px;color:var(--text-2)}
+  .appbar{height:48px;display:flex;align-items:center;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);gap:8px}
+  .appbar .t{font-size:17px;font-weight:600}
+  .appbar .sub{font-size:12px;color:var(--text-2)}
+  .filters{display:flex;gap:8px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);overflow:hidden}
+  .chip{font-size:12px;padding:0 12px;height:44px;display:inline-flex;align-items:center;border-radius:24px;border:1px solid var(--border);color:var(--text-2);white-space:nowrap}
+  .chip.on{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark);font-weight:600}
+  .list{padding:8px 0 64px}
+  .card{position:relative;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;margin:0 16px 8px;box-shadow:var(--el-card)}
+  /* 图位通栏 358×201（16:9，J38）：所有图片态共用同一几何，换图不改卡高（J42） */
+  .cover{position:relative;height:201px;background:#EEF2F6}
+  .cover img{display:block;width:100%;height:201px;object-fit:cover}
+  .vhead{height:201px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--primary-light);border-top:4px solid var(--primary);color:var(--primary-dark)}
+  .glyph{display:block;width:56px;height:56px;fill:currentColor}
+  .vhead .lab{font-size:12px;line-height:16px;font-weight:600}
+  .vhead.fail{background:#FDF2F2;border-top-color:var(--danger);color:#9B1C1C}
+  .vhead.fail .lab{color:#9B1C1C}
+  .cbody{display:flex;gap:12px;padding:12px 16px 16px}
+  .badge{flex:none;width:44px;height:44px;border-radius:50%;background:#7C5CD6;color:#fff;display:flex;align-items:center;justify-content:center}
+  .badge .glyph{width:24px;height:24px}
+  .txt{flex:1;min-width:0}
+  .title{font-size:15px;line-height:20px;height:40px;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .prow{height:32px;display:flex;align-items:baseline;gap:4px;margin-top:4px}
+  .price{font-size:22px;line-height:32px;font-weight:600;color:var(--accent)}
+  .unit{font-size:11px;line-height:16px;color:var(--text-2)}
+  .meta{font-size:11px;line-height:16px;color:var(--text-2);margin-top:4px;height:16px;white-space:nowrap;overflow:hidden}
+  .rowend{display:flex;align-items:center;gap:8px;margin-top:4px;height:16px}
+  .crumb{font-size:11px;line-height:16px;color:var(--text-2)}
+  .tag{font-size:11px;line-height:16px;padding:0 8px;border-radius:4px;background:var(--bg);color:var(--text-2);border:1px solid var(--border)}
+  .tag.ok{color:#0A6B4C;background:#E7F6EF;border-color:#BFE9D8}
+  .sk{height:201px;background:linear-gradient(90deg,#E9EEF4 0%,#F4F7FA 50%,#E9EEF4 100%);background-size:200% 100%}
+  .sk-line{height:12px;border-radius:6px;background:#EEF2F6}
+  /* 换签中间态：顶部 2px 细进度条（不清屏、不弹窗） */
+  .progress{height:2px;background:linear-gradient(90deg,var(--primary) 0 45%,transparent 45% 100%);background-size:200% 100%}
+  .note{margin:8px 16px 0;font-size:11px;line-height:16px;color:var(--text-2);background:var(--surface);border:1px dashed var(--border);border-radius:8px;padding:8px}
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:25}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--text-2)}
+  .tab.active{color:var(--primary)}
+  /* 详情：媒体块 200px 高、宽 = 屏宽 − 2×lg（≈16:9）；首图 contain + 模糊铺底 */
+  .dmedia{position:relative;height:200px;margin:8px 20px 0;border-radius:12px;overflow:hidden;background:#111}
+  .dmedia .bg{position:absolute;inset:-6%;filter:blur(18px);opacity:.9}
+  .dmedia .bg img{width:100%;height:100%;object-fit:cover}
+  .dmedia .fg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .dmedia .fg img{width:100%;height:100%;object-fit:contain}
+  .dmedia .scrim{position:absolute;left:0;right:0;bottom:0;height:56px;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.35) 100%)}
+  .pill{position:absolute;right:8px;bottom:8px;padding:2px 12px;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;line-height:16px}
+  .dbody{margin:12px 20px 0}
+  .dprice{font-size:28px;line-height:36px;font-weight:600;color:var(--accent)}
+  .dtitle{font-size:17px;line-height:24px;font-weight:600;margin-bottom:8px}
+  .dmeta{font-size:12px;line-height:16px;color:var(--text-2)}
+  /* 规格板 */
+  .board2{width:100%;max-width:900px;background:#fff;border-radius:16px;padding:20px 24px;margin:24px auto 0;font-size:12px;line-height:1.75;color:#334155}
+  .board2 h2{font-size:15px;margin:0 0 8px}
+  .board2 h3{font-size:13px;margin:16px 0 8px}
+  .board2 table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}
+  .board2 th,.board2 td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+  .board2 th{background:var(--bg)}
+  .board2 code{background:var(--bg);padding:0 4px;border-radius:4px}
+  .ok{color:#0A6B4C;font-weight:600}
+  .bad{color:#B91C1C;font-weight:600}
+</style>
+</head>
+<body>
+<!-- 类目字形与 I1 资产同源：内联 assets/icons/category/201.svg 的路径 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-house" viewBox="0 0 256 256"><path fill="currentColor" d="M64.12 147.8a4 4 0 0 1-4 4.2H16a8 8 0 0 1-7.8-6.17a8.35 8.35 0 0 1 1.62-6.93A67.8 67.8 0 0 1 37 117.51a40 40 0 1 1 66.46-35.8a3.94 3.94 0 0 1-2.27 4.18A64.08 64.08 0 0 0 64 144c0 1.28 0 2.54.12 3.8m182-8.91A67.76 67.76 0 0 0 219 117.51a40 40 0 1 0-66.46-35.8a3.94 3.94 0 0 0 2.27 4.18A64.08 64.08 0 0 1 192 144c0 1.28 0 2.54-.12 3.8a4 4 0 0 0 4 4.2H240a8 8 0 0 0 7.8-6.17a8.33 8.33 0 0 0-1.63-6.94Zm-89 43.18a48 48 0 1 0-58.37 0A72.13 72.13 0 0 0 65.07 212A8 8 0 0 0 72 224h112a8 8 0 0 0 6.93-12a72.15 72.15 0 0 0-33.74-29.93Z"/></symbol>
+  <symbol id="g-broken" viewBox="0 0 256 256"><path fill="currentColor" d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m0 16v102.75l-26.07-26.06a16 16 0 0 0-22.63 0l-20 20l-44-44a16 16 0 0 0-22.62 0L40 149.37V56ZM40 200v-31l48-48l44 44a16 16 0 0 0 22.63 0l20-20L208 178v22Z"/></symbol>
+</svg>
+
+<h1>I3 · 封面链路 · D1 设计稿</h1>
+<div class="lead">390×844 · 演示数据（非真实供给）· 图位 358×201（16:9，J38）· 封面 = 该帖 <code>audit_status=pass</code> 图片里 id 最小的一张（U-00 口径）</div>
+
+<div class="board">
+
+  <!-- ① 有图 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">演示数据 · 非真实供给</div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar"><span class="t">附近</span><span class="sub">5km · 6 条</span><span class="sub" style="margin-left:auto;color:var(--primary)">地图</span></div>
+      <div class="filters"><span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span><span class="chip">二手</span></div>
+      <div class="list">
+        <div class="card">
+          <div class="cover"><img alt="示意" src="../i0/photos/house-living.jpg"></div>
+          <div class="cbody">
+            <div class="badge"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg></div>
+            <div class="txt">
+              <div class="title">整租两居 拎包入住 家电齐全</div>
+              <div class="prow"><span class="price">3200</span><span class="unit">元/月</span></div>
+              <div class="meta">桥东区 · 1.2km · 今天</div>
+              <div class="rowend"><span class="crumb">房屋 · 资源</span><span class="tag ok">● 完整</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="cover"><img alt="示意" src="../i0/photos/house-dining.jpg"></div>
+          <div class="cbody">
+            <div class="badge"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg></div>
+            <div class="txt">
+              <div class="title">两室一厅 南北通透 近地铁口</div>
+              <div class="prow"><span class="price">2600</span><span class="unit">元/月</span></div>
+              <div class="meta">● 1.6km · 昨天</div>
+              <div class="rowend"><span class="crumb">房屋 · 资源</span><span class="tag ok">● 完整</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab active">丫圈</div><div class="tab">发布</div><div class="tab">消息</div><div class="tab">我的</div>
+      </div>
+    </div>
+    <div class="caption">① 有图（有 pass 封面）<br>图位 358×201 · cover 裁切 · <b>卡面无角标</b>（见规格板 §3）</div>
+  </div>
+
+  <!-- ② 无图 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">演示数据 · 非真实供给</div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar"><span class="t">附近</span><span class="sub">5km · 6 条</span><span class="sub" style="margin-left:auto;color:var(--primary)">地图</span></div>
+      <div class="filters"><span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span><span class="chip">二手</span></div>
+      <div class="list">
+        <div class="card">
+          <div class="vhead"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg><span class="lab">待补封面</span></div>
+          <div class="cbody">
+            <div class="badge"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg></div>
+            <div class="txt">
+              <div class="title">合租次卧 独卫 押一付一</div>
+              <div class="prow"><span class="price">900</span><span class="unit">元/月</span></div>
+              <div class="meta">桥东区 · 0.8km · 今天</div>
+              <div class="rowend"><span class="crumb">房屋 · 资源</span><span class="tag">● 半完整</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="vhead"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg><span class="lab">待补封面</span></div>
+          <div class="cbody">
+            <div class="badge"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg></div>
+            <div class="txt">
+              <div class="title">求租一居 长租 可整租</div>
+              <div class="prow"><span class="price">面议</span></div>
+              <div class="meta">● 2.4km · 2 天前</div>
+              <div class="rowend"><span class="crumb">房屋 · 需求</span><span class="tag">● 半完整</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab active">丫圈</div><div class="tab">发布</div><div class="tab">消息</div><div class="tab">我的</div>
+      </div>
+    </div>
+    <div class="caption">② 无图（无媒体 / 只有 pending·reject）<br>与 ① 同高：主色浅底 + 4px 顶边 + 56px 字形 + 「待补封面」</div>
+  </div>
+
+  <!-- ③ 极端比例 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">演示数据 · 非真实供给</div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar"><span class="t">附近</span><span class="sub">5km · 6 条</span><span class="sub" style="margin-left:auto;color:var(--primary)">地图</span></div>
+      <div class="filters"><span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span><span class="chip">二手</span></div>
+      <div class="list">
+        <div class="card">
+          <div class="cover"><img alt="竖拍示意" src="../i0/photos/goods-phone.jpg"></div>
+          <div class="cbody">
+            <div class="badge"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg></div>
+            <div class="txt">
+              <div class="title">九成新手机 自用一年 无拆修</div>
+              <div class="prow"><span class="price">1200</span><span class="unit">元</span></div>
+              <div class="meta">桥东区 · 1.9km · 今天</div>
+              <div class="rowend"><span class="crumb">二手 · 资源</span><span class="tag ok">● 完整</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note">竖拍原图 3:4（972×1368）落 16:9 图位：<b>居中 cover 裁上下</b>，卡高不变。<br>1:3 等更极端比例走同一规则，不按图变高（J42）。</div>
+      </div>
+      <div class="tabbar">
+        <div class="tab active">丫圈</div><div class="tab">发布</div><div class="tab">消息</div><div class="tab">我的</div>
+      </div>
+    </div>
+    <div class="caption">③ 极端比例（竖拍 3:4）<br>图位固定 16:9，不因图片比例改卡高</div>
+  </div>
+
+  <!-- ④ 加载中 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">演示数据 · 非真实供给</div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar"><span class="t">附近</span><span class="sub">5km · 6 条</span><span class="sub" style="margin-left:auto;color:var(--primary)">地图</span></div>
+      <div class="filters"><span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span><span class="chip">二手</span></div>
+      <div class="list">
+        <div class="card">
+          <div class="sk"></div>
+          <div class="cbody">
+            <div class="badge"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg></div>
+            <div class="txt">
+              <div class="title">整租两居 拎包入住 家电齐全</div>
+              <div class="prow"><span class="price">3200</span><span class="unit">元/月</span></div>
+              <div class="meta">桥东区 · 1.2km · 今天</div>
+              <div class="rowend"><span class="crumb">房屋 · 资源</span><span class="tag ok">● 完整</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tabbar">
+        <div class="tab active">丫圈</div><div class="tab">发布</div><div class="tab">消息</div><div class="tab">我的</div>
+      </div>
+    </div>
+    <div class="caption">④ 加载中<br><b>只占图位</b>：卡内文字/价格立即出，图片到帧再替换（骨架 → 图无跳动）</div>
+  </div>
+
+  <!-- ⑤ 加载失败 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">演示数据 · 非真实供给</div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar"><span class="t">附近</span><span class="sub">5km · 6 条</span><span class="sub" style="margin-left:auto;color:var(--primary)">地图</span></div>
+      <div class="filters"><span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span><span class="chip">二手</span></div>
+      <div class="list">
+        <div class="card">
+          <div class="vhead fail"><svg class="glyph" aria-hidden="true"><use href="#g-broken"/></svg><span class="lab">封面加载失败</span></div>
+          <div class="cbody">
+            <div class="badge"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg></div>
+            <div class="txt">
+              <div class="title">整租两居 拎包入住 家电齐全</div>
+              <div class="prow"><span class="price">3200</span><span class="unit">元/月</span></div>
+              <div class="meta">桥东区 · 1.2km · 今天</div>
+              <div class="rowend"><span class="crumb">房屋 · 资源</span><span class="tag ok">● 完整</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note">网络失败：<b>自动重试 1 次</b>后落此态。卡面<b>不给局部重试按钮</b>——整卡点击才是主操作，再塞一个同级热区会让误触变多；换条件或下拉刷新即重取。</div>
+      </div>
+      <div class="tabbar">
+        <div class="tab active">丫圈</div><div class="tab">发布</div><div class="tab">消息</div><div class="tab">我的</div>
+      </div>
+    </div>
+    <div class="caption">⑤ 加载失败（网络 / 超时）<br>红色浅底 + 「封面加载失败」，与「待补封面」文案区分，用户可判断是网络还是没图</div>
+  </div>
+
+  <!-- ⑥ 换签失败 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">演示数据 · 非真实供给</div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar"><span class="t">附近</span><span class="sub">5km · 6 条</span><span class="sub" style="margin-left:auto;color:var(--primary)">地图</span></div>
+      <div class="progress"></div>
+      <div class="filters"><span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span><span class="chip">二手</span></div>
+      <div class="list">
+        <div class="card">
+          <div class="cover"><img alt="示意" src="../i0/photos/house-living.jpg"></div>
+          <div class="cbody">
+            <div class="badge"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg></div>
+            <div class="txt">
+              <div class="title">整租两居 拎包入住 家电齐全</div>
+              <div class="prow"><span class="price">3200</span><span class="unit">元/月</span></div>
+              <div class="meta">桥东区 · 1.2km · 今天</div>
+              <div class="rowend"><span class="crumb">房屋 · 资源</span><span class="tag ok">● 完整</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="note">签名过期（403 <code>SignatureDoesNotMatch</code>）：<b>静默重签一次</b> —— 顶部 2px 进度条 + 旧图保留，不弹窗、不清屏；每套查询条件最多 1 次，防 403 刷屏。</div>
+      </div>
+      <div class="tabbar">
+        <div class="tab active">丫圈</div><div class="tab">发布</div><div class="tab">消息</div><div class="tab">我的</div>
+      </div>
+    </div>
+    <div class="caption">⑥ 换签失败（403 签名过期）<br>与 ⑤ 的差别：是「地址过期」不是「网络坏」，重取一次即恢复</div>
+  </div>
+
+  <!-- ⑦ 详情首图与页码 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">演示数据 · 非真实供给</div>
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar"><span class="t">‹</span><span class="sub">房源详情</span></div>
+      <div class="dmedia">
+        <div class="bg"><img alt="" src="../i0/photos/house-living.jpg"></div>
+        <div class="fg"><img alt="首图" src="../i0/photos/house-living.jpg"></div>
+        <div class="scrim"></div>
+        <div class="pill">1 / 5</div>
+      </div>
+      <div class="dbody">
+        <div class="dprice">3200<span class="unit"> 元/月</span></div>
+        <div class="dtitle" style="margin-top:8px">整租两居 拎包入住 家电齐全</div>
+        <div class="dmeta">桥东区 · 建北街道 · 今天 09:12</div>
+        <div class="dmeta" style="margin-top:8px">南北通透，家电齐全，可随时看房。</div>
+      </div>
+    </div>
+    <div class="caption">⑦ 详情首图 + 轮播页码<br>媒体块 200px 高（≈16:9）· 首图 contain + 模糊铺底 · 页码胶囊右下（详情为全屏路由，无底栏）</div>
+  </div>
+
+</div>
+
+<div class="board2">
+  <h2>I3 规格板（D1 定稿稿）</h2>
+
+  <h3>1. 图位与裁切口径</h3>
+  <table>
+    <tr><th>项</th><th>规格</th><th>依据</th></tr>
+    <tr><td>列表图位</td><td>通栏 358×201（16:9，圆角 16 的上沿）</td><td>J38 只允许 1:1 / 4:3 / 16:9；与 I2 已签字口径一致</td></tr>
+    <tr><td>裁切</td><td>服务端<b>只做等比缩放</b>（<code>image/resize,w_1080</code>），不做裁剪；裁切由前端 <code>BoxFit.cover</code> 居中完成</td><td>同一张图在列表 / 详情 / 收藏三处图位不同，服务端裁死会让另一处错位</td></tr>
+    <tr><td>极端比例</td><td>竖拍、超宽图一律 <code>cover</code> 居中，<b>不按图片比例改卡高</b></td><td>J42 首屏不跳动；③ 号帧</td></tr>
+    <tr><td>缩略宽度</td><td><code>NfrMedia.COVER_THUMB_WIDTH_PX = 1080</code></td><td>358 逻辑 px × 3x = 1074；单档覆盖 1x/2x/3x</td></tr>
+    <tr><td>详情媒体块</td><td>高 200、宽 = 屏宽 − 2×20（<code>AppSpacing.lg</code>），≈16:9；首图 <code>contain</code> + 同图模糊铺底</td><td>现状 <code>media_display_layout.dart</code> 与 <code>media_carousel.dart</code>，本稿只做定稿不改口径</td></tr>
+  </table>
+
+  <h3>2. 六态触发与降级</h3>
+  <table>
+    <tr><th>态</th><th>触发</th><th>视觉</th><th>数据依据</th></tr>
+    <tr><td>① 有图</td><td><code>cover_url != null</code></td><td>图位 cover 铺满</td><td>U-00：该帖 pass 图片中 id 最小的一张，现签 URL</td></tr>
+    <tr><td>② 无图</td><td><code>cover_url == null</code>（无媒体 / 仅 pending·reject）</td><td>「待补封面」占位</td><td>非 pass 媒体不下发（数据库设计 §3.6 可见性）</td></tr>
+    <tr><td>③ 极端比例</td><td>原图宽高比 ∉ {1:1, 4:3, 16:9}</td><td>同 ①，cover 裁切</td><td>—</td></tr>
+    <tr><td>④ 加载中</td><td>已发起请求、首帧未到</td><td>图位骨架，文字照常</td><td>—</td></tr>
+    <tr><td>⑤ 加载失败</td><td>网络/超时，自动重试 1 次后仍失败</td><td>红浅底 + 「封面加载失败」</td><td>—</td></tr>
+    <tr><td>⑥ 换签失败</td><td>HTTP 403 + <code>SignatureDoesNotMatch</code>（URL 过期）</td><td>静默重签：顶部 2px 进度条 + 旧图保留</td><td>OSS 签名短时效；处理串已参与签名（<code>signAccessUrl(key, imageProcess)</code>）</td></tr>
+  </table>
+  <p><b>文案区分是硬要求</b>：⑤ 与 ② 视觉同形不同色，文案分别是「封面加载失败」与「待补封面」—— 把网络问题写成「没图」会让用户以为供给质量差，把没图写成「加载失败」会让用户反复刷新。</p>
+
+  <h3>3. 角标规则（本轮定稿：列表卡<b>不设</b>图片角标）</h3>
+  <table>
+    <tr><th>项</th><th>结论</th><th>理由</th></tr>
+    <tr><td>多图计数（如 <code>1/26</code>）</td><td class="bad">列表卡不做</td><td>契约 <code>PostCard</code> 无 <code>media_count</code>；硬做要么改契约（不新增口径），要么列表页每卡查一次媒体（N+1）。「1 / N」只在详情轮播出现 —— 那里有真数据</td></tr>
+    <tr><td>图片类型 / 合规标识</td><td class="ok">保留为唯一许可角标类型</td><td>将来若出现「示意图 / AI 生成」等<b>内容真实性</b>标识，位置固定左上、距边 8、深色 <code>rgba(31,41,55,.72)</code> 底 + 白字 11/16 + 圆角 4；须契约字段支撑，不得前端自行推断</td></tr>
+    <tr><td>完整度 / 供需 / 价格</td><td class="bad">禁止压图</td><td>这三项已有卡内文字槽位（I2 规格板五槽位），图上再写一遍是同一信息两次</td></tr>
+    <tr><td>演示水印</td><td>仅评审稿出现</td><td>「演示数据 · 非真实供给」条只在本稿与演示环境出现，产品内不得出现（C2）</td></tr>
+  </table>
+
+  <h3>4. 失败与重签策略</h3>
+  <table>
+    <tr><th>项</th><th>规格</th></tr>
+    <tr><td>网络失败</td><td>图片层自动重试 <b>1 次</b>（走既有 <code>RetryInterceptor</code>，不在图片位另写循环）；仍失败落 ⑤</td></tr>
+    <tr><td>403 换签</td><td>识别 <code>SignatureDoesNotMatch</code> → 对<b>当前查询条件</b>做一次静默重取（拿新签名）；同一条件最多 1 次，避免 403 → 重取 → 403 的循环</td></tr>
+    <tr><td>重取期间</td><td>保留旧数据 + 顶部 2px 进度条（复用 I2 弱网兜底），不清屏、不弹窗</td></tr>
+    <tr><td>局部重试按钮</td><td><b>不做</b>：整卡点击是主操作，同级热区会抢命中；换条件 / 刷新即重取</td></tr>
+    <tr><td>命中区</td><td>卡面无新增可点元素（J30 不新增 < 44 的热区）</td></tr>
+  </table>
+
+  <h3>5. 详情首图与轮播页码</h3>
+  <table>
+    <tr><th>项</th><th>规格（沿用现状，本稿只定稿不改）</th></tr>
+    <tr><td>媒体块</td><td>高 200；宽 = 屏宽 − 2×<code>AppSpacing.lg</code>；圆角 12</td></tr>
+    <tr><td>首图</td><td>底层同图 <code>cover</code> + 高斯模糊（σ18、放大 1.12 倍防透明边），上层 <code>contain</code> 保完整</td></tr>
+    <tr><td>页码胶囊</td><td>右下内边距 <code>AppSpacing.sm</code>；<code>rgba(0,0,0,.5)</code> 底、全圆角、白字 11/16、文案「1 / N」</td></tr>
+    <tr><td>显隐</td><td>仅 <code>N &gt; 1</code> 时显示（单图不显示页码）；底部 56 渐变遮罩保证白字对比度</td></tr>
+  </table>
+
+  <h3>6. 判据映射与证据</h3>
+  <table>
+    <tr><th>判据</th><th>本稿证据</th><th>状态</th></tr>
+    <tr><td>J38 图片位比例 + 安全区</td><td>图位 358:201 = 16:9；详情 200px 块 ≈16:9；无自造比例</td><td class="ok">✓</td></tr>
+    <tr><td>J39 图片四态</td><td>①有图 / ④加载中 / ⑤加载失败 / ②无图（+ ⑥换签）</td><td class="ok">✓</td></tr>
+    <tr><td>J42 首屏不跳动</td><td>六态共用同一图位几何；骨架 → 图不改高度</td><td class="ok">✓</td></tr>
+    <tr><td>C2 内容真实性</td><td>本稿全部为演示数据并逐帧标注；生产仅下发 <code>audit_status=pass</code></td><td class="ok">✓（演示稿）</td></tr>
+    <tr><td>J30 命中区 ≥44</td><td>卡面无新增可点元素</td><td class="ok">✓</td></tr>
+    <tr><td>G1 有审封面卡占比</td><td>需真库统计，本稿<b>不产出数值</b></td><td class="bad">未运行（待实测）</td></tr>
+    <tr><td><code>state-check</code> / <code>visual audit</code></td><td>库脚本依赖 Web 页面，Flutter 未桥接；对评审 HTML 可跑，编码后标「未运行」</td><td class="bad">未运行（登记）</td></tr>
+  </table>
+
+  <h3>7. 与契约的关系（零 diff）</h3>
+  <table>
+    <tr><td class="ok">不改 openapi</td><td><code>PostCard.cover_url</code> 已存在；本稿不引入 <code>media_count</code>、不引入角标字段 —— 角标若将来要做，先改契约再改稿，不在前端造字段</td></tr>
+    <tr><td class="ok">不改库</td><td><code>post_media</code> 无封面列，封面口径 = pass 图片中 id 最小（U-00 已落），本稿不要求加 <code>cover_media_id</code></td></tr>
+  </table>
+
+  <h3>8. 素材与合规</h3>
+  <table>
+    <tr><td>图片</td><td>取自 I0 已核验采样（<code>docs/design/i0/photos/</code>），含第三方平台水印（安居客 / 58），<b>仅内部评审，禁止外发</b></td></tr>
+    <tr><td>竖拍样本</td><td><code>goods-phone.jpg</code> 972×1368（3:4）；1:3 等更极端比例按同一 <code>cover</code> 规则外推，不另出帧</td></tr>
+    <tr><td>演示数据</td><td>标题/价格/距离均为构造值，与真实供给无关</td></tr>
+  </table>
+</div>
+</body>
+</html>

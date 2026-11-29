@@ -1,0 +1,440 @@
+{
+  "scope": {
+    "width": 390,
+    "height": 844
+  },
+  "style": "city-teal",
+  "thresholds": {
+    "v2BoldMin": 22,
+    "v7ImageRange": [
+      0.25,
+      0.45
+    ],
+    "brandHueRange": [
+      165,
+      215
+    ]
+  },
+  "metrics": {
+    "scope": {
+      "width": 390,
+      "height": 844
+    },
+    "fonts": [
+      11,
+      16,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      16,
+      13,
+      12,
+      12,
+      13,
+      16,
+      16,
+      16,
+      15,
+      11,
+      16,
+      22,
+      11,
+      16,
+      11,
+      11,
+      11,
+      16,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11
+    ],
+    "weights": [
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      700,
+      600,
+      400,
+      400,
+      400,
+      600,
+      400,
+      400,
+      600,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400
+    ],
+    "lineHeights": [],
+    "offGrid": [
+      {
+        "prop": "paddingTop",
+        "v": 22,
+        "cls": "status"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 14,
+        "cls": "search"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 14,
+        "cls": "search"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 6,
+        "cls": "count t-12"
+      },
+      {
+        "prop": "rowGap",
+        "v": 10,
+        "cls": "row"
+      },
+      {
+        "prop": "columnGap",
+        "v": 10,
+        "cls": "row"
+      },
+      {
+        "prop": "marginTop",
+        "v": 3,
+        "cls": "t-11"
+      },
+      {
+        "prop": "marginTop",
+        "v": 6,
+        "cls": ""
+      },
+      {
+        "prop": "marginTop",
+        "v": 6,
+        "cls": "tagline"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tagline"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tagline"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 2,
+        "cls": "tag ok"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 6,
+        "cls": "tag ok"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 6,
+        "cls": "tag ok"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 2,
+        "cls": "tag"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 6,
+        "cls": "tag"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 6,
+        "cls": "tag"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 2,
+        "cls": "mark"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 6,
+        "cls": "mark"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 6,
+        "cls": "mark"
+      },
+      {
+        "prop": "rowGap",
+        "v": 2,
+        "cls": "tab active"
+      },
+      {
+        "prop": "columnGap",
+        "v": 2,
+        "cls": "tab active"
+      },
+      {
+        "prop": "rowGap",
+        "v": 2,
+        "cls": "tab"
+      },
+      {
+        "prop": "columnGap",
+        "v": 2,
+        "cls": "tab"
+      },
+      {
+        "prop": "rowGap",
+        "v": 2,
+        "cls": "tab"
+      },
+      {
+        "prop": "columnGap",
+        "v": 2,
+        "cls": "tab"
+      },
+      {
+        "prop": "rowGap",
+        "v": 2,
+        "cls": "tab"
+      },
+      {
+        "prop": "columnGap",
+        "v": 2,
+        "cls": "tab"
+      }
+    ],
+    "brandArea": 872.21875,
+    "hues": {
+      "0": 256,
+      "30": 14304.6875,
+      "150": 676,
+      "210": 1548.21875,
+      "270": 676,
+      "330": 676
+    },
+    "clickables": [
+      {
+        "tag": "div",
+        "w": 98,
+        "h": 55,
+        "cls": "tab active"
+      },
+      {
+        "tag": "div",
+        "w": 98,
+        "h": 55,
+        "cls": "tab"
+      },
+      {
+        "tag": "div",
+        "w": 98,
+        "h": 55,
+        "cls": "tab"
+      },
+      {
+        "tag": "div",
+        "w": 98,
+        "h": 55,
+        "cls": "tab"
+      }
+    ],
+    "textSamples": [
+      {
+        "text": "演示数据 · 非真实供给",
+        "ratio": 5.01,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "9:41",
+        "ratio": 4.62,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "5G ▮▮▮ 100%",
+        "ratio": 4.62,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "找什么？一句话 AI 帮你找",
+        "ratio": 4.83,
+        "size": 13,
+        "big": false
+      },
+      {
+        "text": "当前 12 条",
+        "ratio": 14.68,
+        "size": 12,
+        "big": false
+      },
+      {
+        "text": "AI 帮我发",
+        "ratio": 5.01,
+        "size": 13,
+        "big": false
+      },
+      {
+        "text": "整租两居 拎包入住",
+        "ratio": 14.68,
+        "size": 15,
+        "big": true
+      },
+      {
+        "text": "桥东区 · 1.2km · 3 分钟",
+        "ratio": 4.83,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "3200",
+        "ratio": 4.83,
+        "size": 22,
+        "big": true
+      },
+      {
+        "text": "🟢 信息完整",
+        "ratio": 5.85,
+        "size": 11,
+        "big": false
+      }
+    ],
+    "images": [
+      {
+        "w": 72,
+        "h": 72,
+        "natural": "1080x482",
+        "cls": "thumb"
+      }
+    ],
+    "heat": 0,
+    "cards": 0,
+    "bolds": 1,
+    "cardHeights": [],
+    "colored": {
+      "entries": 0,
+      "area": 0,
+      "maxColors": 0
+    },
+    "brandRatio": 0.0026498321484992103,
+    "imageRatio": 0.015749179730222385,
+    "contrastFail": 0,
+    "minContrast": 4.62,
+    "tapFail": 0,
+    "uniqHues": [
+      30,
+      210
+    ],
+    "heatBudget": 3
+  },
+  "scores": {
+    "V1": {
+      "value": "色面 0.3% · 色相 2 个",
+      "score": 1,
+      "note": "客观"
+    },
+    "V2": {
+      "value": "响亮时刻 1 个（阈值 ≥22px）",
+      "score": 5,
+      "note": "客观（对比度归 V10）"
+    },
+    "V3": {
+      "value": "离网格 28 处",
+      "score": 2,
+      "note": "客观"
+    },
+    "V4": {
+      "value": "字号 6 档 · 字重 3 种 · 行高离基线 0 处",
+      "score": 5,
+      "note": "客观"
+    },
+    "V5": {
+      "value": "线宽/圆角/端点：需目视",
+      "score": null,
+      "note": "主观（必附证据）"
+    },
+    "V6": {
+      "value": "骨架一致性与暖色次数：见 illustrate 断言",
+      "score": null,
+      "note": "主观（必附证据）"
+    },
+    "V7": {
+      "value": "图片面积 1.6% · 1 张（区间 25–45%）",
+      "score": 1,
+      "note": "客观分 + 主观复核"
+    },
+    "V8": {
+      "value": "首屏卡片 0 条",
+      "score": 1,
+      "note": "客观分 + 主观复核"
+    },
+    "V9": {
+      "value": "热源 0 个（预算 3）",
+      "score": 5,
+      "note": "客观"
+    },
+    "V10": {
+      "value": "正文最低 4.62:1 · 对比度失败 0 条 · 热区违规 0 · 最小字号 11px",
+      "score": 5,
+      "note": "客观"
+    },
+    "C1": {
+      "value": "0 个（未使用）",
+      "score": 5,
+      "note": "门禁项（彩色入口，不进加权）"
+    }
+  },
+  "subjective": {
+    "V5": {
+      "score": 4,
+      "where": "底部导航 5 个 v2 图标、卡片圆角、插画笔触",
+      "why": "导航已换 v2 线性图标（24 网格 / 2.0 线宽 / 光学尺寸 19–21，成套覆盖率 18.6–29.5%、std 4.1pp）；激活态用 primary-soft 容器，不只靠颜色。未给 5：插画仍是实心面块（3–4px 笔触），与图标线性不是同一套笔触。"
+    },
+    "V6": {
+      "score": 5,
+      "where": "out/illustrations/ 六张",
+      "why": "角色常量恒定（头 r7 / 肩 22 / 躯干 24 / 腿 20 / 地面线 96，发型弧 + 领口线为识别特征）；6 种姿态覆盖 6 场景，姿态多样性断言 6/6；暖橙每图恰 1 处；120 / 48 / 104×72 三级尺寸人工核过可辨。"
+    }
+  }
+}

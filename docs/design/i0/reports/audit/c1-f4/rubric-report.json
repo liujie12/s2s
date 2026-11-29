@@ -1,0 +1,344 @@
+{
+  "scope": {
+    "width": 390,
+    "height": 844
+  },
+  "style": "city-teal",
+  "thresholds": {
+    "v2BoldMin": 22,
+    "v7ImageRange": [
+      0.25,
+      0.45
+    ],
+    "brandHueRange": [
+      165,
+      215
+    ]
+  },
+  "metrics": {
+    "scope": {
+      "width": 390,
+      "height": 844
+    },
+    "fonts": [
+      11,
+      11,
+      11,
+      11,
+      16,
+      17,
+      16,
+      16,
+      14,
+      16,
+      16,
+      13,
+      11,
+      11,
+      12,
+      11,
+      16,
+      14,
+      16,
+      16,
+      13,
+      11,
+      12,
+      11,
+      16,
+      14,
+      16,
+      16,
+      13,
+      11,
+      12,
+      16,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11,
+      11
+    ],
+    "weights": [
+      400,
+      400,
+      400,
+      400,
+      400,
+      600,
+      400,
+      400,
+      600,
+      400,
+      400,
+      600,
+      600,
+      400,
+      400,
+      400,
+      400,
+      600,
+      400,
+      400,
+      600,
+      400,
+      400,
+      400,
+      400,
+      600,
+      400,
+      400,
+      600,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400
+    ],
+    "lineHeights": [],
+    "offGrid": [
+      {
+        "prop": "paddingTop",
+        "v": 22,
+        "cls": "status"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 2,
+        "cls": "tag"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 6,
+        "cls": "tag"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 6,
+        "cls": "tag"
+      },
+      {
+        "prop": "rowGap",
+        "v": 2,
+        "cls": "tab"
+      },
+      {
+        "prop": "columnGap",
+        "v": 2,
+        "cls": "tab"
+      },
+      {
+        "prop": "rowGap",
+        "v": 2,
+        "cls": "tab"
+      },
+      {
+        "prop": "columnGap",
+        "v": 2,
+        "cls": "tab"
+      },
+      {
+        "prop": "rowGap",
+        "v": 2,
+        "cls": "tab active"
+      },
+      {
+        "prop": "columnGap",
+        "v": 2,
+        "cls": "tab active"
+      },
+      {
+        "prop": "rowGap",
+        "v": 2,
+        "cls": "tab"
+      },
+      {
+        "prop": "columnGap",
+        "v": 2,
+        "cls": "tab"
+      }
+    ],
+    "brandArea": 1936,
+    "hues": {
+      "0": 904,
+      "30": 9360,
+      "180": 1936
+    },
+    "clickables": [
+      {
+        "tag": "div",
+        "w": 98,
+        "h": 55,
+        "cls": "tab"
+      },
+      {
+        "tag": "div",
+        "w": 98,
+        "h": 55,
+        "cls": "tab"
+      },
+      {
+        "tag": "div",
+        "w": 98,
+        "h": 55,
+        "cls": "tab active"
+      },
+      {
+        "tag": "div",
+        "w": 98,
+        "h": 55,
+        "cls": "tab"
+      }
+    ],
+    "textSamples": [
+      {
+        "text": "演示数据 · 非真实供给",
+        "ratio": 5.01,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "9:41",
+        "ratio": 4.62,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "5G ▮▮▮ 100%",
+        "ratio": 4.62,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "服务号 置顶",
+        "ratio": 14.68,
+        "size": 13,
+        "big": false
+      },
+      {
+        "text": "10:20",
+        "ratio": 4.83,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "3 条未读通知",
+        "ratio": 4.83,
+        "size": 12,
+        "big": false
+      },
+      {
+        "text": "空调今天下午可以上门，方便吗？",
+        "ratio": 4.83,
+        "size": 12,
+        "big": false
+      },
+      {
+        "text": "房子还在吗？想周末看房",
+        "ratio": 4.83,
+        "size": 12,
+        "big": false
+      }
+    ],
+    "images": [],
+    "heat": 0,
+    "cards": 0,
+    "bolds": 0,
+    "cardHeights": [],
+    "colored": {
+      "entries": 0,
+      "area": 0,
+      "maxColors": 0
+    },
+    "brandRatio": 0.005881638109126261,
+    "imageRatio": 0,
+    "contrastFail": 0,
+    "minContrast": 4.62,
+    "tapFail": 0,
+    "uniqHues": [
+      30,
+      180
+    ],
+    "heatBudget": 3
+  },
+  "scores": {
+    "V1": {
+      "value": "色面 0.6% · 色相 2 个",
+      "score": 1,
+      "note": "客观"
+    },
+    "V2": {
+      "value": "响亮时刻 0 个（阈值 ≥22px）",
+      "score": 2,
+      "note": "客观（对比度归 V10）"
+    },
+    "V3": {
+      "value": "离网格 12 处",
+      "score": 3,
+      "note": "客观"
+    },
+    "V4": {
+      "value": "字号 6 档 · 字重 2 种 · 行高离基线 0 处",
+      "score": 5,
+      "note": "客观"
+    },
+    "V5": {
+      "value": "线宽/圆角/端点：需目视",
+      "score": null,
+      "note": "主观（必附证据）"
+    },
+    "V6": {
+      "value": "骨架一致性与暖色次数：见 illustrate 断言",
+      "score": null,
+      "note": "主观（必附证据）"
+    },
+    "V7": {
+      "value": "图片面积 0.0% · 0 张（区间 25–45%）",
+      "score": 1,
+      "note": "客观分 + 主观复核"
+    },
+    "V8": {
+      "value": "首屏卡片 0 条",
+      "score": 1,
+      "note": "客观分 + 主观复核"
+    },
+    "V9": {
+      "value": "热源 0 个（预算 3）",
+      "score": 5,
+      "note": "客观"
+    },
+    "V10": {
+      "value": "正文最低 4.62:1 · 对比度失败 0 条 · 热区违规 0 · 最小字号 11px",
+      "score": 5,
+      "note": "客观"
+    },
+    "C1": {
+      "value": "0 个（未使用）",
+      "score": 5,
+      "note": "门禁项（彩色入口，不进加权）"
+    }
+  },
+  "subjective": {
+    "V5": {
+      "score": 4,
+      "where": "底部导航 5 个 v2 图标、卡片圆角、插画笔触",
+      "why": "导航已换 v2 线性图标（24 网格 / 2.0 线宽 / 光学尺寸 19–21，成套覆盖率 18.6–29.5%、std 4.1pp）；激活态用 primary-soft 容器，不只靠颜色。未给 5：插画仍是实心面块（3–4px 笔触），与图标线性不是同一套笔触。"
+    },
+    "V6": {
+      "score": 5,
+      "where": "out/illustrations/ 六张",
+      "why": "角色常量恒定（头 r7 / 肩 22 / 躯干 24 / 腿 20 / 地面线 96，发型弧 + 领口线为识别特征）；6 种姿态覆盖 6 场景，姿态多样性断言 6/6；暖橙每图恰 1 处；120 / 48 / 104×72 三级尺寸人工核过可辨。"
+    }
+  }
+}

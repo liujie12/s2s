@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>I1 · 图标方案 v3（Phosphor + 高德式圆盘）· 评审稿</title>
+<style>
+  :root{
+    --primary:#0B7C8C; --primary-dark:#075E6B; --primary-light:#E6F6F8;
+    --accent:#B4531A; --danger:#DC2626;
+    --text-1:#1F2937; --text-2:#6B7280; --border:#E5E7EB; --surface:#FFF; --bg:#F8FAFC;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:30px 26px 64px;background:#EEF2F6;color:var(--text-1);
+       font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  h1{font-size:22px;margin:0 0 8px}
+  h2{font-size:15px;margin:32px 0 12px;font-weight:600}
+  .lead{font-size:13px;line-height:1.85;color:#334155;max-width:1020px}
+  .lead code{background:#fff;padding:2px 6px;border-radius:4px}
+  .gl{display:block;width:100%;height:100%}
+  .disc{display:flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;
+        box-shadow:0 0 0 2px #fff,0 2px 7px rgba(31,41,55,.20);flex:none}
+  .d56{width:56px;height:56px;padding:12px}
+  .d48{width:48px;height:48px;padding:10px}
+  .d44{width:44px;height:44px;padding:9px}
+  .mono-disc{display:flex;align-items:center;justify-content:center;color:#4B5563;background:transparent;
+             flex:none}
+  .mono-disc.d44{width:44px;height:44px;padding:10px}
+
+  .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;max-width:760px}
+  .grid6{display:grid;grid-template-columns:repeat(6,1fr);gap:16px 12px;max-width:980px}
+  .cell{display:flex;flex-direction:column;align-items:center;gap:8px;background:#fff;border-radius:12px;
+        padding:14px 6px;box-shadow:0 1px 3px rgba(31,41,55,.08)}
+  .nm{font-size:11px;color:#475569;text-align:center;line-height:1.35}
+
+  .frames{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .frame{position:relative;width:390px;height:844px;background:var(--bg);border-radius:14px;overflow:hidden;
+         flex:none;box-shadow:0 2px 10px rgba(31,41,55,.12)}
+  .banner{position:absolute;top:0;left:0;right:0;height:22px;background:var(--accent);color:#fff;font-size:10px;
+          display:flex;align-items:center;justify-content:center;letter-spacing:.5px;z-index:30}
+  .status{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px 4px;
+           font-size:11px;color:var(--text-2)}
+  .appbar{display:flex;align-items:center;gap:10px;padding:6px 20px 10px}
+  .appbar .title{font-size:22px;font-weight:600;letter-spacing:-.2px}
+  .search{flex:1;height:34px;border-radius:17px;background:#fff;font-size:11px;color:var(--text-2);
+           display:flex;align-items:center;padding:0 12px;box-shadow:0 1px 2px rgba(31,41,55,.06)}
+  .panel{background:#fff;border-radius:16px;margin:0 16px 12px;padding:14px 8px 10px;
+          box-shadow:0 1px 3px rgba(31,41,55,.08)}
+  .panel-hd{font-size:12px;font-weight:600;color:var(--text-2);padding:0 10px 8px}
+  .tiles{display:grid;grid-template-columns:repeat(5,1fr);row-gap:14px}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .tile .tl{font-size:10.5px;color:var(--text-1);white-space:nowrap}
+  .sechd{display:flex;align-items:baseline;gap:8px;padding:4px 20px 8px}
+  .sechd b{font-size:15px} .sechd span{font-size:11px;color:var(--text-2)}
+  .chips{display:flex;gap:8px;padding:0 16px 12px}
+  .chip{height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:17px;background:#fff;
+        color:var(--text-2);font-size:11.5px;white-space:nowrap;box-shadow:0 1px 2px rgba(31,41,55,.06)}
+  .chip.on{background:var(--primary);color:#fff;font-weight:600}
+  .card{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px;margin:0 16px 10px;
+         box-shadow:0 1px 3px rgba(31,41,55,.08)}
+  .badge44{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+            background:var(--primary-light);color:var(--primary-dark);flex:none;padding:10px}
+  .card .t{font-size:14.5px;font-weight:600}
+  .card .m{font-size:11px;color:var(--text-2);margin-top:4px}
+  .card .p{font-size:20px;color:var(--danger);font-weight:600;margin-top:6px}
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff;display:flex;
+           align-items:center;justify-content:space-around;font-size:10px;color:var(--text-2);
+           border-top:1px solid var(--border)}
+  .tabbar b{display:block;font-size:16px;text-align:center;margin-bottom:2px;font-weight:400}
+  .tabbar .act{color:var(--primary);font-weight:600}
+
+  .map{position:relative;width:360px;height:290px;border-radius:14px;overflow:hidden;
+        background:
+          linear-gradient(90deg,transparent 70px,#fff 70px,#fff 84px,transparent 84px),
+          linear-gradient(0deg,transparent 116px,#fff 116px,#fff 128px,transparent 128px),
+          linear-gradient(62deg,transparent 196px,#E3EAF3 196px,#E3EAF3 210px,transparent 210px),
+          #F3F7F3;box-shadow:0 2px 10px rgba(31,41,55,.12)}
+  .map::before{content:"13幢";position:absolute;left:100px;top:64px;font-size:11px;color:#9AA3AF}
+  .map::after{content:"兴旺路";position:absolute;left:148px;top:224px;transform:rotate(-62deg);
+              font-size:10px;color:#9AA3AF}
+  .mpin{position:absolute;display:flex;align-items:center;gap:6px}
+  .mpd{width:40px;height:40px;border-radius:50%;background:currentColor;color:#fff;
+        box-shadow:0 0 0 2px #fff,0 2px 6px rgba(31,41,55,.20);display:flex;align-items:center;
+        justify-content:center;padding:8px;flex:none}
+  .mpin b{font-size:11.5px;font-weight:500;color:currentColor;white-space:nowrap}
+
+  .cmps{display:flex;gap:12px;flex-wrap:wrap}
+  .cmp{background:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 1px 3px rgba(31,41,55,.08)}
+  .cn{font-size:11px;color:var(--text-2);margin-bottom:8px}
+  .cv{display:flex;align-items:center;gap:8px}
+  .cv + .cv{margin-top:8px}
+  .cv span{font-size:10.5px;color:var(--text-2)}
+  .cv .gl{width:44px;height:44px;color:#1F2937}
+
+  .note{font-size:12px;color:#334155;line-height:1.9;background:#fff;border-radius:12px;padding:16px;
+         margin-top:14px;max-width:1020px}
+  .note b{color:var(--text-1)}
+  .note ul{margin:6px 0 0;padding-left:18px}
+  .tag{display:inline-block;font-size:10px;color:#047857;background:#D1FAE5;border-radius:3px;padding:1px 5px;
+       margin-left:6px;vertical-align:1px}
+</style>
+</head>
+<body>
+<h1>I1 · 图标方案 v3（Phosphor + 高德式圆盘）</h1>
+<p class="lead">
+  按你提出的方向重做：字形不再手绘，改用 <b>Phosphor Icons（MIT 许可，经 Iconify 拉取）</b> 的 fill 档；
+  结构照高德地图：<b>单色圆盘 + 白色字形 + 2px 白环 + 标签同色</b>。本页给一级 5、二级 25 全量，以及首页 / 地图两个真机样张。
+  旧线稿保留对照，但不再作为交付物。
+</p>
+
+<h2>一、一级类目（5）</h2>
+<div class="grid5">
+      <div class="cell"><div class="disc d56" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M224 64h-48v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H32a16 16 0 0 0-16 16v28a4 4 0 0 0 4 4h44V96.27A8.17 8.17 0 0 1 71.47 88A8 8 0 0 1 80 96v16h96V96.27a8.17 8.17 0 0 1 7.47-8.27a8 8 0 0 1 8.53 8v16h44a4 4 0 0 0 4-4V80a16 16 0 0 0-16-16m-64 0H96v-8a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8Zm80 68v60a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16v-60a4 4 0 0 1 4-4h44v16a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.27V128h96v16a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25V128h44a4 4 0 0 1 4 4"/></svg></div><div class="nm">工作</div></div>
+      <div class="cell"><div class="disc d56" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M224 120v96a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-52a4 4 0 0 0-4-4h-40a4 4 0 0 0-4 4v52a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-96a16 16 0 0 1 4.69-11.31l80-80a16 16 0 0 1 22.62 0l80 80A16 16 0 0 1 224 120"/></svg></div><div class="nm">房屋</div></div>
+      <div class="cell"><div class="disc d56" style="background:#F97316"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M240 112h-28.69L168 68.69A15.86 15.86 0 0 0 156.69 64H44.28A16 16 0 0 0 31 71.12L1.34 115.56A8.07 8.07 0 0 0 0 120v48a16 16 0 0 0 16 16h17a32 32 0 0 0 62 0h66a32 32 0 0 0 62 0h17a16 16 0 0 0 16-16v-40a16 16 0 0 0-16-16M44.28 80h112.41l32 32H23ZM64 192a16 16 0 1 1 16-16a16 16 0 0 1-16 16m128 0a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></svg></div><div class="nm">车辆</div></div>
+      <div class="cell"><div class="disc d56" style="background:#10B981"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-88 96a48.05 48.05 0 0 1-48-48a8 8 0 0 1 16 0a32 32 0 0 0 64 0a8 8 0 0 1 16 0a48.05 48.05 0 0 1-48 48"/></svg></div><div class="nm">生活</div></div>
+      <div class="cell"><div class="disc d56" style="background:#EC4899"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M16 176a8 8 0 0 1 8-8h8v-16a96.12 96.12 0 0 1 88-95.66V40h-16a8 8 0 0 1 0-16h48a8 8 0 0 1 0 16h-16v16.34A96.12 96.12 0 0 1 224 152v16h8a8 8 0 0 1 0 16H24a8 8 0 0 1-8-8m216 24H24a8 8 0 0 0 0 16h208a8 8 0 0 0 0-16"/></svg></div><div class="nm">服务</div></div>
+</div>
+
+<h2>二、二级类目（25 全量）</h2>
+<div class="grid6">
+      <div class="cell"><div class="disc d48" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M152 112a8 8 0 0 1-8 8h-32a8 8 0 0 1 0-16h32a8 8 0 0 1 8 8m80-40v128a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16V72a16 16 0 0 1 16-16h40v-8a24 24 0 0 1 24-24h48a24 24 0 0 1 24 24v8h40a16 16 0 0 1 16 16M96 56h64v-8a8 8 0 0 0-8-8h-48a8 8 0 0 0-8 8Zm120 57.61V72H40v41.61A184 184 0 0 0 128 136a184 184 0 0 0 88-22.39"/></svg></div><div class="nm">101 全职招聘</div></div>
+      <div class="cell"><div class="disc d48" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24m56 112h-56a8 8 0 0 1-8-8V72a8 8 0 0 1 16 0v48h48a8 8 0 0 1 0 16"/></svg></div><div class="nm">102 兼职/临时工</div></div>
+      <div class="cell"><div class="disc d48" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M224 40v36a8 8 0 0 1-16 0V48h-28a8 8 0 0 1 0-16h36a8 8 0 0 1 8 8m-8 132a8 8 0 0 0-8 8v28h-28a8 8 0 0 0 0 16h36a8 8 0 0 0 8-8v-36a8 8 0 0 0-8-8M76 208H48v-28a8 8 0 0 0-16 0v36a8 8 0 0 0 8 8h36a8 8 0 0 0 0-16M40 84a8 8 0 0 0 8-8V48h28a8 8 0 0 0 0-16H40a8 8 0 0 0-8 8v36a8 8 0 0 0 8 8m61 57.51a67.94 67.94 0 0 0-27.4 21.68A8 8 0 0 0 80 176h96a8 8 0 0 0 6.4-12.81a67.94 67.94 0 0 0-27.4-21.68a40 40 0 1 0-53.94 0Z"/></svg></div><div class="nm">103 求职找工作</div></div>
+      <div class="cell"><div class="disc d48" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="m255.43 117l-14-35a15.93 15.93 0 0 0-14.85-10H192v-8a8 8 0 0 0-8-8H32a16 16 0 0 0-16 16v112a16 16 0 0 0 16 16h17a32 32 0 0 0 62 0h50a32 32 0 0 0 62 0h17a16 16 0 0 0 16-16v-64a8.1 8.1 0 0 0-.57-3M80 208a16 16 0 1 1 16-16a16 16 0 0 1-16 16m-48-72V72h144v64Zm160 72a16 16 0 1 1 16-16a16 16 0 0 1-16 16m0-96V88h34.58l9.6 24Z"/></svg></div><div class="nm">104 司机/物流</div></div>
+      <div class="cell"><div class="disc d48" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M232 128v56a24 24 0 0 1-24 24h-16a24 24 0 0 1-24-24v-40a24 24 0 0 1 24-24h23.65a87.71 87.71 0 0 0-87-80H128a88 88 0 0 0-87.64 80H64a24 24 0 0 1 24 24v40a24 24 0 0 1-24 24H48a24 24 0 0 1-24-24v-56a104.11 104.11 0 0 1 177.89-73.34A103.4 103.4 0 0 1 232 128"/></svg></div><div class="nm">105 销售/客服</div></div>
+      <div class="cell"><div class="disc d48" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M64.12 147.8a4 4 0 0 1-4 4.2H16a8 8 0 0 1-7.8-6.17a8.35 8.35 0 0 1 1.62-6.93A67.8 67.8 0 0 1 37 117.51a40 40 0 1 1 66.46-35.8a3.94 3.94 0 0 1-2.27 4.18A64.08 64.08 0 0 0 64 144c0 1.28 0 2.54.12 3.8m182-8.91A67.76 67.76 0 0 0 219 117.51a40 40 0 1 0-66.46-35.8a3.94 3.94 0 0 0 2.27 4.18A64.08 64.08 0 0 1 192 144c0 1.28 0 2.54-.12 3.8a4 4 0 0 0 4 4.2H240a8 8 0 0 0 7.8-6.17a8.33 8.33 0 0 0-1.63-6.94Zm-89 43.18a48 48 0 1 0-58.37 0A72.13 72.13 0 0 0 65.07 212A8 8 0 0 0 72 224h112a8 8 0 0 0 6.93-12a72.15 72.15 0 0 0-33.74-29.93Z"/></svg></div><div class="nm">201 整租/合租</div></div>
+      <div class="cell"><div class="disc d48" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M168 112a56 56 0 1 1-56-56a56 56 0 0 1 56 56m61.66 117.66a8 8 0 0 1-11.32 0l-50.06-50.07a88 88 0 1 1 11.32-11.31l50.06 50.06a8 8 0 0 1 0 11.32M112 184a72 72 0 1 0-72-72a72.08 72.08 0 0 0 72 72"/></svg></div><div class="nm">202 求租/找房</div></div>
+      <div class="cell"><div class="disc d48" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M216 72H32V48a8 8 0 0 0-16 0v160a8 8 0 0 0 16 0v-32h208v32a8 8 0 0 0 16 0v-96a40 40 0 0 0-40-40M32 88h72v72H32Z"/></svg></div><div class="nm">203 短租/日租</div></div>
+      <div class="cell"><div class="disc d48" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M132 24A100.11 100.11 0 0 0 32 124v84a16 16 0 0 0 16 16h84a100 100 0 0 0 0-200m32 128H96a8 8 0 0 1 0-16h68a8 8 0 0 1 0 16m0-32H96a8 8 0 0 1 0-16h68a8 8 0 0 1 0 16"/></svg></div><div class="nm">204 租房信息咨询</div></div>
+      <div class="cell"><div class="disc d48" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M231.69 93.81L217.35 43.6A16.07 16.07 0 0 0 202 32H54a16.07 16.07 0 0 0-15.35 11.6L24.31 93.81A8 8 0 0 0 24 96v16a40 40 0 0 0 16 32v72a8 8 0 0 0 8 8h160a8 8 0 0 0 8-8v-72a40 40 0 0 0 16-32V96a8 8 0 0 0-.31-2.19M88 112a24 24 0 0 1-35.12 21.26a8 8 0 0 0-1.82-1.06A24 24 0 0 1 40 112v-8h48Zm64 0a24 24 0 0 1-48 0v-8h48Zm64 0a24 24 0 0 1-11.07 20.2a8 8 0 0 0-1.8 1.05A24 24 0 0 1 168 112v-8h48Z"/></svg></div><div class="nm">205 二手房/商业地产</div></div>
+      <div class="cell"><div class="disc d48" style="background:#F97316"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M240 104h-10.8l-27.78-62.5A16 16 0 0 0 186.8 32H69.2a16 16 0 0 0-14.62 9.5L26.8 104H16a8 8 0 0 0 0 16h8v80a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-8h96v8a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-80h8a8 8 0 0 0 0-16m-195.69 0L69.2 48h117.6l24.89 56Z"/></svg></div><div class="nm">301 顺风车/拼车</div></div>
+      <div class="cell"><div class="disc d48" style="background:#F97316"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M216.57 39.43a80 80 0 0 0-132.66 81.35L28.69 176A15.86 15.86 0 0 0 24 187.31V216a16 16 0 0 0 16 16h32a8 8 0 0 0 8-8v-16h16a8 8 0 0 0 8-8v-16h16a8 8 0 0 0 5.66-2.34l9.56-9.57A79.7 79.7 0 0 0 160 176h.1a80 80 0 0 0 56.47-136.57M180 92a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></svg></div><div class="nm">302 租车/借车</div></div>
+      <div class="cell"><div class="disc d48" style="background:#F97316"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M243.31 136L144 36.69A15.86 15.86 0 0 0 132.69 32H40a8 8 0 0 0-8 8v92.69A15.86 15.86 0 0 0 36.69 144L136 243.31a16 16 0 0 0 22.63 0l84.68-84.68a16 16 0 0 0 0-22.63M84 96a12 12 0 1 1 12-12a12 12 0 0 1-12 12"/></svg></div><div class="nm">303 二手车转让</div></div>
+      <div class="cell"><div class="disc d48" style="background:#F97316"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M219.31 98.46a88 88 0 1 1-152.23 88.31l-40.93-70.89a16 16 0 0 1 27.69-16L72.4 132a8 8 0 0 0 13.86-8L47 56a16 16 0 0 1 27.69-16L114 108a8 8 0 1 0 13.85-8l-30-52a16 16 0 0 1 27.71-16L166 102.12A48.25 48.25 0 0 0 152 136a47.6 47.6 0 0 0 9.6 28.8a8 8 0 1 0 12.79-9.61a32 32 0 0 1 6.61-44.93a8 8 0 0 0 2.17-10.43L171.71 80a16 16 0 0 1 27.71-16zm-29.37-57A43.74 43.74 0 0 1 216.74 62l.33.57a8 8 0 0 0 13.86-8l-.33-.57a59.64 59.64 0 0 0-36.54-28a8 8 0 0 0-4.12 15.46M79.58 225.72A103.6 103.6 0 0 1 53.93 196a8 8 0 0 0-13.86 8a119.6 119.6 0 0 0 29.6 34.28a8 8 0 0 0 9.91-12.56"/></svg></div><div class="nm">304 求搭车/求拼</div></div>
+      <div class="cell"><div class="disc d48" style="background:#F97316"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M232 96a72 72 0 0 1-100.94 66L79 222.22c-.12.14-.26.29-.39.42a32 32 0 0 1-45.26-45.26c.14-.13.28-.27.43-.39L94 124.94a72.07 72.07 0 0 1 83.54-98.78a8 8 0 0 1 3.93 13.19L144 80l5.66 26.35L176 112l40.65-37.52a8 8 0 0 1 13.19 3.93A72.6 72.6 0 0 1 232 96"/></svg></div><div class="nm">305 汽车维修/保养</div></div>
+      <div class="cell"><div class="disc d48" style="background:#10B981"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="m223.68 66.15l-88-48.15a15.88 15.88 0 0 0-15.36 0l-88 48.17a16 16 0 0 0-8.32 14v95.64a16 16 0 0 0 8.32 14l88 48.17a15.88 15.88 0 0 0 15.36 0l88-48.17a16 16 0 0 0 8.32-14V80.18a16 16 0 0 0-8.32-14.03M128 32l80.35 44l-29.78 16.29l-80.35-44Zm0 88L47.65 76l33.91-18.57l80.35 44Zm88 55.85l-80 43.79v-85.81l32-17.51V152a8 8 0 0 0 16 0v-44.44l32-17.51v85.76Z"/></svg></div><div class="nm">401 二手闲置转让</div></div>
+      <div class="cell"><div class="disc d48" style="background:#10B981"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M230.33 141.06a24.34 24.34 0 0 0-18.61-4.77C230.5 117.33 240 98.48 240 80c0-26.47-21.29-48-47.46-48A47.58 47.58 0 0 0 156 48.75A47.58 47.58 0 0 0 119.46 32C93.29 32 72 53.53 72 80c0 11 3.24 21.69 10.06 33a31.87 31.87 0 0 0-14.75 8.4L44.69 144H16a16 16 0 0 0-16 16v40a16 16 0 0 0 16 16h104a8 8 0 0 0 1.94-.24l64-16a7 7 0 0 0 1.19-.4L226 182.82l.44-.2a24.6 24.6 0 0 0 3.93-41.56Zm-10.9 27.15l-38 16.18L119 200H56v-44.69l22.63-22.62A15.86 15.86 0 0 1 89.94 128H140a12 12 0 0 1 0 24h-28a8 8 0 0 0 0 16h32a8.3 8.3 0 0 0 1.79-.2l67-15.41l.31-.08a8.6 8.6 0 0 1 6.3 15.9Z"/></svg></div><div class="nm">402 借物/互助</div></div>
+      <div class="cell"><div class="disc d48" style="background:#10B981"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M208 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16m0 176H48v-40h28.69L96 187.32a15.9 15.9 0 0 0 11.31 4.68h41.38a15.86 15.86 0 0 0 11.31-4.69L179.31 168H208z"/></svg></div><div class="nm">403 寻物启事/失物招领</div></div>
+      <div class="cell"><div class="disc d48" style="background:#10B981"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M240 108a28 28 0 1 1-28-28a28 28 0 0 1 28 28m-168 0a28 28 0 1 0-28 28a28 28 0 0 0 28-28m20-20a28 28 0 1 0-28-28a28 28 0 0 0 28 28m72 0a28 28 0 1 0-28-28a28 28 0 0 0 28 28m23.12 60.86a35.3 35.3 0 0 1-16.87-21.14a44 44 0 0 0-84.5 0A35.25 35.25 0 0 1 69 148.82A40 40 0 0 0 88 224a39.5 39.5 0 0 0 15.52-3.13a64.1 64.1 0 0 1 48.87 0a40 40 0 0 0 34.73-72Z"/></svg></div><div class="nm">404 宠物相关</div></div>
+      <div class="cell"><div class="disc d48" style="background:#10B981"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M200 72h-39.8c-2.91-.17-53.62-3.74-101.91-44.24A16 16 0 0 0 32 40v160a16 16 0 0 0 26.29 12.25c37.77-31.68 77-40.76 93.71-43.3v31.72a16 16 0 0 0 7.12 13.33l11 7.33A16 16 0 0 0 194.5 212l11.77-44.36A48 48 0 0 0 200 72m-21 135.89v.11l-11-7.33V168h21.6ZM200 152h-32V88h32a32 32 0 1 1 0 64"/></svg></div><div class="nm">405 求购/求助</div></div>
+      <div class="cell"><div class="disc d48" style="background:#EC4899"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M235.29 216.7C212.86 205.69 200 182.12 200 152v-17.31a15.94 15.94 0 0 0-10.09-14.87l-28.65-11.46A8 8 0 0 1 156.79 98l22.32-56.67C184 28.79 178 14.21 165.34 9.51a24 24 0 0 0-30.7 13.71l-22.39 56.86a8 8 0 0 1-10.41 4.5l-28.73-11.5a15.91 15.91 0 0 0-17.38 3.66C34.68 98.4 24 123.71 24 152a111.53 111.53 0 0 0 31.15 77.53A8.06 8.06 0 0 0 61 232h171a8 8 0 0 0 8-7.51a8.21 8.21 0 0 0-4.71-7.79m-120.18-.7a87.5 87.5 0 0 1-24.26-41.71a8.21 8.21 0 0 0-9.25-6.18a8 8 0 0 0-6.32 9.89a105.3 105.3 0 0 0 18.36 38h-29.2A95.62 95.62 0 0 1 40 152a85.9 85.9 0 0 1 7.73-36.3l137.8 55.13c3 18.06 10.55 33.5 21.89 45.19Z"/></svg></div><div class="nm">501 家政/保洁</div></div>
+      <div class="cell"><div class="disc d48" style="background:#EC4899"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M233.23 22.75a50.46 50.46 0 0 0-71.31 0L108.68 76A15.92 15.92 0 0 0 104 87.3V104H87.17a16.14 16.14 0 0 0-9.66 3.24a8 8 0 0 0-.82.72l-8 8a16 16 0 0 0 0 22.63l18.7 18.71l-77 77.05a8 8 0 0 0 11.32 11.32l77-77.06l18.71 18.71a16 16 0 0 0 22.62 0l8-8a8 8 0 0 0 .72-.83a16 16 0 0 0 3.25-9.66V152h16.69a15.86 15.86 0 0 0 11.3-4.7l53.23-53.23a50.43 50.43 0 0 0 0-71.32m-27.57 38.89l-56 56a8 8 0 0 1-11.32-11.31l56-56a8 8 0 0 1 11.32 11.32Z"/></svg></div><div class="nm">502 维修/安装</div></div>
+      <div class="cell"><div class="disc d48" style="background:#EC4899"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M176 207.24a119 119 0 0 0 16-7.73V240a8 8 0 0 1-16 0Zm11.76-88.43l-56-29.87a8 8 0 0 0-7.52 14.12L171 128l17-9.06Zm64-29.87l-120-64a8 8 0 0 0-7.52 0l-120 64a8 8 0 0 0 0 14.12L32 117.87v48.42a15.9 15.9 0 0 0 4.06 10.65C49.16 191.53 78.51 216 128 216a130 130 0 0 0 48-8.76v-76.57l-5-2.67l-43 22.93L43.83 106L25 96l103-54.93L231 96l-18.78 10h-.06L188 118.94a8 8 0 0 1 4 6.93v73.64a115.6 115.6 0 0 0 27.94-22.57a15.9 15.9 0 0 0 4.06-10.65v-48.42l27.76-14.81a8 8 0 0 0 0-14.12"/></svg></div><div class="nm">503 教学/培训</div></div>
+      <div class="cell"><div class="disc d48" style="background:#EC4899"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="m236.52 187.09l-143-97.87a36 36 0 1 0-14.38 17.27l21.39 21.69l-21.38 21.36a35.91 35.91 0 1 0 14.38 17.27l26.91-18.41L170 198.64a32.26 32.26 0 0 0 22.7 9.37a31.5 31.5 0 0 0 4.11-.27h.28l36.27-6.11a8 8 0 0 0 3.19-14.5Zm-162.38-97A20 20 0 1 1 80 76a20 20 0 0 1-5.86 14.13Zm0 104A20 20 0 1 1 80 180a20 20 0 0 1-5.86 14.15Zm61-101.5l34.8-35.19a32.19 32.19 0 0 1 26.84-9.14h.28l36 6.07a8.21 8.21 0 0 1 6.09 4.42a8 8 0 0 1-2.67 10.12l-69.93 47.85a4 4 0 0 1-4.51 0l-26.31-18a4 4 0 0 1-.55-6.07Z"/></svg></div><div class="nm">504 美容/美发/按摩</div></div>
+      <div class="cell"><div class="disc d48" style="background:#EC4899"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M120 56a32 32 0 1 1 32 32a32 32 0 0 1-32-32m103.28 74.08a8 8 0 0 0-10.6-4c-.25.12-26.71 10.72-72.18-20.19c-52.29-35.54-88-7.77-89.51-6.57a8 8 0 1 0 10 12.48c.26-.21 25.12-19.5 64.07 3.27c-4.25 13.35-12.76 31.82-25.25 47c-18.56 22.48-41.11 32.56-67 30A8 8 0 0 0 31.2 208a92 92 0 0 0 9.34.47c27.38 0 52-12.38 71.63-36.18c.57-.69 1.14-1.4 1.69-2.1C133.31 175.29 168 190.3 168 232a8 8 0 0 0 16 0c0-24.65-10.08-45.35-29.15-59.86a104.3 104.3 0 0 0-31.31-15.81A169.3 169.3 0 0 0 139 124c26.14 16.09 46.84 20 60.69 20c12.18 0 19.06-3 19.67-3.28a8 8 0 0 0 3.92-10.64"/></svg></div><div class="nm">505 代办/跑腿</div></div>
+</div>
+
+<h2>三、首页金刚区：上排彩色、下排单色</h2>
+<div class="frames">
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+    <div class="appbar"><span class="title">找丫找</span><div class="search">搜职位、房子、顺风车…</div></div>
+    <div class="panel">
+      <div class="panel-hd">全部服务</div>
+      <div class="tiles">
+        <div class="tile"><div class="disc d44" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M64.12 147.8a4 4 0 0 1-4 4.2H16a8 8 0 0 1-7.8-6.17a8.35 8.35 0 0 1 1.62-6.93A67.8 67.8 0 0 1 37 117.51a40 40 0 1 1 66.46-35.8a3.94 3.94 0 0 1-2.27 4.18A64.08 64.08 0 0 0 64 144c0 1.28 0 2.54.12 3.8m182-8.91A67.76 67.76 0 0 0 219 117.51a40 40 0 1 0-66.46-35.8a3.94 3.94 0 0 0 2.27 4.18A64.08 64.08 0 0 1 192 144c0 1.28 0 2.54-.12 3.8a4 4 0 0 0 4 4.2H240a8 8 0 0 0 7.8-6.17a8.33 8.33 0 0 0-1.63-6.94Zm-89 43.18a48 48 0 1 0-58.37 0A72.13 72.13 0 0 0 65.07 212A8 8 0 0 0 72 224h112a8 8 0 0 0 6.93-12a72.15 72.15 0 0 0-33.74-29.93Z"/></svg></div><div class="tl">整租合租</div></div>
+        <div class="tile"><div class="disc d44" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M152 112a8 8 0 0 1-8 8h-32a8 8 0 0 1 0-16h32a8 8 0 0 1 8 8m80-40v128a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16V72a16 16 0 0 1 16-16h40v-8a24 24 0 0 1 24-24h48a24 24 0 0 1 24 24v8h40a16 16 0 0 1 16 16M96 56h64v-8a8 8 0 0 0-8-8h-48a8 8 0 0 0-8 8Zm120 57.61V72H40v41.61A184 184 0 0 0 128 136a184 184 0 0 0 88-22.39"/></svg></div><div class="tl">全职招聘</div></div>
+        <div class="tile"><div class="disc d44" style="background:#F97316"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M240 104h-10.8l-27.78-62.5A16 16 0 0 0 186.8 32H69.2a16 16 0 0 0-14.62 9.5L26.8 104H16a8 8 0 0 0 0 16h8v80a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-8h96v8a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-80h8a8 8 0 0 0 0-16m-195.69 0L69.2 48h117.6l24.89 56Z"/></svg></div><div class="tl">顺风车</div></div>
+        <div class="tile"><div class="disc d44" style="background:#EC4899"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M235.29 216.7C212.86 205.69 200 182.12 200 152v-17.31a15.94 15.94 0 0 0-10.09-14.87l-28.65-11.46A8 8 0 0 1 156.79 98l22.32-56.67C184 28.79 178 14.21 165.34 9.51a24 24 0 0 0-30.7 13.71l-22.39 56.86a8 8 0 0 1-10.41 4.5l-28.73-11.5a15.91 15.91 0 0 0-17.38 3.66C34.68 98.4 24 123.71 24 152a111.53 111.53 0 0 0 31.15 77.53A8.06 8.06 0 0 0 61 232h171a8 8 0 0 0 8-7.51a8.21 8.21 0 0 0-4.71-7.79m-120.18-.7a87.5 87.5 0 0 1-24.26-41.71a8.21 8.21 0 0 0-9.25-6.18a8 8 0 0 0-6.32 9.89a105.3 105.3 0 0 0 18.36 38h-29.2A95.62 95.62 0 0 1 40 152a85.9 85.9 0 0 1 7.73-36.3l137.8 55.13c3 18.06 10.55 33.5 21.89 45.19Z"/></svg></div><div class="tl">家政保洁</div></div>
+        <div class="tile"><div class="disc d44" style="background:#10B981"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="m223.68 66.15l-88-48.15a15.88 15.88 0 0 0-15.36 0l-88 48.17a16 16 0 0 0-8.32 14v95.64a16 16 0 0 0 8.32 14l88 48.17a15.88 15.88 0 0 0 15.36 0l88-48.17a16 16 0 0 0 8.32-14V80.18a16 16 0 0 0-8.32-14.03M128 32l80.35 44l-29.78 16.29l-80.35-44Zm0 88L47.65 76l33.91-18.57l80.35 44Zm88 55.85l-80 43.79v-85.81l32-17.51V152a8 8 0 0 0 16 0v-44.44l32-17.51v85.76Z"/></svg></div><div class="tl">二手闲置</div></div>
+        <div class="tile"><div class="mono-disc d44"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M216 72H32V48a8 8 0 0 0-16 0v160a8 8 0 0 0 16 0v-32h208v32a8 8 0 0 0 16 0v-96a40 40 0 0 0-40-40M32 88h72v72H32Z"/></svg></div><div class="tl">短租日租</div></div>
+        <div class="tile"><div class="mono-disc d44"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M132 24A100.11 100.11 0 0 0 32 124v84a16 16 0 0 0 16 16h84a100 100 0 0 0 0-200m32 128H96a8 8 0 0 1 0-16h68a8 8 0 0 1 0 16m0-32H96a8 8 0 0 1 0-16h68a8 8 0 0 1 0 16"/></svg></div><div class="tl">租房咨询</div></div>
+        <div class="tile"><div class="mono-disc d44"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M219.31 98.46a88 88 0 1 1-152.23 88.31l-40.93-70.89a16 16 0 0 1 27.69-16L72.4 132a8 8 0 0 0 13.86-8L47 56a16 16 0 0 1 27.69-16L114 108a8 8 0 1 0 13.85-8l-30-52a16 16 0 0 1 27.71-16L166 102.12A48.25 48.25 0 0 0 152 136a47.6 47.6 0 0 0 9.6 28.8a8 8 0 1 0 12.79-9.61a32 32 0 0 1 6.61-44.93a8 8 0 0 0 2.17-10.43L171.71 80a16 16 0 0 1 27.71-16zm-29.37-57A43.74 43.74 0 0 1 216.74 62l.33.57a8 8 0 0 0 13.86-8l-.33-.57a59.64 59.64 0 0 0-36.54-28a8 8 0 0 0-4.12 15.46M79.58 225.72A103.6 103.6 0 0 1 53.93 196a8 8 0 0 0-13.86 8a119.6 119.6 0 0 0 29.6 34.28a8 8 0 0 0 9.91-12.56"/></svg></div><div class="tl">求搭车</div></div>
+        <div class="tile"><div class="mono-disc d44"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="m236.52 187.09l-143-97.87a36 36 0 1 0-14.38 17.27l21.39 21.69l-21.38 21.36a35.91 35.91 0 1 0 14.38 17.27l26.91-18.41L170 198.64a32.26 32.26 0 0 0 22.7 9.37a31.5 31.5 0 0 0 4.11-.27h.28l36.27-6.11a8 8 0 0 0 3.19-14.5Zm-162.38-97A20 20 0 1 1 80 76a20 20 0 0 1-5.86 14.13Zm0 104A20 20 0 1 1 80 180a20 20 0 0 1-5.86 14.15Zm61-101.5l34.8-35.19a32.19 32.19 0 0 1 26.84-9.14h.28l36 6.07a8.21 8.21 0 0 1 6.09 4.42a8 8 0 0 1-2.67 10.12l-69.93 47.85a4 4 0 0 1-4.51 0l-26.31-18a4 4 0 0 1-.55-6.07Z"/></svg></div><div class="tl">美容美发</div></div>
+        <div class="tile"><div class="mono-disc d44"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M120 56a32 32 0 1 1 32 32a32 32 0 0 1-32-32m103.28 74.08a8 8 0 0 0-10.6-4c-.25.12-26.71 10.72-72.18-20.19c-52.29-35.54-88-7.77-89.51-6.57a8 8 0 1 0 10 12.48c.26-.21 25.12-19.5 64.07 3.27c-4.25 13.35-12.76 31.82-25.25 47c-18.56 22.48-41.11 32.56-67 30A8 8 0 0 0 31.2 208a92 92 0 0 0 9.34.47c27.38 0 52-12.38 71.63-36.18c.57-.69 1.14-1.4 1.69-2.1C133.31 175.29 168 190.3 168 232a8 8 0 0 0 16 0c0-24.65-10.08-45.35-29.15-59.86a104.3 104.3 0 0 0-31.31-15.81A169.3 169.3 0 0 0 139 124c26.14 16.09 46.84 20 60.69 20c12.18 0 19.06-3 19.67-3.28a8 8 0 0 0 3.92-10.64"/></svg></div><div class="tl">代办跑腿</div></div>
+      </div>
+    </div>
+    <div class="sechd"><b>附近</b><span>5km · 32 条</span></div>
+    <div class="chips"><span class="chip on">全部</span><span class="chip">工作</span><span class="chip">房屋</span><span class="chip">车辆</span><span class="chip">生活</span></div>
+    <div class="card"><div class="badge44"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><line x1="12" y1="3.5" x2="12" y2="20.5"/><circle cx="8.5" cy="12" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/></svg></div>
+      <div><div class="t">整租两居 拎包入住</div><div class="m">桥东区 · 1.2km · 3 分钟前</div><div class="p">3200 元/月</div></div></div>
+    <div class="card"><div class="badge44"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18H21.5M4.5 18V21.5M19.5 18V21.5"/><path d="M6 4H12L18 9V18H6Z M12 4V9H18"/><path d="M8 12H16M8 15H13"/></svg></div>
+      <div><div class="t">仓库分拣 日结</div><div class="m">经开区 · 1.7km · 今天</div><div class="p">180 元/天</div></div></div>
+    <div class="card"><div class="badge44"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><path d="M3 20.5 C3 15.5 4.5 13 7 13 C9.5 13 11 15.5 11 20.5"/><line x1="10.5" y1="14.5" x2="14.5" y2="9"/><polyline points="15.5,4.5 18,7 21.5,3"/></svg></div>
+      <div><div class="t">保洁开荒 2 小时起</div><div class="m">桥西区 · 0.9km · 今天</div><div class="p">120 元/次</div></div></div>
+    <div style="margin:8px 16px 0;height:52px;border-radius:12px;background:var(--primary-light);
+                display:flex;align-items:center;justify-content:space-between;padding:0 14px;
+                font-size:11.5px;color:var(--primary-dark)">
+      <span>今天新增 <b>128</b> 条 · 发一条只要 30 秒</span><span style="font-size:18px">›</span>
+    </div>
+    <div class="tabbar"><span class="act"><b>⌂</b>首页</span><span><b>◷</b>附近</span><span><b>＋</b>发布</span><span><b>☰</b>消息</span><span><b>○</b>我的</span></div>
+  </div>
+
+  <div class="frame" style="height:520px">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div style="padding:26px 15px 0">
+      <div class="map">
+    <div class="mpin" style="left:34px;top:26px;color:#8B5CF6"><span class="mpd" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M64.12 147.8a4 4 0 0 1-4 4.2H16a8 8 0 0 1-7.8-6.17a8.35 8.35 0 0 1 1.62-6.93A67.8 67.8 0 0 1 37 117.51a40 40 0 1 1 66.46-35.8a3.94 3.94 0 0 1-2.27 4.18A64.08 64.08 0 0 0 64 144c0 1.28 0 2.54.12 3.8m182-8.91A67.76 67.76 0 0 0 219 117.51a40 40 0 1 0-66.46-35.8a3.94 3.94 0 0 0 2.27 4.18A64.08 64.08 0 0 1 192 144c0 1.28 0 2.54-.12 3.8a4 4 0 0 0 4 4.2H240a8 8 0 0 0 7.8-6.17a8.33 8.33 0 0 0-1.63-6.94Zm-89 43.18a48 48 0 1 0-58.37 0A72.13 72.13 0 0 0 65.07 212A8 8 0 0 0 72 224h112a8 8 0 0 0 6.93-12a72.15 72.15 0 0 0-33.74-29.93Z"/></svg></span><b>整租两居</b></div>
+    <div class="mpin" style="left:214px;top:66px;color:#3B82F6"><span class="mpd" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M152 112a8 8 0 0 1-8 8h-32a8 8 0 0 1 0-16h32a8 8 0 0 1 8 8m80-40v128a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16V72a16 16 0 0 1 16-16h40v-8a24 24 0 0 1 24-24h48a24 24 0 0 1 24 24v8h40a16 16 0 0 1 16 16M96 56h64v-8a8 8 0 0 0-8-8h-48a8 8 0 0 0-8 8Zm120 57.61V72H40v41.61A184 184 0 0 0 128 136a184 184 0 0 0 88-22.39"/></svg></span><b>仓库分拣</b></div>
+    <div class="mpin" style="left:96px;top:132px;color:#F97316"><span class="mpd" style="background:#F97316"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M240 104h-10.8l-27.78-62.5A16 16 0 0 0 186.8 32H69.2a16 16 0 0 0-14.62 9.5L26.8 104H16a8 8 0 0 0 0 16h8v80a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-8h96v8a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-80h8a8 8 0 0 0 0-16m-195.69 0L69.2 48h117.6l24.89 56Z"/></svg></span><b>顺风车</b></div>
+    <div class="mpin" style="left:250px;top:178px;color:#8B5CF6"><span class="mpd" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M132 24A100.11 100.11 0 0 0 32 124v84a16 16 0 0 0 16 16h84a100 100 0 0 0 0-200m32 128H96a8 8 0 0 1 0-16h68a8 8 0 0 1 0 16m0-32H96a8 8 0 0 1 0-16h68a8 8 0 0 1 0 16"/></svg></span><b>租房咨询</b></div>
+    <div class="mpin" style="left:40px;top:214px;color:#EC4899"><span class="mpd" style="background:#EC4899"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M235.29 216.7C212.86 205.69 200 182.12 200 152v-17.31a15.94 15.94 0 0 0-10.09-14.87l-28.65-11.46A8 8 0 0 1 156.79 98l22.32-56.67C184 28.79 178 14.21 165.34 9.51a24 24 0 0 0-30.7 13.71l-22.39 56.86a8 8 0 0 1-10.41 4.5l-28.73-11.5a15.91 15.91 0 0 0-17.38 3.66C34.68 98.4 24 123.71 24 152a111.53 111.53 0 0 0 31.15 77.53A8.06 8.06 0 0 0 61 232h171a8 8 0 0 0 8-7.51a8.21 8.21 0 0 0-4.71-7.79m-120.18-.7a87.5 87.5 0 0 1-24.26-41.71a8.21 8.21 0 0 0-9.25-6.18a8 8 0 0 0-6.32 9.89a105.3 105.3 0 0 0 18.36 38h-29.2A95.62 95.62 0 0 1 40 152a85.9 85.9 0 0 1 7.73-36.3l137.8 55.13c3 18.06 10.55 33.5 21.89 45.19Z"/></svg></span><b>家政保洁</b></div>
+      </div>
+    </div>
+    <p style="font-size:11.5px;color:#475569;padding:0 20px;line-height:1.7">
+      地图层：40px 盘 + 20px 白字形 + 同色标签；贴图后 2px 白环保证与底图分离。
+    </p>
+  </div>
+</div>
+<p class="note">
+  高德的层级规则：<b>只有最高频的 5 个入口上彩色圆盘，其余保持单色</b>；地图 POI 才铺彩色。
+  我们照此执行：金刚区上排 5 个彩色，下排 5 个单色；列表徽标、筛选 chip、tab 仍用线性。
+</p>
+
+<h2>四、旧线稿 vs 新字形</h2>
+<div class="cmps">
+      <div class="cmp">
+        <div class="cn">工作</div>
+        <div class="cv"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg><span>旧线稿</span></div>
+        <div class="cv"><span class="disc d44" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M224 64h-48v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H32a16 16 0 0 0-16 16v28a4 4 0 0 0 4 4h44V96.27A8.17 8.17 0 0 1 71.47 88A8 8 0 0 1 80 96v16h96V96.27a8.17 8.17 0 0 1 7.47-8.27a8 8 0 0 1 8.53 8v16h44a4 4 0 0 0 4-4V80a16 16 0 0 0-16-16m-64 0H96v-8a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8Zm80 68v60a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16v-60a4 4 0 0 1 4-4h44v16a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.27V128h96v16a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25V128h44a4 4 0 0 1 4 4"/></svg></span><span>新字形</span></div>
+      </div>
+      <div class="cmp">
+        <div class="cn">生活</div>
+        <div class="cv"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg><span>旧线稿</span></div>
+        <div class="cv"><span class="disc d44" style="background:#10B981"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-88 96a48.05 48.05 0 0 1-48-48a8 8 0 0 1 16 0a32 32 0 0 0 64 0a8 8 0 0 1 16 0a48.05 48.05 0 0 1-48 48"/></svg></span><span>新字形</span></div>
+      </div>
+      <div class="cmp">
+        <div class="cn">204 租房咨询</div>
+        <div class="cv"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L12 3 L21.5 10 H18.5 V19.5 H13.5 L12 21.5 L10.5 19.5 H5.5 V10 H2.5 Z"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="16.5" x2="14.5" y2="16.5"/></svg><span>旧线稿</span></div>
+        <div class="cv"><span class="disc d44" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M132 24A100.11 100.11 0 0 0 32 124v84a16 16 0 0 0 16 16h84a100 100 0 0 0 0-200m32 128H96a8 8 0 0 1 0-16h68a8 8 0 0 1 0 16m0-32H96a8 8 0 0 1 0-16h68a8 8 0 0 1 0 16"/></svg></span><span>新字形</span></div>
+      </div>
+      <div class="cmp">
+        <div class="cn">202 求租/找房</div>
+        <div class="cv"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18 L2.5 9.5 L8 4 L13.5 9.5 L13.5 18 Z"/>
+  <circle cx="15.5" cy="14.5" r="4.5"/>
+  <line x1="19" y1="18" x2="21.5" y2="20.5"/></svg><span>旧线稿</span></div>
+        <div class="cv"><span class="disc d44" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M168 112a56 56 0 1 1-56-56a56 56 0 0 1 56 56m61.66 117.66a8 8 0 0 1-11.32 0l-50.06-50.07a88 88 0 1 1 11.32-11.31l50.06 50.06a8 8 0 0 1 0 11.32M112 184a72 72 0 1 0-72-72a72.08 72.08 0 0 0 72 72"/></svg></span><span>新字形</span></div>
+      </div>
+      <div class="cmp">
+        <div class="cn">103 求职</div>
+        <div class="cv"><svg class="gl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H14.5L17.5 5V12H6.5Z"/><line x1="8.5" y1="6" x2="14.5" y2="6"/><line x1="8.5" y1="9" x2="12.5" y2="9"/><path d="M4.5 18.5Q4.5 17.5 5.5 17.5L6.5 17.5L8.5 15.5Q9 15 9.5 15.5L11.5 17.5L17.5 17.5Q19.5 17.5 19.5 19.5L19.5 20.5Q19.5 21.5 18.5 21.5L5.5 21.5Q4.5 21.5 4.5 20.5Z"/></svg><span>旧线稿</span></div>
+        <div class="cv"><span class="disc d44" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M224 40v36a8 8 0 0 1-16 0V48h-28a8 8 0 0 1 0-16h36a8 8 0 0 1 8 8m-8 132a8 8 0 0 0-8 8v28h-28a8 8 0 0 0 0 16h36a8 8 0 0 0 8-8v-36a8 8 0 0 0-8-8M76 208H48v-28a8 8 0 0 0-16 0v36a8 8 0 0 0 8 8h36a8 8 0 0 0 0-16M40 84a8 8 0 0 0 8-8V48h28a8 8 0 0 0 0-16H40a8 8 0 0 0-8 8v36a8 8 0 0 0 8 8m61 57.51a67.94 67.94 0 0 0-27.4 21.68A8 8 0 0 0 80 176h96a8 8 0 0 0 6.4-12.81a67.94 67.94 0 0 0-27.4-21.68a40 40 0 1 0-53.94 0Z"/></svg></span><span>新字形</span></div>
+      </div>
+</div>
+<p class="note">
+  旧图标的问题是「抽象线条 + 隐喻不准」：工作像耳机、生活画成房子、204 和 201 撞形、202/103 靠猜。
+  新字形用成熟图标库的实心剪影，语义直给，且 24px 下仍可辨。
+</p>
+
+<h2>五、尺寸阶梯与规则</h2>
+<div class="cmps" style="align-items:center">
+  <div class="cmp" style="display:flex;align-items:flex-end;gap:16px;padding:16px 20px">
+    <div class="disc d48" style="background:#3B82F6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M152 112a8 8 0 0 1-8 8h-32a8 8 0 0 1 0-16h32a8 8 0 0 1 8 8m80-40v128a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16V72a16 16 0 0 1 16-16h40v-8a24 24 0 0 1 24-24h48a24 24 0 0 1 24 24v8h40a16 16 0 0 1 16 16M96 56h64v-8a8 8 0 0 0-8-8h-48a8 8 0 0 0-8 8Zm120 57.61V72H40v41.61A184 184 0 0 0 128 136a184 184 0 0 0 88-22.39"/></svg></div>
+    <div class="disc d44" style="background:#8B5CF6"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M224 120v96a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-52a4 4 0 0 0-4-4h-40a4 4 0 0 0-4 4v52a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-96a16 16 0 0 1 4.69-11.31l80-80a16 16 0 0 1 22.62 0l80 80A16 16 0 0 1 224 120"/></svg></div>
+    <div style="width:32px;height:32px;border-radius:50%;background:#F97316;color:#fff;display:flex;
+               align-items:center;justify-content:center;padding:7px"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M240 112h-28.69L168 68.69A15.86 15.86 0 0 0 156.69 64H44.28A16 16 0 0 0 31 71.12L1.34 115.56A8.07 8.07 0 0 0 0 120v48a16 16 0 0 0 16 16h17a32 32 0 0 0 62 0h66a32 32 0 0 0 62 0h17a16 16 0 0 0 16-16v-40a16 16 0 0 0-16-16M44.28 80h112.41l32 32H23ZM64 192a16 16 0 1 1 16-16a16 16 0 0 1-16 16m128 0a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></svg></div>
+    <div style="width:24px;height:24px;border-radius:50%;background:#10B981;color:#fff;display:flex;
+               align-items:center;justify-content:center;padding:5px"><svg class="gl" viewBox="0 0 256 256"><path fill="currentColor" d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-88 96a48.05 48.05 0 0 1-48-48a8 8 0 0 1 16 0a32 32 0 0 0 64 0a8 8 0 0 1 16 0a48.05 48.05 0 0 1-48 48"/></svg></div>
+    <span style="font-size:11px;color:#64748B">48 / 44 / 32 / 24</span>
+  </div>
+</div>
+<div class="note">
+  <b>规则：</b>
+  <ul>
+    <li>盘径 44–56（金刚区 44、一级 56、地图 40、次级 32）；字形占盘 54–58%。</li>
+    <li>盘底色只用五类目色，不加渐变、不加第二色；白环 2px 只在地图层加。</li>
+    <li>金刚区标签用正文深色；地图标签用盘同色，保证「图标—文字」一体。</li>
+    <li>彩色只出现在入口 / 地图 POI；列表徽标、chip、tab 继续线性。</li>
+    <li>字形来源 Phosphor（MIT），经 Iconify 获取；如需商用署名，统一放「关于」页。</li>
+  </ul>
+  <span class="tag">门禁</span> <code>ds.js check</code> 15/15 全绿，J32 债 39/196 未上升。
+  <code>visual audit</code> 的 C1 记「0 个 / 未使用」——该判据只统计「一个 SVG 内 ≥2 种高饱和填充」，
+  看不到「CSS 圆盘 + 单个白色字形」这种结构，属库判据盲区，需按高德对标人工判定；V3 / V7 为评审板页，不适用。
+</div>
+</body>
+</html>

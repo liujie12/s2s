@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>I1 · 分类图标彩色方案 · 评审稿</title>
+<style>
+  :root{
+    --primary:#0B7C8C; --primary-dark:#075E6B; --primary-light:#E6F6F8;
+    --accent:#B4531A; --danger:#DC2626;
+    --text-1:#1F2937; --text-2:#6B7280; --border:#E5E7EB; --surface:#FFFFFF; --bg:#F8FAFC;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 24px 64px;background:#EEF2F6;color:var(--text-1);
+       font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  h1{font-size:22px;margin:0 0 8px}
+  h2{font-size:15px;margin:34px 0 12px;font-weight:600}
+  .lead{font-size:13px;line-height:1.85;color:#334155;max-width:1000px}
+  .lead code{background:#fff;padding:2px 6px;border-radius:4px}
+  .ci{display:block;flex:none}
+  .li{display:block;flex:none;color:var(--text-1)}
+  .s48{width:48px;height:48px} .s44{width:44px;height:44px} .s40{width:40px;height:40px}
+  .s32{width:32px;height:32px} .s24{width:24px;height:24px} .s20{width:20px;height:20px}
+  .s18{width:18px;height:18px} .s28{width:28px;height:28px}
+
+  .chips{display:flex;gap:8px;padding:0 16px 12px;overflow:hidden}
+  .chip{height:34px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;border-radius:17px;
+        background:#fff;color:var(--text-2);font-size:11.5px;white-space:nowrap;
+        box-shadow:0 1px 2px rgba(31,41,55,.06)}
+  .chip.on{background:var(--primary);color:#fff;font-weight:600}
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff;display:flex;
+          align-items:center;justify-content:space-around;font-size:10px;color:var(--text-2);
+          border-top:1px solid var(--border)}
+  .tabbar b{display:block;font-size:16px;text-align:center;margin-bottom:2px;font-weight:400}
+  .tabbar .act{color:var(--primary);font-weight:600}
+  .promo{margin:6px 16px 0;height:52px;border-radius:12px;background:var(--primary-light);
+         display:flex;align-items:center;justify-content:space-between;padding:0 14px;
+         font-size:11.5px;color:var(--primary-dark)}
+  .promo b{font-size:13px}
+  .promo .go{font-size:18px;color:var(--primary)}
+  .cta{position:absolute;left:0;right:0;bottom:0;height:68px;background:#fff;border-top:1px solid var(--border);
+        display:flex;align-items:center;padding:0 16px;gap:12px;font-size:11.5px;color:var(--text-2)}
+  .cta button{margin-left:auto;height:40px;padding:0 22px;border:0;border-radius:20px;background:var(--primary);
+              color:#fff;font-size:13px;font-weight:600;font-family:inherit}
+
+  .frames{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  .frame{position:relative;width:390px;height:844px;background:var(--bg);border-radius:14px;
+          overflow:hidden;flex:none;box-shadow:0 2px 10px rgba(31,41,55,.12)}
+  .banner{position:absolute;top:0;left:0;right:0;height:22px;background:var(--accent);color:#fff;font-size:10px;
+          display:flex;align-items:center;justify-content:center;letter-spacing:.5px;z-index:30}
+  .status{height:44px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px 4px;
+           font-size:11px;color:var(--text-2)}
+  .appbar{display:flex;align-items:center;gap:10px;padding:6px 20px 10px}
+  .appbar .title{font-size:22px;font-weight:600;letter-spacing:-.2px}
+  .search{flex:1;height:34px;border-radius:17px;background:#fff;font-size:11px;color:var(--text-2);
+           display:flex;align-items:center;padding:0 12px;box-shadow:0 1px 2px rgba(31,41,55,.06)}
+
+  .panel{background:#fff;border-radius:16px;margin:0 16px 12px;padding:12px 6px 8px;
+          box-shadow:0 1px 3px rgba(31,41,55,.08)}
+  .panel-hd{font-size:12px;font-weight:600;color:var(--text-2);padding:0 10px 6px}
+  .tiles{display:grid;grid-template-columns:repeat(5,1fr);row-gap:12px}
+  .tile{display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}
+  .tile-ic{height:44px;display:flex;align-items:center;justify-content:center}
+  .tile-lb{font-size:10.5px;color:var(--text-1);letter-spacing:-.2px;white-space:nowrap}
+  .tile.weak::after{content:"";position:absolute;inset:0 2px;border-radius:10px;box-shadow:0 0 0 1.5px #FCA5A5}
+
+  .sechd{display:flex;align-items:baseline;gap:8px;padding:4px 20px 8px}
+  .sechd b{font-size:15px}
+  .sechd span{font-size:11px;color:var(--text-2)}
+  .card{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px;margin:0 16px 10px;
+         box-shadow:0 1px 3px rgba(31,41,55,.08)}
+  .badge44{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+            background:var(--primary-light);color:var(--primary-dark);flex:none}
+  .card .t{font-size:14.5px;font-weight:600}
+  .card .m{font-size:11px;color:var(--text-2);margin-top:4px}
+  .card .p{font-size:20px;color:var(--danger);font-weight:600;margin-top:6px}
+
+  .picker{padding:0 16px}
+  .row{display:flex;align-items:center;gap:14px;background:#fff;border-radius:12px;padding:10px 14px;
+        margin-bottom:8px;min-height:56px;box-shadow:0 1px 2px rgba(31,41,55,.05)}
+  .row .lbl{font-size:13.5px;flex:1}
+  .row .chev{color:#C3C9D2;font-size:15px}
+  .row.on{box-shadow:0 0 0 2px var(--primary)}
+
+  .note{font-size:12px;color:#334155;line-height:1.9;background:#fff;border-radius:12px;padding:16px;
+         margin-top:14px;max-width:1000px}
+  .note b{color:var(--text-1)}
+  .note ul{margin:6px 0 0;padding-left:18px}
+
+  table{border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;font-size:12px;
+         box-shadow:0 1px 3px rgba(31,41,55,.08)}
+  th,td{padding:8px 12px;text-align:left;border-bottom:1px solid var(--border)}
+  th{background:#F3F6F8;font-weight:600;font-size:11.5px;color:#334155}
+  tr:last-child td{border-bottom:0}
+  .mono{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:#475569}
+  .ok{color:#047857;font-weight:600}
+  .warn{color:#B4531A;font-weight:600}
+
+  .vrow{display:flex;gap:10px;align-items:center}
+  .vn{font-size:12px;width:150px}
+  .vpair{display:flex;align-items:flex-end;gap:10px}
+  .vhead{display:flex;gap:10px}
+  .vhead div{width:238px;font-size:12px;font-weight:600;color:#334155}
+
+  .ladder{display:flex;flex-direction:column;gap:6px;background:#fff;border-radius:12px;padding:12px 14px;
+           box-shadow:0 1px 3px rgba(31,41,55,.08)}
+  .ladder-row{display:flex;align-items:flex-end;gap:14px}
+  .ladder-lb{font-size:11px;color:var(--text-2)}
+  .ladders{display:flex;gap:14px;flex-wrap:wrap}
+  .cmps{display:flex;gap:14px;flex-wrap:wrap}
+  .cmp{background:#fff;border-radius:12px;padding:12px 16px;box-shadow:0 1px 3px rgba(31,41,55,.08)}
+  .cmp-n{font-size:11.5px;color:var(--text-2);margin-bottom:8px}
+  .cmp-a,.cmp-b{display:flex;align-items:center;gap:10px}
+  .cmp-a span,.cmp-b span{font-size:11px;color:var(--text-2)}
+  .cmp-b{margin-top:10px}
+
+  .darkdemo{background:#1F2937;border-radius:14px;padding:16px;display:flex;gap:20px;flex-wrap:wrap}
+  .darkcell{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:10.5px;color:#E5E7EB}
+
+  .l1row{display:flex;gap:14px;flex-wrap:wrap}
+  .l1cell{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 3px rgba(31,41,55,.08);width:150px}
+  .l1top{display:flex;align-items:flex-end;gap:10px;position:relative}
+  .l1name{font-size:12px;margin-top:8px;color:var(--text-1)}
+  .tagbad{position:absolute;right:0;top:-4px;font-size:10px;color:#B91C1C;background:#FEE2E2;
+           border-radius:3px;padding:1px 4px}
+</style>
+</head>
+<body>
+<h1>I1 · 分类图标彩色方案（v2）· 评审稿</h1>
+<p class="lead">
+  按库《视觉能力》§7.5：<b>线性图标管操作，彩色图标管入口</b>。彩色只用于服务入口 / 金刚区，且必须与文字标签同时出现；
+  列表徽标、地图 Pin、筛选 chip 继续用线性。本页把 <b>二级 101–105、201–205 共 10 枚</b>换为库原生彩色 flat 图标（库 60 枚中直取，未改色、未手绘），
+  一级 5 枚仍留线性并单列语义问题。
+</p>
+
+<h2>一、首页金刚区（彩色入口，10 枚）</h2>
+<div class="frames">
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+    <div class="appbar"><span class="title">找丫找</span><div class="search">搜职位、房子、顺风车…</div></div>
+    <div class="panel">
+      <div class="panel-hd">全部服务</div>
+      <div class="tiles">
+      <div class="tile">
+        <div class="tile-ic"><svg class="ci s44" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/></svg></div>
+        <div class="tile-lb">全职招聘</div>
+      </div>
+      <div class="tile">
+        <div class="tile-ic"><svg class="ci s44" viewBox="0 0 48 48" role="img"><circle cx="24" cy="26" r="20" fill="#B37B00"/><circle cx="24" cy="24" r="20" fill="#FFC53D"/><circle cx="24" cy="24" r="14" fill="#FFFFFF"/><rect x="22.5" y="14" width="3" height="12" rx="1.5" fill="#B37B00"/><rect x="23" y="24" width="9" height="3" rx="1.5" fill="#B37B00"/><circle cx="24" cy="24" r="2.2" fill="#B37B00"/></svg></div>
+        <div class="tile-lb">兼职临时</div>
+      </div>
+      <div class="tile weak">
+        <div class="tile-ic"><svg class="ci s44" viewBox="0 0 48 48" role="img"><path d="M8 32 A16 16 0 0 1 40 32 Z" fill="#FFC53D"/><rect x="3" y="30" width="42" height="12" rx="5" fill="#B37B00"/><rect x="20" y="18" width="8" height="14" rx="2" fill="#FFFFFF"/></svg></div>
+        <div class="tile-lb">求职找工作</div>
+      </div>
+      <div class="tile">
+        <div class="tile-ic"><svg class="ci s44" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="24" height="18" rx="3" fill="#FFC53D"/><rect x="26" y="10" width="18" height="26" rx="3" fill="#B37B00"/><rect x="8" y="24" width="10" height="7" rx="2" fill="#FFFFFF"/><circle cx="13" cy="36" r="4" fill="#B37B00"/><circle cx="34" cy="36" r="4" fill="#B37B00"/><rect x="30" y="16" width="8" height="6" rx="2" fill="#FFFFFF"/></svg></div>
+        <div class="tile-lb">司机物流</div>
+      </div>
+      <div class="tile">
+        <div class="tile-ic"><svg class="ci s44" viewBox="0 0 48 48" role="img"><path d="M6 30 V22 A18 18 0 0 1 42 22 V30 H34 V22 A10 10 0 0 0 14 22 V30 Z" fill="#2BB3A3"/><rect x="4" y="26" width="12" height="18" rx="4" fill="#16786D"/><rect x="32" y="26" width="12" height="18" rx="4" fill="#16786D"/><rect x="40" y="42" width="6" height="3" rx="1.5" fill="#16786D"/></svg></div>
+        <div class="tile-lb">销售客服</div>
+      </div>
+      <div class="tile">
+        <div class="tile-ic"><svg class="ci s44" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/></svg></div>
+        <div class="tile-lb">整租合租</div>
+      </div>
+      <div class="tile weak">
+        <div class="tile-ic"><svg class="ci s44" viewBox="0 0 48 48" role="img"><rect x="4" y="6" width="40" height="5" rx="2.5" fill="#1E56B8"/><rect x="8" y="12" width="32" height="32" rx="4" fill="#1E56B8"/><rect x="8" y="10" width="32" height="32" rx="4" fill="#3D8BFF"/><rect x="12" y="16" width="9" height="14" rx="2" fill="#FFFFFF"/><rect x="25" y="16" width="9" height="14" rx="2" fill="#FFFFFF"/><rect x="18" y="32" width="12" height="10" rx="2" fill="#FFFFFF"/></svg></div>
+        <div class="tile-lb">求租找房</div>
+      </div>
+      <div class="tile">
+        <div class="tile-ic"><svg class="ci s44" viewBox="0 0 48 48" role="img"><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/><rect x="4" y="22" width="40" height="20" rx="4" fill="#3D8BFF"/><rect x="8" y="16" width="14" height="9" rx="4" fill="#FFFFFF"/><rect x="26" y="16" width="14" height="9" rx="3" fill="#FFFFFF"/><circle cx="38" cy="8" r="4" fill="#FFC53D"/></svg></div>
+        <div class="tile-lb">短租日租</div>
+      </div>
+      <div class="tile weak">
+        <div class="tile-ic"><svg class="ci s44" viewBox="0 0 48 48" role="img"><rect x="4" y="10" width="40" height="26" rx="4" fill="#2BB3A3"/><rect x="8" y="14" width="16" height="10" rx="2" fill="#FFFFFF"/><rect x="28" y="16" width="12" height="8" rx="2" fill="#D8F3EF"/><rect x="20" y="36" width="8" height="6" rx="2" fill="#16786D"/></svg></div>
+        <div class="tile-lb">租房咨询</div>
+      </div>
+      <div class="tile">
+        <div class="tile-ic"><svg class="ci s44" viewBox="0 0 48 48" role="img"><rect x="4" y="12" width="20" height="32" rx="3" fill="#16786D"/><rect x="4" y="10" width="20" height="32" rx="3" fill="#2BB3A3"/><rect x="26" y="18" width="18" height="26" rx="3" fill="#16786D"/><rect x="26" y="16" width="18" height="26" rx="3" fill="#D8F3EF"/><rect x="9" y="16" width="6" height="18" rx="2" fill="#FFFFFF"/><rect x="30" y="22" width="7" height="12" rx="2" fill="#FFFFFF"/></svg></div>
+        <div class="tile-lb">二手房产</div>
+      </div>
+      </div>
+    </div>
+    <div class="sechd"><b>附近</b><span>5km · 32 条</span></div>
+    <div class="chips">
+      <span class="chip on"><svg class="li s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg>工作</span>
+      <span class="chip"><svg class="li s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg>房屋</span>
+      <span class="chip"><svg class="li s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg>车辆</span>
+      <span class="chip"><svg class="li s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg>生活</span>
+    </div>
+    <div class="card"><div class="badge44"><svg class="li s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><line x1="12" y1="3.5" x2="12" y2="20.5"/><circle cx="8.5" cy="12" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/></svg></div>
+      <div><div class="t">整租两居 拎包入住</div><div class="m">桥东区 · 1.2km · 3 分钟前</div><div class="p">3200 元/月</div></div></div>
+    <div class="card"><div class="badge44"><svg class="li s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18H21.5M4.5 18V21.5M19.5 18V21.5"/><path d="M6 4H12L18 9V18H6Z M12 4V9H18"/><path d="M8 12H16M8 15H13"/></svg></div>
+      <div><div class="t">仓库分拣 日结</div><div class="m">经开区 · 1.7km · 今天</div><div class="p">180 元/天</div></div></div>
+    <div class="card"><div class="badge44"><svg class="li s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10H12V13.5H15L17.5 16V17.5H2.5Z"/><circle cx="6.5" cy="19.5" r="2"/><circle cx="14.5" cy="19.5" r="2"/><path d="M7 4.5H20M18.5 2.5L21.5 4.5L18.5 6.5"/></svg></div>
+      <div><div class="t">招 B2 司机 跑城际</div><div class="m">高新区 · 3.4km · 今天</div><div class="p">260 元/天</div></div></div>
+    <div class="promo"><span>今天新增 <b>128</b> 条 · 发一条只要 30 秒</span><span class="go">›</span></div>
+    <div class="tabbar"><span class="act"><b>⌂</b>首页</span><span><b>◷</b>附近</span><span><b>＋</b>发布</span><span><b>☰</b>消息</span><span><b>○</b>我的</span></div>
+  </div>
+
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+    <div class="appbar"><span class="title">选择类目</span></div>
+    <div class="picker" style="margin-top:6px">
+      <div class="row on"><svg class="ci s28" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/></svg><span class="lbl">101 全职招聘</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ci s28" viewBox="0 0 48 48" role="img"><circle cx="24" cy="26" r="20" fill="#B37B00"/><circle cx="24" cy="24" r="20" fill="#FFC53D"/><circle cx="24" cy="24" r="14" fill="#FFFFFF"/><rect x="22.5" y="14" width="3" height="12" rx="1.5" fill="#B37B00"/><rect x="23" y="24" width="9" height="3" rx="1.5" fill="#B37B00"/><circle cx="24" cy="24" r="2.2" fill="#B37B00"/></svg><span class="lbl">102 兼职/临时工</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ci s28" viewBox="0 0 48 48" role="img"><path d="M8 32 A16 16 0 0 1 40 32 Z" fill="#FFC53D"/><rect x="3" y="30" width="42" height="12" rx="5" fill="#B37B00"/><rect x="20" y="18" width="8" height="14" rx="2" fill="#FFFFFF"/></svg><span class="lbl">103 求职找工作</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ci s28" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="24" height="18" rx="3" fill="#FFC53D"/><rect x="26" y="10" width="18" height="26" rx="3" fill="#B37B00"/><rect x="8" y="24" width="10" height="7" rx="2" fill="#FFFFFF"/><circle cx="13" cy="36" r="4" fill="#B37B00"/><circle cx="34" cy="36" r="4" fill="#B37B00"/><rect x="30" y="16" width="8" height="6" rx="2" fill="#FFFFFF"/></svg><span class="lbl">104 司机/物流</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ci s28" viewBox="0 0 48 48" role="img"><path d="M6 30 V22 A18 18 0 0 1 42 22 V30 H34 V22 A10 10 0 0 0 14 22 V30 Z" fill="#2BB3A3"/><rect x="4" y="26" width="12" height="18" rx="4" fill="#16786D"/><rect x="32" y="26" width="12" height="18" rx="4" fill="#16786D"/><rect x="40" y="42" width="6" height="3" rx="1.5" fill="#16786D"/></svg><span class="lbl">105 销售/客服</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ci s28" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/></svg><span class="lbl">201 整租/合租</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ci s28" viewBox="0 0 48 48" role="img"><rect x="4" y="6" width="40" height="5" rx="2.5" fill="#1E56B8"/><rect x="8" y="12" width="32" height="32" rx="4" fill="#1E56B8"/><rect x="8" y="10" width="32" height="32" rx="4" fill="#3D8BFF"/><rect x="12" y="16" width="9" height="14" rx="2" fill="#FFFFFF"/><rect x="25" y="16" width="9" height="14" rx="2" fill="#FFFFFF"/><rect x="18" y="32" width="12" height="10" rx="2" fill="#FFFFFF"/></svg><span class="lbl">202 求租/找房</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ci s28" viewBox="0 0 48 48" role="img"><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/><rect x="4" y="22" width="40" height="20" rx="4" fill="#3D8BFF"/><rect x="8" y="16" width="14" height="9" rx="4" fill="#FFFFFF"/><rect x="26" y="16" width="14" height="9" rx="3" fill="#FFFFFF"/><circle cx="38" cy="8" r="4" fill="#FFC53D"/></svg><span class="lbl">203 短租/日租</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ci s28" viewBox="0 0 48 48" role="img"><rect x="4" y="10" width="40" height="26" rx="4" fill="#2BB3A3"/><rect x="8" y="14" width="16" height="10" rx="2" fill="#FFFFFF"/><rect x="28" y="16" width="12" height="8" rx="2" fill="#D8F3EF"/><rect x="20" y="36" width="8" height="6" rx="2" fill="#16786D"/></svg><span class="lbl">204 租房信息咨询</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ci s28" viewBox="0 0 48 48" role="img"><rect x="4" y="12" width="20" height="32" rx="3" fill="#16786D"/><rect x="4" y="10" width="20" height="32" rx="3" fill="#2BB3A3"/><rect x="26" y="18" width="18" height="26" rx="3" fill="#16786D"/><rect x="26" y="16" width="18" height="26" rx="3" fill="#D8F3EF"/><rect x="9" y="16" width="6" height="18" rx="2" fill="#FFFFFF"/><rect x="30" y="22" width="7" height="12" rx="2" fill="#FFFFFF"/></svg><span class="lbl">205 二手房/商业地产</span><span class="chev">›</span></div>
+
+    </div>
+    <div class="cta"><span>共 25 个二级 · 可搜索</span><button>下一步</button></div>
+  </div>
+</div>
+<p class="note">
+  左：金刚区一行 5 个 × 两行，每格 44px 图标 + 文字标签；右：发布 / 筛选的二级选择器，28px 图标 + 编号文字。
+  <b>红框标出的 103 / 202 / 204 为语义偏弱项</b>（见第六节）。
+</p>
+
+<h2>二、同题对照：线性 vs 彩色（44px）</h2>
+<div class="cmps">
+      <div class="cmp">
+        <div class="cmp-n">101 全职招聘</div>
+        <div class="cmp-a"><svg class="li s44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18H21.5M4.5 18V21.5M19.5 18V21.5"/><path d="M6 4H12L18 9V18H6Z M12 4V9H18"/><path d="M8 12H16M8 15H13"/></svg><span>线性（现方案）</span></div>
+        <div class="cmp-b"><svg class="ci s44" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/></svg><span>彩色（本轮）</span></div>
+      </div>
+      <div class="cmp">
+        <div class="cmp-n">201 整租/合租</div>
+        <div class="cmp-a"><svg class="li s44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><line x1="12" y1="3.5" x2="12" y2="20.5"/><circle cx="8.5" cy="12" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/></svg><span>线性（现方案）</span></div>
+        <div class="cmp-b"><svg class="ci s44" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/></svg><span>彩色（本轮）</span></div>
+      </div>
+      <div class="cmp">
+        <div class="cmp-n">203 短租/日租</div>
+        <div class="cmp-a"><svg class="li s44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="4"/>
+  <line x1="2.5" y1="8.5" x2="21.5" y2="8.5"/>
+  <path d="M 7.5 2.5 L 7.5 6.5 M 16.5 2.5 L 16.5 6.5"/>
+  <path d="M 5.5 11.5 L 5.5 18 M 5.5 15 L 18.5 15 M 18.5 15 L 18.5 18 M 9 15 L 9 12 L 15.5 12 L 15.5 15"/></svg><span>线性（现方案）</span></div>
+        <div class="cmp-b"><svg class="ci s44" viewBox="0 0 48 48" role="img"><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/><rect x="4" y="22" width="40" height="20" rx="4" fill="#3D8BFF"/><rect x="8" y="16" width="14" height="9" rx="4" fill="#FFFFFF"/><rect x="26" y="16" width="14" height="9" rx="3" fill="#FFFFFF"/><circle cx="38" cy="8" r="4" fill="#FFC53D"/></svg><span>彩色（本轮）</span></div>
+      </div>
+</div>
+<p class="note">
+  同一类目、同一尺寸的直接对比。线性版在 44px 徽标位上偏细、易糊；彩色版块面清晰、辨识更快。
+  但线性版仍保留在列表 / 地图 / 筛选层，彩色只在入口层出现。
+</p>
+
+<h2>三、变体对照：flat / badge / soft-3D</h2>
+<table class="vtable">
+  <tr><th style="width:170px">类目</th><th style="width:180px">flat（推荐）</th><th style="width:180px">badge</th><th>soft-3D</th></tr>
+      <tr>
+        <td class="vn">101 全职招聘</td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/></svg></div></td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/><circle cx="37" cy="11" r="6" fill="#FFFFFF"/><circle cx="37" cy="11" r="3" fill="#1E56B8"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/><circle cx="37" cy="11" r="6" fill="#FFFFFF"/><circle cx="37" cy="11" r="3" fill="#1E56B8"/></svg></div></td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><g transform="translate(2 2)"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/></g><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><g transform="translate(2 2)"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/></g><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></svg></div></td>
+      </tr>
+      <tr>
+        <td class="vn">102 兼职/临时工</td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><circle cx="24" cy="26" r="20" fill="#B37B00"/><circle cx="24" cy="24" r="20" fill="#FFC53D"/><circle cx="24" cy="24" r="14" fill="#FFFFFF"/><rect x="22.5" y="14" width="3" height="12" rx="1.5" fill="#B37B00"/><rect x="23" y="24" width="9" height="3" rx="1.5" fill="#B37B00"/><circle cx="24" cy="24" r="2.2" fill="#B37B00"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><circle cx="24" cy="26" r="20" fill="#B37B00"/><circle cx="24" cy="24" r="20" fill="#FFC53D"/><circle cx="24" cy="24" r="14" fill="#FFFFFF"/><rect x="22.5" y="14" width="3" height="12" rx="1.5" fill="#B37B00"/><rect x="23" y="24" width="9" height="3" rx="1.5" fill="#B37B00"/><circle cx="24" cy="24" r="2.2" fill="#B37B00"/></svg></div></td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><circle cx="24" cy="26" r="20" fill="#B37B00"/><circle cx="24" cy="24" r="20" fill="#FFC53D"/><circle cx="24" cy="24" r="14" fill="#FFFFFF"/><rect x="22.5" y="14" width="3" height="12" rx="1.5" fill="#B37B00"/><rect x="23" y="24" width="9" height="3" rx="1.5" fill="#B37B00"/><circle cx="24" cy="24" r="2.2" fill="#B37B00"/><circle cx="37" cy="11" r="6" fill="#FFFFFF"/><circle cx="37" cy="11" r="3" fill="#B37B00"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><circle cx="24" cy="26" r="20" fill="#B37B00"/><circle cx="24" cy="24" r="20" fill="#FFC53D"/><circle cx="24" cy="24" r="14" fill="#FFFFFF"/><rect x="22.5" y="14" width="3" height="12" rx="1.5" fill="#B37B00"/><rect x="23" y="24" width="9" height="3" rx="1.5" fill="#B37B00"/><circle cx="24" cy="24" r="2.2" fill="#B37B00"/><circle cx="37" cy="11" r="6" fill="#FFFFFF"/><circle cx="37" cy="11" r="3" fill="#B37B00"/></svg></div></td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><g transform="translate(-1.00 -2.00)"><g transform="translate(2 2)"><circle cx="24" cy="26" r="20" fill="#B37B00"/></g><circle cx="24" cy="26" r="20" fill="#B37B00"/><circle cx="24" cy="24" r="20" fill="#FFC53D"/><circle cx="24" cy="24" r="14" fill="#FFFFFF"/><rect x="22.5" y="14" width="3" height="12" rx="1.5" fill="#B37B00"/><rect x="23" y="24" width="9" height="3" rx="1.5" fill="#B37B00"/><circle cx="24" cy="24" r="2.2" fill="#B37B00"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></g></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><g transform="translate(-1.00 -2.00)"><g transform="translate(2 2)"><circle cx="24" cy="26" r="20" fill="#B37B00"/></g><circle cx="24" cy="26" r="20" fill="#B37B00"/><circle cx="24" cy="24" r="20" fill="#FFC53D"/><circle cx="24" cy="24" r="14" fill="#FFFFFF"/><rect x="22.5" y="14" width="3" height="12" rx="1.5" fill="#B37B00"/><rect x="23" y="24" width="9" height="3" rx="1.5" fill="#B37B00"/><circle cx="24" cy="24" r="2.2" fill="#B37B00"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></g></svg></div></td>
+      </tr>
+      <tr>
+        <td class="vn">201 整租/合租</td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/></svg></div></td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/><circle cx="37" cy="11" r="6" fill="#FFFFFF"/><circle cx="37" cy="11" r="3" fill="#16786D"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/><circle cx="37" cy="11" r="6" fill="#FFFFFF"/><circle cx="37" cy="11" r="3" fill="#16786D"/></svg></div></td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><g transform="translate(2 2)"><circle cx="15" cy="16" r="7" fill="#16786D"/></g><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><g transform="translate(2 2)"><circle cx="15" cy="16" r="7" fill="#16786D"/></g><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></svg></div></td>
+      </tr>
+      <tr>
+        <td class="vn">203 短租/日租</td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/><rect x="4" y="22" width="40" height="20" rx="4" fill="#3D8BFF"/><rect x="8" y="16" width="14" height="9" rx="4" fill="#FFFFFF"/><rect x="26" y="16" width="14" height="9" rx="3" fill="#FFFFFF"/><circle cx="38" cy="8" r="4" fill="#FFC53D"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/><rect x="4" y="22" width="40" height="20" rx="4" fill="#3D8BFF"/><rect x="8" y="16" width="14" height="9" rx="4" fill="#FFFFFF"/><rect x="26" y="16" width="14" height="9" rx="3" fill="#FFFFFF"/><circle cx="38" cy="8" r="4" fill="#FFC53D"/></svg></div></td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/><rect x="4" y="22" width="40" height="20" rx="4" fill="#3D8BFF"/><rect x="8" y="16" width="14" height="9" rx="4" fill="#FFFFFF"/><rect x="26" y="16" width="14" height="9" rx="3" fill="#FFFFFF"/><circle cx="38" cy="8" r="4" fill="#FFC53D"/><circle cx="37" cy="11" r="6" fill="#FFFFFF"/><circle cx="37" cy="11" r="3" fill="#1E56B8"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/><rect x="4" y="22" width="40" height="20" rx="4" fill="#3D8BFF"/><rect x="8" y="16" width="14" height="9" rx="4" fill="#FFFFFF"/><rect x="26" y="16" width="14" height="9" rx="3" fill="#FFFFFF"/><circle cx="38" cy="8" r="4" fill="#FFC53D"/><circle cx="37" cy="11" r="6" fill="#FFFFFF"/><circle cx="37" cy="11" r="3" fill="#1E56B8"/></svg></div></td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><g transform="translate(2 2)"><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/></g><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/><rect x="4" y="22" width="40" height="20" rx="4" fill="#3D8BFF"/><rect x="8" y="16" width="14" height="9" rx="4" fill="#FFFFFF"/><rect x="26" y="16" width="14" height="9" rx="3" fill="#FFFFFF"/><circle cx="38" cy="8" r="4" fill="#FFC53D"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><g transform="translate(2 2)"><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/></g><rect x="4" y="24" width="40" height="18" rx="4" fill="#1E56B8"/><rect x="4" y="22" width="40" height="20" rx="4" fill="#3D8BFF"/><rect x="8" y="16" width="14" height="9" rx="4" fill="#FFFFFF"/><rect x="26" y="16" width="14" height="9" rx="3" fill="#FFFFFF"/><circle cx="38" cy="8" r="4" fill="#FFC53D"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></svg></div></td>
+      </tr>
+      <tr>
+        <td class="vn">205 二手房/商业地产</td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><rect x="4" y="12" width="20" height="32" rx="3" fill="#16786D"/><rect x="4" y="10" width="20" height="32" rx="3" fill="#2BB3A3"/><rect x="26" y="18" width="18" height="26" rx="3" fill="#16786D"/><rect x="26" y="16" width="18" height="26" rx="3" fill="#D8F3EF"/><rect x="9" y="16" width="6" height="18" rx="2" fill="#FFFFFF"/><rect x="30" y="22" width="7" height="12" rx="2" fill="#FFFFFF"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><rect x="4" y="12" width="20" height="32" rx="3" fill="#16786D"/><rect x="4" y="10" width="20" height="32" rx="3" fill="#2BB3A3"/><rect x="26" y="18" width="18" height="26" rx="3" fill="#16786D"/><rect x="26" y="16" width="18" height="26" rx="3" fill="#D8F3EF"/><rect x="9" y="16" width="6" height="18" rx="2" fill="#FFFFFF"/><rect x="30" y="22" width="7" height="12" rx="2" fill="#FFFFFF"/></svg></div></td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><rect x="4" y="12" width="20" height="32" rx="3" fill="#16786D"/><rect x="4" y="10" width="20" height="32" rx="3" fill="#2BB3A3"/><rect x="26" y="18" width="18" height="26" rx="3" fill="#16786D"/><rect x="26" y="16" width="18" height="26" rx="3" fill="#D8F3EF"/><rect x="9" y="16" width="6" height="18" rx="2" fill="#FFFFFF"/><rect x="30" y="22" width="7" height="12" rx="2" fill="#FFFFFF"/><circle cx="37" cy="11" r="6" fill="#FFFFFF"/><circle cx="37" cy="11" r="3" fill="#16786D"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><rect x="4" y="12" width="20" height="32" rx="3" fill="#16786D"/><rect x="4" y="10" width="20" height="32" rx="3" fill="#2BB3A3"/><rect x="26" y="18" width="18" height="26" rx="3" fill="#16786D"/><rect x="26" y="16" width="18" height="26" rx="3" fill="#D8F3EF"/><rect x="9" y="16" width="6" height="18" rx="2" fill="#FFFFFF"/><rect x="30" y="22" width="7" height="12" rx="2" fill="#FFFFFF"/><circle cx="37" cy="11" r="6" fill="#FFFFFF"/><circle cx="37" cy="11" r="3" fill="#16786D"/></svg></div></td>
+        <td><div class="vpair"><svg class="ci s48" viewBox="0 0 48 48" role="img"><g transform="translate(2 2)"><rect x="4" y="12" width="20" height="32" rx="3" fill="#16786D"/></g><rect x="4" y="12" width="20" height="32" rx="3" fill="#16786D"/><rect x="4" y="10" width="20" height="32" rx="3" fill="#2BB3A3"/><rect x="26" y="18" width="18" height="26" rx="3" fill="#16786D"/><rect x="26" y="16" width="18" height="26" rx="3" fill="#D8F3EF"/><rect x="9" y="16" width="6" height="18" rx="2" fill="#FFFFFF"/><rect x="30" y="22" width="7" height="12" rx="2" fill="#FFFFFF"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><g transform="translate(2 2)"><rect x="4" y="12" width="20" height="32" rx="3" fill="#16786D"/></g><rect x="4" y="12" width="20" height="32" rx="3" fill="#16786D"/><rect x="4" y="10" width="20" height="32" rx="3" fill="#2BB3A3"/><rect x="26" y="18" width="18" height="26" rx="3" fill="#16786D"/><rect x="26" y="16" width="18" height="26" rx="3" fill="#D8F3EF"/><rect x="9" y="16" width="6" height="18" rx="2" fill="#FFFFFF"/><rect x="30" y="22" width="7" height="12" rx="2" fill="#FFFFFF"/><circle cx="12" cy="12" r="4" fill="#FFFFFF"/></svg></div></td>
+      </tr>
+</table>
+<p class="note">
+  flat 最干净，24px 仍可辨；badge 右上角加白色徽记，适合「有新内容」提示位；soft-3D 多了底衬与高光，活泼但彩色像素更多。
+  <b>库口径：soft-3D 不与 flat 同网格混用</b>，一屏只能选一种。
+</p>
+
+<h2>四、尺寸阶梯与深色底</h2>
+<div class="ladders">
+      <div class="ladder">
+        <div class="ladder-row"><svg class="ci s48" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/></svg><svg class="ci s32" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/></svg><svg class="ci s20" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/></svg></div>
+        <div class="ladder-lb">101</div>
+      </div>
+      <div class="ladder">
+        <div class="ladder-row"><svg class="ci s48" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/></svg><svg class="ci s32" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/></svg><svg class="ci s20" viewBox="0 0 48 48" role="img"><circle cx="15" cy="16" r="7" fill="#16786D"/><circle cx="15" cy="15" r="7" fill="#2BB3A3"/><circle cx="32" cy="17" r="6" fill="#D8F3EF"/><rect x="4" y="25" width="20" height="17" rx="8" fill="#2BB3A3"/><rect x="26" y="27" width="18" height="15" rx="7" fill="#D8F3EF"/></svg></div>
+        <div class="ladder-lb">201</div>
+      </div>
+      <div class="ladder">
+        <div class="ladder-row"><svg class="ci s48" viewBox="0 0 48 48" role="img"><rect x="11" y="20" width="26" height="24" rx="5" fill="#16786D"/><rect x="11" y="18" width="26" height="24" rx="5" fill="#2BB3A3"/><path d="M11 18 L11 11 Q11 8 14 8 L26 8 Q28 8 28 10 L28 13 L11 13 Z" fill="#16786D"/><rect x="4" y="12" width="8" height="5" rx="2" fill="#16786D"/><circle cx="38" cy="12" r="4" fill="#D8F3EF"/><circle cx="43" cy="19" r="2.5" fill="#D8F3EF"/></svg><svg class="ci s32" viewBox="0 0 48 48" role="img"><rect x="11" y="20" width="26" height="24" rx="5" fill="#16786D"/><rect x="11" y="18" width="26" height="24" rx="5" fill="#2BB3A3"/><path d="M11 18 L11 11 Q11 8 14 8 L26 8 Q28 8 28 10 L28 13 L11 13 Z" fill="#16786D"/><rect x="4" y="12" width="8" height="5" rx="2" fill="#16786D"/><circle cx="38" cy="12" r="4" fill="#D8F3EF"/><circle cx="43" cy="19" r="2.5" fill="#D8F3EF"/></svg><svg class="ci s24" viewBox="0 0 48 48" role="img"><rect x="11" y="20" width="26" height="24" rx="5" fill="#16786D"/><rect x="11" y="18" width="26" height="24" rx="5" fill="#2BB3A3"/><path d="M11 18 L11 11 Q11 8 14 8 L26 8 Q28 8 28 10 L28 13 L11 13 Z" fill="#16786D"/><rect x="4" y="12" width="8" height="5" rx="2" fill="#16786D"/><circle cx="38" cy="12" r="4" fill="#D8F3EF"/><circle cx="43" cy="19" r="2.5" fill="#D8F3EF"/></svg><svg class="ci s20" viewBox="0 0 48 48" role="img"><rect x="11" y="20" width="26" height="24" rx="5" fill="#16786D"/><rect x="11" y="18" width="26" height="24" rx="5" fill="#2BB3A3"/><path d="M11 18 L11 11 Q11 8 14 8 L26 8 Q28 8 28 10 L28 13 L11 13 Z" fill="#16786D"/><rect x="4" y="12" width="8" height="5" rx="2" fill="#16786D"/><circle cx="38" cy="12" r="4" fill="#D8F3EF"/><circle cx="43" cy="19" r="2.5" fill="#D8F3EF"/></svg></div>
+        <div class="ladder-lb">501</div>
+      </div>
+</div>
+<div class="darkdemo" style="margin-top:14px">
+        <div class="darkcell"><svg class="ci s40" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="40" height="22" rx="6" fill="#1E56B8"/><rect x="4" y="16" width="40" height="22" rx="6" fill="#3D8BFF"/><rect x="16" y="8" width="16" height="8" rx="4" fill="#1E56B8"/><rect x="19" y="11" width="10" height="4" rx="2" fill="#FFFFFF"/><rect x="21" y="24" width="6" height="8" rx="2" fill="#FFC53D"/></svg><span>全职招聘</span></div>
+        <div class="darkcell"><svg class="ci s40" viewBox="0 0 48 48" role="img"><circle cx="24" cy="26" r="20" fill="#B37B00"/><circle cx="24" cy="24" r="20" fill="#FFC53D"/><circle cx="24" cy="24" r="14" fill="#FFFFFF"/><rect x="22.5" y="14" width="3" height="12" rx="1.5" fill="#B37B00"/><rect x="23" y="24" width="9" height="3" rx="1.5" fill="#B37B00"/><circle cx="24" cy="24" r="2.2" fill="#B37B00"/></svg><span>兼职临时</span></div>
+        <div class="darkcell"><svg class="ci s40" viewBox="0 0 48 48" role="img"><path d="M8 32 A16 16 0 0 1 40 32 Z" fill="#FFC53D"/><rect x="3" y="30" width="42" height="12" rx="5" fill="#B37B00"/><rect x="20" y="18" width="8" height="14" rx="2" fill="#FFFFFF"/></svg><span>求职找工作</span></div>
+        <div class="darkcell"><svg class="ci s40" viewBox="0 0 48 48" role="img"><rect x="4" y="18" width="24" height="18" rx="3" fill="#FFC53D"/><rect x="26" y="10" width="18" height="26" rx="3" fill="#B37B00"/><rect x="8" y="24" width="10" height="7" rx="2" fill="#FFFFFF"/><circle cx="13" cy="36" r="4" fill="#B37B00"/><circle cx="34" cy="36" r="4" fill="#B37B00"/><rect x="30" y="16" width="8" height="6" rx="2" fill="#FFFFFF"/></svg><span>司机物流</span></div>
+        <div class="darkcell"><svg class="ci s40" viewBox="0 0 48 48" role="img"><path d="M6 30 V22 A18 18 0 0 1 42 22 V30 H34 V22 A10 10 0 0 0 14 22 V30 Z" fill="#2BB3A3"/><rect x="4" y="26" width="12" height="18" rx="4" fill="#16786D"/><rect x="32" y="26" width="12" height="18" rx="4" fill="#16786D"/><rect x="40" y="42" width="6" height="3" rx="1.5" fill="#16786D"/></svg><span>销售客服</span></div>
+</div>
+<p class="note">
+  20px 已接近下限，建议金刚区不小于 40px、选择器不小于 28px；深色底上白色细节仍成立，无需另出深色版。
+</p>
+
+<h2>五、一级 5 枚：暂留线性（语义待修）</h2>
+<div class="l1row">
+      <div class="l1cell">
+        <div class="l1top"><svg class="li s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg><svg class="li s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg><span class="tagbad">语义待修</span></div>
+        <div class="l1name">工作</div>
+      </div>
+      <div class="l1cell">
+        <div class="l1top"><svg class="li s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg><svg class="li s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg></div>
+        <div class="l1name">房屋</div>
+      </div>
+      <div class="l1cell">
+        <div class="l1top"><svg class="li s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg><svg class="li s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg></div>
+        <div class="l1name">车辆</div>
+      </div>
+      <div class="l1cell">
+        <div class="l1top"><svg class="li s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg><svg class="li s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg><span class="tagbad">语义待修</span></div>
+        <div class="l1name">生活</div>
+      </div>
+      <div class="l1cell">
+        <div class="l1top"><svg class="li s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><path d="M3 20.5 C3 15.5 4.5 13 7 13 C9.5 13 11 15.5 11 20.5"/><line x1="10.5" y1="14.5" x2="14.5" y2="9"/><polyline points="15.5,4.5 18,7 21.5,3"/></svg><svg class="li s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><path d="M3 20.5 C3 15.5 4.5 13 7 13 C9.5 13 11 15.5 11 20.5"/><line x1="10.5" y1="14.5" x2="14.5" y2="9"/><polyline points="15.5,4.5 18,7 21.5,3"/></svg></div>
+        <div class="l1name">服务</div>
+      </div>
+</div>
+<p class="note">
+  一级类目出现在筛选 chip 与导航层，按库口径不铺彩色。<b>「工作」的包形读不出工作、「生活」画成了房子（与「房屋」撞形）</b>，
+  这两枚必须换隐喻（建议：工作=工具包 / 简历夹，生活=笑脸 / 购物袋），待彩色方向定稿后与 301–505 一并重做。
+</p>
+
+<h2>六、库校验结果（10/10 通过）</h2>
+<table class="vtable">
+  <tr><th>类目</th><th>库图标名</th><th>48px 覆盖率</th><th>颜色数</th><th>色相家族</th><th>结论</th></tr>
+      <tr><td>101 全职招聘</td><td class="mono">job-fulltime</td><td>45.0%</td><td>4</td><td class="mono">blue + yellow</td><td><span class="ok">通过</span></td></tr>
+      <tr><td>102 兼职/临时工</td><td class="mono">job-parttime</td><td>38.5%</td><td>3</td><td class="mono">yellow</td><td><span class="ok">通过</span></td></tr>
+      <tr><td>103 求职找工作</td><td class="mono">job-helmet</td><td>32.6%</td><td>3</td><td class="mono">yellow</td><td><span class="warn">语义弱</span></td></tr>
+      <tr><td>104 司机/物流</td><td class="mono">logistic-truck</td><td>36.0%</td><td>3</td><td class="mono">yellow</td><td><span class="ok">通过</span></td></tr>
+      <tr><td>105 销售/客服</td><td class="mono">fun-headset</td><td>38.5%</td><td>2</td><td class="mono">teal</td><td><span class="ok">通过</span></td></tr>
+      <tr><td>201 整租/合租</td><td class="mono">rent-share</td><td>36.7%</td><td>3</td><td class="mono">teal</td><td><span class="ok">通过</span></td></tr>
+      <tr><td>202 求租/找房</td><td class="mono">rent-apartment</td><td>39.8%</td><td>3</td><td class="mono">blue</td><td><span class="warn">语义弱</span></td></tr>
+      <tr><td>203 短租/日租</td><td class="mono">hotel-bed</td><td>34.5%</td><td>4</td><td class="mono">blue + yellow</td><td><span class="ok">通过</span></td></tr>
+      <tr><td>204 租房信息咨询</td><td class="mono">office-meeting</td><td>40.6%</td><td>4</td><td class="mono">teal</td><td><span class="warn">语义弱</span></td></tr>
+      <tr><td>205 二手房/商业地产</td><td class="mono">rent-office</td><td>43.7%</td><td>4</td><td class="mono">teal</td><td><span class="ok">通过</span></td></tr>
+</table>
+<p class="note">
+  库 <code>validate</code> + <code>render</code> 实测：10/10 结构通过（形状 3–6、颜色 2–4、光学 40–42、留白 ≥2）；
+  覆盖率均值 <b>38.6%</b>、std <b>3.7pp</b>（成套阈 ≤6pp），落在 flat 规范 30–60%。
+  C1 估算：10 个入口 × 44px 外接框 / 390×844 ≈ <b>5.9%</b>，落在 5 分区间（5–18 个、2–12%）内。
+  库 <code>visual audit</code> 实跑：<b>C1 = 5/5</b>（10 个入口、占屏 5.9%）；<code>ds.js check</code> 15/15 全绿，J32 债 39/196 未上升。
+  （本页为评审板，V1 色面 / V7 图片面积按产品页口径不适用。）
+</p>
+
+<h2>七、缺口与待决</h2>
+<div class="note">
+  <b>语义弱 3 枚：</b>103 求职找工作（现借蓝领安全帽）、202 求租找房（现借公寓楼）、204 租房信息咨询（现借会议屏）。库内 60 枚无「简历 / 找房 / 咨询气泡」原型。
+  <ul>
+    <li><b>方案 A（推荐）</b>：按库配方 DSL 新增 3 枚彩色配方（同调色板、同 48 网格、过同一 validate），只补缺口不动其余；</li>
+    <li><b>方案 B</b>：维持借用，接受语义偏移，在 ux 文案上补足；</li>
+    <li><b>方案 C</b>：3 枚退回线性，与其余入口不同层，视觉会断层，不建议。</li>
+  </ul>
+  301–505 共 15 枚二级尚未映射，本页只验风格方向；方向确认后再做映射表与全量出图。
+</div>
+</body>
+</html>

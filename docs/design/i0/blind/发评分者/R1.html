@@ -1,0 +1,352 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>方向稿 · 匿名编号（演示数据）</title>
+<style>
+  :root{
+    --primary:#0B7C8C; --primary-dark:#075E6B; --primary-light:#E6F6F8;
+    --accent:#B4531A; --text-1:#1F2937; --text-2:#6B7280; --border:#E5E7EB;
+    --surface:#FFFFFF; --bg:#F8FAFC; --danger:#DC2626;
+    --cat-work:#3B82F6; --cat-house:#8B5CF6; --cat-car:#F97316; --cat-life:#10B981; --cat-service:#EC4899;
+    --r-sm:8px; --r-md:12px; --r-lg:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E2E8F0;font-family:Inter,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text-1);padding:24px}
+  .board{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+  .frame{width:390px;height:844px;background:var(--bg);border-radius:28px;overflow:hidden;position:relative;box-shadow:0 8px 24px rgba(31,41,55,.12)}
+  .caption{text-align:center;font-size:12px;color:var(--text-2);margin-top:8px}
+  .banner{position:absolute;top:0;left:0;right:0;height:24px;background:var(--accent);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;letter-spacing:.5px;z-index:30}
+  .status{height:32px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:11px;color:var(--text-2);padding-top:22px}
+  /* 字阶 11/12/13/15/17/22/28 */
+  .t-11{font-size:11px}.t-12{font-size:12px}.t-13{font-size:13px}.t-15{font-size:15px}.t-17{font-size:17px}.t-22{font-size:22px}.t-28{font-size:28px}
+  .semi{font-weight:600}
+  /* 地图页 */
+  .search{position:absolute;top:52px;left:12px;right:12px;height:44px;background:#fff;border-radius:22px;display:flex;align-items:center;gap:8px;padding:0 14px;box-shadow:0 2px 8px rgba(31,41,55,.12);z-index:20}
+  .search .ph{flex:1;color:var(--text-2);font-size:13px}
+  .icon-btn{width:32px;height:32px;border-radius:50%;background:var(--primary-light);display:flex;align-items:center;justify-content:center}
+  .map{position:absolute;inset:0;background:#EEF2F1;overflow:hidden}
+  .road{position:absolute;background:#fff}
+  .park{position:absolute;background:#DCEFE3;border-radius:40%}
+  .pin{position:absolute;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;border:2px solid #fff;box-shadow:0 1px 4px rgba(31,41,55,.2)}
+  .pin.demand{background:#fff}
+  .layers{position:absolute;right:12px;top:108px;width:40px;height:40px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(31,41,55,.12);display:flex;align-items:center;justify-content:center;z-index:20}
+  .count{position:absolute;left:12px;bottom:170px;background:#fff;border-radius:16px;padding:6px 12px;font-size:12px;box-shadow:0 2px 8px rgba(31,41,55,.12);z-index:20}
+  .fab{position:absolute;right:12px;bottom:170px;background:var(--accent);color:#fff;border-radius:22px;min-height:44px;display:inline-flex;align-items:center;padding:0 20px;font-size:13px;font-weight:600;box-shadow:0 4px 12px rgba(180,83,26,.35);z-index:20}
+  .sheet{position:absolute;left:0;right:0;bottom:56px;background:#fff;border-radius:16px 16px 0 0;padding:12px;box-shadow:0 -4px 16px rgba(31,41,55,.10);z-index:20}
+  .sheet .row{display:flex;gap:10px}
+  .thumb{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--border);flex:none}
+  .tagline{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+  .tag{font-size:11px;padding:2px 6px;border-radius:4px;background:var(--bg);color:var(--text-2);border:1px solid var(--border)}
+  .tag.ok{color:#0A6B4C;background:#E7F6EF;border-color:#BFE9D8}
+  .tag.mid{color:#8A5A00;background:#FEF6E7;border-color:#F3DFB7}
+  /* 底栏 */
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:#fff;border-top:1px solid var(--border);display:flex;z-index:25}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;color:var(--text-2)}
+  .tab.active{color:var(--primary)}
+  .tab .badge{position:absolute;margin-left:22px;margin-top:-18px;background:var(--danger);color:#fff;font-size:11px;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+  /* 列表页 */
+  .appbar{height:48px;display:flex;align-items:center;padding:0 16px;background:#fff;border-bottom:1px solid var(--border);gap:8px}
+  .filters{display:flex;gap:8px;padding:8px 16px;background:#fff;border-bottom:1px solid var(--border);overflow:hidden}
+  .chip{font-size:12px;padding:0 12px;height:44px;display:inline-flex;align-items:center;border-radius:22px;border:1px solid var(--border);color:var(--text-2);white-space:nowrap}
+  .chip.on{background:var(--primary-light);border-color:var(--primary);color:var(--primary);font-weight:600}
+  .list{padding:8px 12px 64px}
+  .card{background:#fff;border:1px solid var(--border);border-radius:var(--r-md);padding:10px;display:flex;gap:10px;margin-bottom:8px}
+  .card .meta{font-size:11px;color:var(--text-2);display:flex;gap:8px;margin-top:4px}
+  .price{color:var(--danger);font-weight:600}
+  .unit{font-size:11px;color:var(--text-2);font-weight:400}
+  /* 发布页 */
+  .section{background:#fff;margin:8px 12px;border-radius:var(--r-md);padding:14px}
+  .section h3{font-size:13px;color:var(--text-2);font-weight:600;margin-bottom:10px}
+  .field{border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--text-2);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .req{color:var(--danger);margin-left:2px}
+  .cta{margin:12px;height:48px;border-radius:24px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600}
+  /* 消息页 */
+  .conv{display:flex;gap:12px;padding:12px 16px;background:#fff;border-bottom:1px solid var(--border)}
+  .avatar{width:44px;height:44px;border-radius:50%;background:var(--primary-light);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex:none}
+  /* 我的页 */
+  .hero{background:var(--primary);padding:20px 16px 24px;color:#fff}
+  .stats{display:flex;gap:12px;margin-top:16px;text-align:center}
+  .stat{flex:1;background:rgba(255,255,255,.14);border-radius:10px;padding:8px 0}
+  .menu{background:#fff;margin:12px;border-radius:var(--r-md);overflow:hidden}
+  .mi{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;font-size:13px;border-bottom:1px solid var(--border)}
+  .mi:last-child{border-bottom:none}
+  .arrow{color:#6B7280}
+  .mark{position:absolute;right:8px;bottom:8px;background:rgba(31,41,55,.82);color:#fff;font-size:11px;padding:2px 6px;border-radius:4px;letter-spacing:.3px}
+</style>
+</head>
+<body>
+<h2 style="text-align:center;font-size:14px;color:#475569;margin-bottom:16px">方向稿 · 匿名编号 ｜ 演示数据（非真实供给）</h2>
+<div class="board">
+
+  <!-- 1 地图首页 -->
+  <div>
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="map">
+      <div class="park" style="left:-40px;top:120px;width:220px;height:260px"></div>
+      <div class="park" style="right:-60px;top:420px;width:240px;height:220px"></div>
+      <div class="road" style="left:0;right:0;top:300px;height:10px"></div>
+      <div class="road" style="top:0;bottom:0;left:150px;width:8px"></div>
+      <div class="road" style="top:0;bottom:0;left:280px;width:6px"></div>
+      <div class="road" style="left:0;right:0;top:560px;height:8px"></div>
+      <div class="pin" style="left:82px;top:250px;background:var(--cat-house)">屋</div>
+      <div class="pin" style="left:196px;top:200px;background:var(--cat-service)">修</div>
+      <div class="pin demand" style="left:158px;top:372px;border-color:var(--cat-house);color:var(--cat-house)">屋</div>
+      <div class="pin" style="left:250px;top:470px;background:var(--cat-life)">物</div>
+      <div class="pin" style="left:96px;top:520px;background:var(--cat-car)">车</div>
+      <div class="pin" style="left:300px;top:330px;background:var(--cat-work)">工</div>
+    </div>
+    <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+    <div class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6B7280" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <span class="ph">找什么？一句话 AI 帮你找</span>
+      <div class="icon-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#0B7C8C" stroke-width="2"><path d="M12 3v18M5 8h14M5 16h14"/></svg>
+      </div>
+    </div>
+    <div class="layers">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1F2937" stroke-width="1.8"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+    </div>
+    <div class="count t-12">当前 <b style="color:var(--text-1)">12</b> 条</div>
+    <div class="fab">AI 帮我发</div>
+    <div class="sheet">
+      <div class="row">
+        <img class="thumb" alt="示意图" src="photos/house-living.jpg">
+        <div style="flex:1;position:relative">
+          <div class="t-15 semi">整租两居 拎包入住</div>
+          <div class="t-11" style="color:var(--text-2);margin-top:3px">桥东区 · 1.2km · 3 分钟前</div>
+          <div style="margin-top:6px"><span class="price t-22">3200</span><span class="unit"> 元/月</span></div>
+          <div class="tagline"><span class="tag ok">🟢 信息完整</span><span class="tag">可月付</span></div>
+          <span class="mark">示意图</span>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+        <span>丫圈</span>
+      </div>
+      <div class="tab">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="15" rx="6" ry="5"/><circle cx="7" cy="8" r="2"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="17" cy="8" r="2"/></svg>
+        <span>发布</span>
+      </div>
+      <div class="tab">
+        <span class="badge">3</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H8l-4 4V6z"/></svg>
+        <span>消息</span>
+      </div>
+      <div class="tab">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-4 4-5.5 7-5.5s5.5 1.5 7 5.5"/></svg>
+        <span>我的</span>
+      </div>
+    </div>
+  </div>
+  <div class="caption">① 地图首页</div>
+  </div>
+
+  <!-- 2 列表 -->
+  <div>
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+    <div class="appbar">
+      <span class="t-17 semi">附近 5km</span>
+      <span class="t-12" style="color:var(--text-2)">32 条结果</span>
+      <span style="margin-left:auto;color:var(--primary)" class="t-12">切换地图</span>
+    </div>
+    <div class="filters">
+      <span class="chip on">全部</span><span class="chip">房屋 8</span><span class="chip">服务 6</span><span class="chip">二手 5</span><span class="chip">工作 4</span>
+    </div>
+    <div class="list">
+      <div class="card">
+        <img class="thumb" alt="示意图" src="photos/house-living.jpg" style="position:relative">
+        <div style="flex:1">
+          <div class="t-13 semi">整租两居 拎包入住</div>
+          <div class="meta"><span>桥东区</span><span>1.2km</span><span>3 分钟前</span></div>
+          <div style="margin-top:4px"><span class="price t-22">3200</span><span class="unit"> 元/月</span></div>
+          <div class="tagline"><span class="tag ok">🟢 完整</span><span class="tag">可月付</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <img class="thumb" alt="示意图" src="photos/house-sofa.jpg">
+        <div style="flex:1">
+          <div class="t-13 semi">空调上门维修 不制冷漏水</div>
+          <div class="meta"><span>桥西区</span><span>0.8km</span><span>今天</span></div>
+          <div style="margin-top:4px"><span class="price t-22">80</span><span class="unit"> 元起</span></div>
+          <div class="tagline"><span class="tag ok">🟢 完整</span><span class="tag">当天到</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <img class="thumb" alt="示意图" src="photos/goods-phone.jpg">
+        <div style="flex:1">
+          <div class="t-13 semi">九成新洗衣机 自提</div>
+          <div class="meta"><span>桥东区</span><span>2.1km</span><span>昨天</span></div>
+          <div style="margin-top:4px"><span class="price t-22">650</span><span class="unit"> 元</span></div>
+          <div class="tagline"><span class="tag mid">🟡 待补图</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <img class="thumb" alt="示意图" src="photos/car-van-1.jpg">
+        <div style="flex:1">
+          <div class="t-13 semi">家用轿车 手动挡 一手车</div>
+          <div class="meta"><span>经开区</span><span>3.4km</span><span>2 天前</span></div>
+          <div style="margin-top:4px"><span class="price t-22">2.6</span><span class="unit"> 万</span></div>
+          <div class="tagline"><span class="tag ok">🟢 完整</span><span class="tag">可试驾</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="thumb" style="display:flex;align-items:center;justify-content:center;background:var(--bg);color:var(--cat-house);font-size:20px">屋</div>
+        <div style="flex:1">
+          <div class="t-13 semi">求租一居 长期 独立厨卫</div>
+          <div class="meta"><span>宣化区</span><span>4.0km</span><span>今天</span></div>
+          <div style="margin-top:4px"><span class="price t-22">2500</span><span class="unit"> 元/月 预算</span></div>
+          <div class="tagline"><span class="tag">需求</span><span class="tag mid">🟡 待补图</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <img class="thumb" alt="示意图" src="assets/job.svg">
+        <div style="flex:1">
+          <div class="t-13 semi">仓库分拣 日结 提供工作餐</div>
+          <div class="meta"><span>桥东区</span><span>1.7km</span><span>今天</span></div>
+          <div style="margin-top:4px"><span class="price t-22">180</span><span class="unit"> 元/天</span></div>
+          <div class="tagline"><span class="tag mid">🟡 待补图</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>丫圈</span></div>
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="15" rx="6" ry="5"/><circle cx="7" cy="8" r="2"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="17" cy="8" r="2"/></svg><span>发布</span></div>
+      <div class="tab active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H8l-4 4V6z"/></svg><span>消息</span></div>
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-4 4-5.5 7-5.5s5.5 1.5 7 5.5"/></svg><span>我的</span></div>
+    </div>
+  </div>
+  <div class="caption">② 列表</div>
+  </div>
+
+  <!-- 3 发布 -->
+  <div>
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+    <div class="appbar"><span class="t-17 semi">发布</span><span style="margin-left:auto;color:var(--text-2)" class="t-12">保存草稿</span></div>
+    <div style="padding-bottom:64px">
+      <div class="section">
+        <h3>选类目<span class="req">*</span></h3>
+        <div class="field"><span>房屋 › 出租 › 整租</span><span style="color:var(--primary)">修改</span></div>
+      </div>
+      <div class="section">
+        <h3>写内容<span class="req">*</span></h3>
+        <div class="field"><span style="color:var(--text-1)">整租两居 拎包入住</span><span class="t-11" style="color:var(--text-2)">18/40</span></div>
+        <div class="field" style="height:72px;align-items:flex-start"><span>南北通透，家电齐全，可月付…</span><span class="t-11" style="color:var(--text-2)">42/500</span></div>
+      </div>
+      <div class="section">
+        <h3>补 3 项，升到 🟢</h3>
+        <div class="field"><span>📍 位置精度 · 已到小区</span><span style="color:#0B825A">已完成</span></div>
+        <div class="field"><span>💰 价格 · 3200 元/月</span><span style="color:#0B825A">已完成</span></div>
+        <div class="field"><span>🖼 封面图 · 待上传</span><span style="color:var(--danger)">去补</span></div>
+      </div>
+      <div class="section">
+        <h3>联系方式</h3>
+        <div class="field"><span>微信（发布后需申请查看）</span><span class="t-11" style="color:var(--text-2)">已隐藏</span></div>
+      </div>
+    </div>
+    <div style="position:absolute;left:0;right:0;bottom:56px;padding:0 12px">
+      <div class="cta">确认发布</div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>丫圈</span></div>
+      <div class="tab active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="15" rx="6" ry="5"/><circle cx="7" cy="8" r="2"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="17" cy="8" r="2"/></svg><span>发布</span></div>
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H8l-4 4V6z"/></svg><span>消息</span></div>
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-4 4-5.5 7-5.5s5.5 1.5 7 5.5"/></svg><span>我的</span></div>
+    </div>
+  </div>
+  <div class="caption">③ 发布</div>
+  </div>
+
+  <!-- 4 消息 -->
+  <div>
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+    <div class="appbar"><span class="t-17 semi">消息</span></div>
+    <div style="padding-bottom:56px">
+      <div class="conv">
+        <div class="avatar" style="background:var(--primary);color:#fff">丫</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between"><span class="t-13 semi">服务号 <span class="tag" style="background:var(--primary-light);color:var(--primary);border:none">置顶</span></span><span class="t-11" style="color:var(--text-2)">10:20</span></div>
+          <div class="t-12" style="color:var(--text-2);margin-top:4px">3 条未读通知</div>
+        </div>
+        <div style="background:var(--danger);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center">3</div>
+      </div>
+      <div class="conv">
+        <div class="avatar">王</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between"><span class="t-13 semi">王师傅</span><span class="t-11" style="color:var(--text-2)">昨天</span></div>
+          <div class="t-12" style="color:var(--text-2);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">空调今天下午可以上门，方便吗？</div>
+        </div>
+        <div style="background:var(--danger);color:#fff;font-size:11px;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center">1</div>
+      </div>
+      <div class="conv">
+        <div class="avatar">李</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between"><span class="t-13 semi">李女士</span><span class="t-11" style="color:var(--text-2)">周一</span></div>
+          <div class="t-12" style="color:var(--text-2);margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">房子还在吗？想周末看房</div>
+        </div>
+      </div>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>丫圈</span></div>
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="15" rx="6" ry="5"/><circle cx="7" cy="8" r="2"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="17" cy="8" r="2"/></svg><span>发布</span></div>
+      <div class="tab active"><span class="badge">4</span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H8l-4 4V6z"/></svg><span>消息</span></div>
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-4 4-5.5 7-5.5s5.5 1.5 7 5.5"/></svg><span>我的</span></div>
+    </div>
+  </div>
+  <div class="caption">④ 消息</div>
+  </div>
+
+  <!-- 5 我的 -->
+  <div>
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="status" style="color:#fff;background:var(--primary)"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+    <div class="hero" style="margin-top:-32px;padding-top:32px">
+      <div style="display:flex;align-items:center;gap:12px">
+        <div style="width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:17px">王</div>
+        <div>
+          <div class="t-17 semi">王小明</div>
+          <div class="t-11" style="opacity:.85;margin-top:2px">已实名 · 发布无需每日限额</div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="t-17 semi">12</div><div class="t-11" style="opacity:.85">发布</div></div>
+        <div class="stat"><div class="t-17 semi">3</div><div class="t-11" style="opacity:.85">收藏</div></div>
+        <div class="stat"><div class="t-17 semi">8</div><div class="t-11" style="opacity:.85">消息</div></div>
+      </div>
+    </div>
+    <div class="menu">
+      <div class="mi"><span>我的发布</span><span class="arrow">›</span></div>
+      <div class="mi"><span>我的收藏</span><span class="arrow">›</span></div>
+      <div class="mi"><span>我的需求</span><span class="arrow">›</span></div>
+    </div>
+    <div class="menu">
+      <div class="mi"><span>通知中心</span><span style="display:flex;align-items:center;gap:8px"><span style="background:var(--danger);color:#fff;font-size:11px;padding:1px 6px;border-radius:9px">3</span><span class="arrow">›</span></span></div>
+      <div class="mi"><span>实名认证</span><span style="color:#0B825A" class="t-12">已认证</span></div>
+      <div class="mi"><span>设置</span><span class="arrow">›</span></div>
+    </div>
+    <div style="margin:24px 12px;text-align:center" class="t-12">
+      <span style="color:var(--danger)">退出登录</span>
+    </div>
+    <div class="tabbar">
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>丫圈</span></div>
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="15" rx="6" ry="5"/><circle cx="7" cy="8" r="2"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="17" cy="8" r="2"/></svg><span>发布</span></div>
+      <div class="tab"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16v10H8l-4 4V6z"/></svg><span>消息</span></div>
+      <div class="tab active"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-4 4-5.5 7-5.5s5.5 1.5 7 5.5"/></svg><span>我的</span></div>
+    </div>
+  </div>
+  <div class="caption">⑤ 我的</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>I1 · 分类字形体系（第一批 15 枚）· 评审稿</title>
+<style>
+  :root{
+    --primary:#0B7C8C; --primary-dark:#075E6B; --primary-light:#E6F6F8;
+    --accent:#B4531A; --danger:#DC2626;
+    --text-1:#1F2937; --text-2:#6B7280; --border:#E5E7EB; --surface:#FFFFFF; --bg:#F8FAFC;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px 24px 64px;background:#EEF2F6;color:var(--text-1);
+       font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+  h1{font-size:22px;margin:0 0 8px}
+  h2{font-size:15px;margin:32px 0 12px;font-weight:600}
+  .lead{font-size:13px;line-height:1.8;color:#334155;max-width:960px}
+  .lead code{background:#fff;padding:2px 6px;border-radius:4px}
+
+  .ic{display:block;flex:none;color:var(--text-1)}
+  .s48{width:48px;height:48px}
+  .s24{width:24px;height:24px}
+  .s18{width:18px;height:18px}
+
+  .grid{display:grid;grid-template-columns:repeat(5,204px);gap:16px}
+  .cell{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 3px rgba(31,41,55,.10)}
+  .cell .name{font-size:13px;font-weight:600}
+  .cell .id{font-size:11px;color:var(--text-2);margin-top:2px}
+  .cell .sizes{display:flex;align-items:flex-end;gap:12px;margin-top:12px}
+  .cell .dark{width:64px;height:64px;border-radius:12px;background:var(--primary);color:#fff;
+              display:flex;align-items:center;justify-content:center}
+  .cell .cov{font-size:11px;color:var(--text-2);margin-top:12px}
+  .cell.warn{box-shadow:0 0 0 2px #FCA5A5}
+
+  .strip{display:flex;align-items:center;gap:16px;background:#fff;border-radius:12px;padding:16px;flex-wrap:wrap}
+  .strip .item{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .strip .item span{font-size:11px;color:var(--text-2)}
+  .gray{filter:grayscale(1)}
+  .invert{background:var(--primary);color:#fff}
+  .invert .item span{color:#fff}
+
+  .frames{display:flex;gap:16px;flex-wrap:wrap}
+  .frame{position:relative;width:390px;height:360px;background:var(--bg);border-radius:12px;overflow:hidden;flex:none}
+  .banner{position:absolute;top:0;left:0;right:0;height:24px;background:var(--accent);color:#fff;font-size:11px;
+          display:flex;align-items:center;justify-content:center;letter-spacing:.5px;z-index:30}
+  .appbar{height:52px;display:flex;align-items:center;padding:0 20px;gap:8px;margin-top:24px}
+  .title{font-size:22px;font-weight:600;letter-spacing:-.2px}
+  .subtle{font-size:12px;color:var(--text-2)}
+  .status{height:30px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 20px 4px;font-size:11px;color:var(--text-2);margin-top:24px}
+
+  .list{padding:0 16px}
+  .card{display:flex;gap:12px;background:#fff;border-radius:16px;padding:12px;margin-bottom:12px;
+        box-shadow:0 1px 3px rgba(31,41,55,.10)}
+  .badge44{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;
+           background:var(--primary-light);color:var(--primary-dark);flex:none}
+  .card .t{font-size:15px;font-weight:600}
+  .card .m{font-size:11px;color:var(--text-2);margin-top:4px}
+  .card .p{font-size:22px;color:var(--danger);font-weight:600;margin-top:8px}
+  .card .p .u{font-size:12px;color:var(--text-2);font-weight:400}
+
+  .map{position:absolute;inset:0;background:#EDF1F0}
+  .pin{position:absolute;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+       border:2px solid #fff;box-shadow:0 2px 6px rgba(31,41,55,.20)}
+  .pin.offer{background:var(--primary);color:#fff}
+  .pin.demand{background:#fff;color:var(--primary);border-color:var(--primary)}
+  .pin.on{width:40px;height:40px;background:var(--accent);color:#fff}
+
+  .chips{display:flex;gap:8px;padding:8px 20px;flex-wrap:wrap}
+  .chip{height:44px;padding:0 16px;display:inline-flex;align-items:center;gap:8px;border-radius:22px;
+        background:#fff;color:var(--text-2);font-size:12px;box-shadow:0 1px 3px rgba(31,41,55,.10)}
+  .chip.on{background:var(--primary);color:#fff;font-weight:600}
+
+  .picker{padding:0 16px}
+  .row{display:flex;align-items:center;gap:12px;background:#fff;border-radius:12px;padding:12px 16px;margin-bottom:8px;min-height:56px}
+  .row .lbl{font-size:13px;flex:1}
+  .row .chev{color:var(--text-2);font-size:13px}
+  .row.on{box-shadow:0 0 0 2px var(--primary)}
+  .row .ic{color:var(--primary)}
+
+  .note{font-size:12px;color:#334155;line-height:1.9;background:#fff;border-radius:12px;padding:16px;margin-top:16px}
+  .note b{color:var(--text-1)}
+</style>
+</head>
+<body>
+<h1>I1 · 分类字形体系（第一批 15 枚）</h1>
+<p class="lead">
+  链路：<code>icon_generate / icon_batch</code> → <code>icon_validate</code> → <code>icon_render</code> → <code>icon_set_report</code>。
+  24 网格、0.5px 栅格、线宽 2、圆头圆角。每枚给 48 / 24 / 18 三档、主色反白、灰度四种看法。
+  <b>本批为一级 5 枚 + 二级 10 枚（101–105、201–205）</b>；301～305、401～405、501～505 共 15 枚因生成服务超时未完成，评审确认方向后补齐。
+</p>
+
+<h2>一、一级类目（5）</h2>
+<div class="grid">
+    <div class="cell">
+      <div class="name">工作</div><div class="id">一级 · 1</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 25.35%</div>
+    </div>
+    <div class="cell">
+      <div class="name">房屋</div><div class="id">一级 · 2</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 27.60%</div>
+    </div>
+    <div class="cell">
+      <div class="name">车辆</div><div class="id">一级 · 3</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 25.26%</div>
+    </div>
+    <div class="cell">
+      <div class="name">生活</div><div class="id">一级 · 4</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 35.50%</div>
+    </div>
+    <div class="cell">
+      <div class="name">服务</div><div class="id">一级 · 5</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><path d="M3 20.5 C3 15.5 4.5 13 7 13 C9.5 13 11 15.5 11 20.5"/><line x1="10.5" y1="14.5" x2="14.5" y2="9"/><polyline points="15.5,4.5 18,7 21.5,3"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><path d="M3 20.5 C3 15.5 4.5 13 7 13 C9.5 13 11 15.5 11 20.5"/><line x1="10.5" y1="14.5" x2="14.5" y2="9"/><polyline points="15.5,4.5 18,7 21.5,3"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><path d="M3 20.5 C3 15.5 4.5 13 7 13 C9.5 13 11 15.5 11 20.5"/><line x1="10.5" y1="14.5" x2="14.5" y2="9"/><polyline points="15.5,4.5 18,7 21.5,3"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><path d="M3 20.5 C3 15.5 4.5 13 7 13 C9.5 13 11 15.5 11 20.5"/><line x1="10.5" y1="14.5" x2="14.5" y2="9"/><polyline points="15.5,4.5 18,7 21.5,3"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 17.62%</div>
+    </div>
+</div>
+
+<h2>二、二级类目（10）</h2>
+<div class="grid">
+    <div class="cell">
+      <div class="name">全职招聘</div><div class="id">二级 · 101</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18H21.5M4.5 18V21.5M19.5 18V21.5"/><path d="M6 4H12L18 9V18H6Z M12 4V9H18"/><path d="M8 12H16M8 15H13"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18H21.5M4.5 18V21.5M19.5 18V21.5"/><path d="M6 4H12L18 9V18H6Z M12 4V9H18"/><path d="M8 12H16M8 15H13"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18H21.5M4.5 18V21.5M19.5 18V21.5"/><path d="M6 4H12L18 9V18H6Z M12 4V9H18"/><path d="M8 12H16M8 15H13"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18H21.5M4.5 18V21.5M19.5 18V21.5"/><path d="M6 4H12L18 9V18H6Z M12 4V9H18"/><path d="M8 12H16M8 15H13"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 29.60%</div>
+    </div>
+    <div class="cell">
+      <div class="name">兼职/临时工</div><div class="id">二级 · 102</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="12" height="12" rx="4"/><path d="M5.5 2.5V5.5M11.5 2.5V5.5M2.5 8.5H14.5"/><circle cx="17" cy="15.5" r="4.5"/><path d="M17 15.5V12M17 15.5H19.5"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="12" height="12" rx="4"/><path d="M5.5 2.5V5.5M11.5 2.5V5.5M2.5 8.5H14.5"/><circle cx="17" cy="15.5" r="4.5"/><path d="M17 15.5V12M17 15.5H19.5"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="12" height="12" rx="4"/><path d="M5.5 2.5V5.5M11.5 2.5V5.5M2.5 8.5H14.5"/><circle cx="17" cy="15.5" r="4.5"/><path d="M17 15.5V12M17 15.5H19.5"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="12" height="12" rx="4"/><path d="M5.5 2.5V5.5M11.5 2.5V5.5M2.5 8.5H14.5"/><circle cx="17" cy="15.5" r="4.5"/><path d="M17 15.5V12M17 15.5H19.5"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 29.47%</div>
+    </div>
+    <div class="cell">
+      <div class="name">求职找工作</div><div class="id">二级 · 103</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H14.5L17.5 5V12H6.5Z"/><line x1="8.5" y1="6" x2="14.5" y2="6"/><line x1="8.5" y1="9" x2="12.5" y2="9"/><path d="M4.5 18.5Q4.5 17.5 5.5 17.5L6.5 17.5L8.5 15.5Q9 15 9.5 15.5L11.5 17.5L17.5 17.5Q19.5 17.5 19.5 19.5L19.5 20.5Q19.5 21.5 18.5 21.5L5.5 21.5Q4.5 21.5 4.5 20.5Z"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H14.5L17.5 5V12H6.5Z"/><line x1="8.5" y1="6" x2="14.5" y2="6"/><line x1="8.5" y1="9" x2="12.5" y2="9"/><path d="M4.5 18.5Q4.5 17.5 5.5 17.5L6.5 17.5L8.5 15.5Q9 15 9.5 15.5L11.5 17.5L17.5 17.5Q19.5 17.5 19.5 19.5L19.5 20.5Q19.5 21.5 18.5 21.5L5.5 21.5Q4.5 21.5 4.5 20.5Z"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H14.5L17.5 5V12H6.5Z"/><line x1="8.5" y1="6" x2="14.5" y2="6"/><line x1="8.5" y1="9" x2="12.5" y2="9"/><path d="M4.5 18.5Q4.5 17.5 5.5 17.5L6.5 17.5L8.5 15.5Q9 15 9.5 15.5L11.5 17.5L17.5 17.5Q19.5 17.5 19.5 19.5L19.5 20.5Q19.5 21.5 18.5 21.5L5.5 21.5Q4.5 21.5 4.5 20.5Z"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H14.5L17.5 5V12H6.5Z"/><line x1="8.5" y1="6" x2="14.5" y2="6"/><line x1="8.5" y1="9" x2="12.5" y2="9"/><path d="M4.5 18.5Q4.5 17.5 5.5 17.5L6.5 17.5L8.5 15.5Q9 15 9.5 15.5L11.5 17.5L17.5 17.5Q19.5 17.5 19.5 19.5L19.5 20.5Q19.5 21.5 18.5 21.5L5.5 21.5Q4.5 21.5 4.5 20.5Z"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 31.12%</div>
+    </div>
+    <div class="cell">
+      <div class="name">司机/物流</div><div class="id">二级 · 104</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10H12V13.5H15L17.5 16V17.5H2.5Z"/><circle cx="6.5" cy="19.5" r="2"/><circle cx="14.5" cy="19.5" r="2"/><path d="M7 4.5H20M18.5 2.5L21.5 4.5L18.5 6.5"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10H12V13.5H15L17.5 16V17.5H2.5Z"/><circle cx="6.5" cy="19.5" r="2"/><circle cx="14.5" cy="19.5" r="2"/><path d="M7 4.5H20M18.5 2.5L21.5 4.5L18.5 6.5"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10H12V13.5H15L17.5 16V17.5H2.5Z"/><circle cx="6.5" cy="19.5" r="2"/><circle cx="14.5" cy="19.5" r="2"/><path d="M7 4.5H20M18.5 2.5L21.5 4.5L18.5 6.5"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10H12V13.5H15L17.5 16V17.5H2.5Z"/><circle cx="6.5" cy="19.5" r="2"/><circle cx="14.5" cy="19.5" r="2"/><path d="M7 4.5H20M18.5 2.5L21.5 4.5L18.5 6.5"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 27.95%</div>
+    </div>
+    <div class="cell warn">
+      <div class="name">销售/客服</div><div class="id">二级 · 105</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 6.5 2.5 H 17.5 Q 21.5 2.5 21.5 6.5 V 15.5 Q 21.5 19.5 17.5 19.5 H 12.5 L 8.5 22 L 10.5 19.5 H 6.5 Q 2.5 19.5 2.5 15.5 V 6.5 Q 2.5 2.5 6.5 2.5 Z"/>
+<path d="M 8 12 V 10 A 4 4 0 0 1 16 10 V 12 M 16 15 Q 16 15.5 15 15.5 H 13 M 11 15.5 A 1 1 0 1 1 13 15.5 A 1 1 0 1 1 11 15.5"/>
+<circle cx="8" cy="13.5" r="1.5"/>
+<circle cx="16" cy="13.5" r="1.5"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 6.5 2.5 H 17.5 Q 21.5 2.5 21.5 6.5 V 15.5 Q 21.5 19.5 17.5 19.5 H 12.5 L 8.5 22 L 10.5 19.5 H 6.5 Q 2.5 19.5 2.5 15.5 V 6.5 Q 2.5 2.5 6.5 2.5 Z"/>
+<path d="M 8 12 V 10 A 4 4 0 0 1 16 10 V 12 M 16 15 Q 16 15.5 15 15.5 H 13 M 11 15.5 A 1 1 0 1 1 13 15.5 A 1 1 0 1 1 11 15.5"/>
+<circle cx="8" cy="13.5" r="1.5"/>
+<circle cx="16" cy="13.5" r="1.5"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 6.5 2.5 H 17.5 Q 21.5 2.5 21.5 6.5 V 15.5 Q 21.5 19.5 17.5 19.5 H 12.5 L 8.5 22 L 10.5 19.5 H 6.5 Q 2.5 19.5 2.5 15.5 V 6.5 Q 2.5 2.5 6.5 2.5 Z"/>
+<path d="M 8 12 V 10 A 4 4 0 0 1 16 10 V 12 M 16 15 Q 16 15.5 15 15.5 H 13 M 11 15.5 A 1 1 0 1 1 13 15.5 A 1 1 0 1 1 11 15.5"/>
+<circle cx="8" cy="13.5" r="1.5"/>
+<circle cx="16" cy="13.5" r="1.5"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 6.5 2.5 H 17.5 Q 21.5 2.5 21.5 6.5 V 15.5 Q 21.5 19.5 17.5 19.5 H 12.5 L 8.5 22 L 10.5 19.5 H 6.5 Q 2.5 19.5 2.5 15.5 V 6.5 Q 2.5 2.5 6.5 2.5 Z"/>
+<path d="M 8 12 V 10 A 4 4 0 0 1 16 10 V 12 M 16 15 Q 16 15.5 15 15.5 H 13 M 11 15.5 A 1 1 0 1 1 13 15.5 A 1 1 0 1 1 11 15.5"/>
+<circle cx="8" cy="13.5" r="1.5"/>
+<circle cx="16" cy="13.5" r="1.5"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 38.02%</div>
+    </div>
+    <div class="cell">
+      <div class="name">整租/合租</div><div class="id">二级 · 201</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><line x1="12" y1="3.5" x2="12" y2="20.5"/><circle cx="8.5" cy="12" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><line x1="12" y1="3.5" x2="12" y2="20.5"/><circle cx="8.5" cy="12" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><line x1="12" y1="3.5" x2="12" y2="20.5"/><circle cx="8.5" cy="12" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><line x1="12" y1="3.5" x2="12" y2="20.5"/><circle cx="8.5" cy="12" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 33.68%</div>
+    </div>
+    <div class="cell">
+      <div class="name">求租/找房</div><div class="id">二级 · 202</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18 L2.5 9.5 L8 4 L13.5 9.5 L13.5 18 Z"/>
+  <circle cx="15.5" cy="14.5" r="4.5"/>
+  <line x1="19" y1="18" x2="21.5" y2="20.5"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18 L2.5 9.5 L8 4 L13.5 9.5 L13.5 18 Z"/>
+  <circle cx="15.5" cy="14.5" r="4.5"/>
+  <line x1="19" y1="18" x2="21.5" y2="20.5"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18 L2.5 9.5 L8 4 L13.5 9.5 L13.5 18 Z"/>
+  <circle cx="15.5" cy="14.5" r="4.5"/>
+  <line x1="19" y1="18" x2="21.5" y2="20.5"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18 L2.5 9.5 L8 4 L13.5 9.5 L13.5 18 Z"/>
+  <circle cx="15.5" cy="14.5" r="4.5"/>
+  <line x1="19" y1="18" x2="21.5" y2="20.5"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 23.65%</div>
+    </div>
+    <div class="cell warn">
+      <div class="name">短租/日租</div><div class="id">二级 · 203</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="4"/>
+  <line x1="2.5" y1="8.5" x2="21.5" y2="8.5"/>
+  <path d="M 7.5 2.5 L 7.5 6.5 M 16.5 2.5 L 16.5 6.5"/>
+  <path d="M 5.5 11.5 L 5.5 18 M 5.5 15 L 18.5 15 M 18.5 15 L 18.5 18 M 9 15 L 9 12 L 15.5 12 L 15.5 15"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="4"/>
+  <line x1="2.5" y1="8.5" x2="21.5" y2="8.5"/>
+  <path d="M 7.5 2.5 L 7.5 6.5 M 16.5 2.5 L 16.5 6.5"/>
+  <path d="M 5.5 11.5 L 5.5 18 M 5.5 15 L 18.5 15 M 18.5 15 L 18.5 18 M 9 15 L 9 12 L 15.5 12 L 15.5 15"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="4"/>
+  <line x1="2.5" y1="8.5" x2="21.5" y2="8.5"/>
+  <path d="M 7.5 2.5 L 7.5 6.5 M 16.5 2.5 L 16.5 6.5"/>
+  <path d="M 5.5 11.5 L 5.5 18 M 5.5 15 L 18.5 15 M 18.5 15 L 18.5 18 M 9 15 L 9 12 L 15.5 12 L 15.5 15"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="4"/>
+  <line x1="2.5" y1="8.5" x2="21.5" y2="8.5"/>
+  <path d="M 7.5 2.5 L 7.5 6.5 M 16.5 2.5 L 16.5 6.5"/>
+  <path d="M 5.5 11.5 L 5.5 18 M 5.5 15 L 18.5 15 M 18.5 15 L 18.5 18 M 9 15 L 9 12 L 15.5 12 L 15.5 15"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 40.58%</div>
+    </div>
+    <div class="cell">
+      <div class="name">租房信息咨询</div><div class="id">二级 · 204</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L12 3 L21.5 10 H18.5 V19.5 H13.5 L12 21.5 L10.5 19.5 H5.5 V10 H2.5 Z"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="16.5" x2="14.5" y2="16.5"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L12 3 L21.5 10 H18.5 V19.5 H13.5 L12 21.5 L10.5 19.5 H5.5 V10 H2.5 Z"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="16.5" x2="14.5" y2="16.5"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L12 3 L21.5 10 H18.5 V19.5 H13.5 L12 21.5 L10.5 19.5 H5.5 V10 H2.5 Z"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="16.5" x2="14.5" y2="16.5"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L12 3 L21.5 10 H18.5 V19.5 H13.5 L12 21.5 L10.5 19.5 H5.5 V10 H2.5 Z"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="16.5" x2="14.5" y2="16.5"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 26.39%</div>
+    </div>
+    <div class="cell">
+      <div class="name">二手房/商业地产</div><div class="id">二级 · 205</div>
+      <div class="sizes">
+        <svg class="ic s48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19L2 8Q2 5 5 5L8 5Q11 5 11 8L11 19Z"/><path d="M4 10L9 10M4 14L9 14"/><path d="M15 17A6.5 6.5 0 0 1 21.5 10.5M21.5 10.5L19 8M21.5 10.5L19 13"/></svg><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19L2 8Q2 5 5 5L8 5Q11 5 11 8L11 19Z"/><path d="M4 10L9 10M4 14L9 14"/><path d="M15 17A6.5 6.5 0 0 1 21.5 10.5M21.5 10.5L19 8M21.5 10.5L19 13"/></svg><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19L2 8Q2 5 5 5L8 5Q11 5 11 8L11 19Z"/><path d="M4 10L9 10M4 14L9 14"/><path d="M15 17A6.5 6.5 0 0 1 21.5 10.5M21.5 10.5L19 8M21.5 10.5L19 13"/></svg>
+        <span class="dark"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19L2 8Q2 5 5 5L8 5Q11 5 11 8L11 19Z"/><path d="M4 10L9 10M4 14L9 14"/><path d="M15 17A6.5 6.5 0 0 1 21.5 10.5M21.5 10.5L19 8M21.5 10.5L19 13"/></svg></span>
+      </div>
+      <div class="cov">48px 覆盖率 25.48%</div>
+    </div>
+</div>
+
+<h2>三、灰度与反白</h2>
+<div class="strip gray">
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg><span>工作</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg><span>房屋</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg><span>车辆</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg><span>生活</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><path d="M3 20.5 C3 15.5 4.5 13 7 13 C9.5 13 11 15.5 11 20.5"/><line x1="10.5" y1="14.5" x2="14.5" y2="9"/><polyline points="15.5,4.5 18,7 21.5,3"/></svg><span>服务</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18H21.5M4.5 18V21.5M19.5 18V21.5"/><path d="M6 4H12L18 9V18H6Z M12 4V9H18"/><path d="M8 12H16M8 15H13"/></svg><span>全职招聘</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="12" height="12" rx="4"/><path d="M5.5 2.5V5.5M11.5 2.5V5.5M2.5 8.5H14.5"/><circle cx="17" cy="15.5" r="4.5"/><path d="M17 15.5V12M17 15.5H19.5"/></svg><span>兼职/临时工</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 2H14.5L17.5 5V12H6.5Z"/><line x1="8.5" y1="6" x2="14.5" y2="6"/><line x1="8.5" y1="9" x2="12.5" y2="9"/><path d="M4.5 18.5Q4.5 17.5 5.5 17.5L6.5 17.5L8.5 15.5Q9 15 9.5 15.5L11.5 17.5L17.5 17.5Q19.5 17.5 19.5 19.5L19.5 20.5Q19.5 21.5 18.5 21.5L5.5 21.5Q4.5 21.5 4.5 20.5Z"/></svg><span>求职找工作</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10H12V13.5H15L17.5 16V17.5H2.5Z"/><circle cx="6.5" cy="19.5" r="2"/><circle cx="14.5" cy="19.5" r="2"/><path d="M7 4.5H20M18.5 2.5L21.5 4.5L18.5 6.5"/></svg><span>司机/物流</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 6.5 2.5 H 17.5 Q 21.5 2.5 21.5 6.5 V 15.5 Q 21.5 19.5 17.5 19.5 H 12.5 L 8.5 22 L 10.5 19.5 H 6.5 Q 2.5 19.5 2.5 15.5 V 6.5 Q 2.5 2.5 6.5 2.5 Z"/>
+<path d="M 8 12 V 10 A 4 4 0 0 1 16 10 V 12 M 16 15 Q 16 15.5 15 15.5 H 13 M 11 15.5 A 1 1 0 1 1 13 15.5 A 1 1 0 1 1 11 15.5"/>
+<circle cx="8" cy="13.5" r="1.5"/>
+<circle cx="16" cy="13.5" r="1.5"/></svg><span>销售/客服</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><line x1="12" y1="3.5" x2="12" y2="20.5"/><circle cx="8.5" cy="12" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/></svg><span>整租/合租</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18 L2.5 9.5 L8 4 L13.5 9.5 L13.5 18 Z"/>
+  <circle cx="15.5" cy="14.5" r="4.5"/>
+  <line x1="19" y1="18" x2="21.5" y2="20.5"/></svg><span>求租/找房</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="4"/>
+  <line x1="2.5" y1="8.5" x2="21.5" y2="8.5"/>
+  <path d="M 7.5 2.5 L 7.5 6.5 M 16.5 2.5 L 16.5 6.5"/>
+  <path d="M 5.5 11.5 L 5.5 18 M 5.5 15 L 18.5 15 M 18.5 15 L 18.5 18 M 9 15 L 9 12 L 15.5 12 L 15.5 15"/></svg><span>短租/日租</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L12 3 L21.5 10 H18.5 V19.5 H13.5 L12 21.5 L10.5 19.5 H5.5 V10 H2.5 Z"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="16.5" x2="14.5" y2="16.5"/></svg><span>租房信息咨询</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19L2 8Q2 5 5 5L8 5Q11 5 11 8L11 19Z"/><path d="M4 10L9 10M4 14L9 14"/><path d="M15 17A6.5 6.5 0 0 1 21.5 10.5M21.5 10.5L19 8M21.5 10.5L19 13"/></svg><span>二手房/商业地产</span></div>
+</div>
+<div class="strip invert" style="margin-top:12px">
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg><span>工作</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg><span>房屋</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg><span>车辆</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg><span>生活</span></div>
+      <div class="item"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><path d="M3 20.5 C3 15.5 4.5 13 7 13 C9.5 13 11 15.5 11 20.5"/><line x1="10.5" y1="14.5" x2="14.5" y2="9"/><polyline points="15.5,4.5 18,7 21.5,3"/></svg><span>服务</span></div>
+</div>
+
+<h2>四、贴合稿</h2>
+<div class="frames">
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="appbar"><span class="title">附近</span><span class="subtle">5km · 32 条</span></div>
+    <div class="list">
+      <div class="card"><div class="badge44"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><line x1="12" y1="3.5" x2="12" y2="20.5"/><circle cx="8.5" cy="12" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/></svg></div>
+        <div><div class="t">整租两居 拎包入住</div><div class="m">桥东区 · 1.2km · 3 分钟前</div><div class="p">3200<span class="u"> 元/月</span></div></div></div>
+      <div class="card"><div class="badge44"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L12 3 L21.5 10 H18.5 V19.5 H13.5 L12 21.5 L10.5 19.5 H5.5 V10 H2.5 Z"/><line x1="8.5" y1="13.5" x2="15.5" y2="13.5"/><line x1="8.5" y1="16.5" x2="14.5" y2="16.5"/></svg></div>
+        <div><div class="t">租房信息咨询 随时问</div><div class="m">桥西区 · 0.9km · 今天</div><div class="p">免费</div></div></div>
+      <div class="card"><div class="badge44"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18H21.5M4.5 18V21.5M19.5 18V21.5"/><path d="M6 4H12L18 9V18H6Z M12 4V9H18"/><path d="M8 12H16M8 15H13"/></svg></div>
+        <div><div class="t">仓库分拣 日结</div><div class="m">经开区 · 1.7km · 今天</div><div class="p">180<span class="u"> 元/天</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="map"></div>
+    <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+    <div class="pin offer" style="left:72px;top:120px"><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg></div>
+    <div class="pin demand" style="left:196px;top:180px"><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg></div>
+    <div class="pin on" style="left:132px;top:250px"><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg></div>
+  </div>
+
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="appbar"><span class="title">筛选</span><span class="subtle" style="margin-left:auto">重置</span></div>
+    <div class="chips">
+      <span class="chip on"><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 10 L4.5 10 A7.5 7.5 0 0 1 19.5 10 L21.5 10"/><line x1="12" y1="10" x2="12" y2="12.5"/><rect x="7" y="12.5" width="10" height="9" rx="4"/><circle cx="12" cy="17" r="2"/></svg>工作</span>
+      <span class="chip"><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,11 12,3.5 22,11"/>
+  <rect x="6" y="8" width="12" height="12.5" rx="4"/>
+  <rect x="10" y="14.5" width="4" height="6" rx="2"/></svg>房屋</span>
+      <span class="chip"><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 14L2.5 11L5 10L8.5 6.5L14.5 6.5L17.5 10L20.5 10.5L21.5 11L21.5 14L19.5 14A2.5 2.5 0 0 0 14.5 14L10.5 14A2.5 2.5 0 0 0 5.5 14Z"/><circle cx="8" cy="15.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/></svg>车辆</span>
+      <span class="chip"><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M 2.5 10 L 12 2.5 L 21.5 10 V 21.5 H 2.5 Z"/>
+  <path d="M 6.5 20 V 15.5 H 9.5 V 12.5 H 14.5 V 15.5 H 17.5 V 20 M 8 20 V 21.5 M 16 20 V 21.5"/>
+  <line x1="6.5" y1="18.5" x2="17.5" y2="18.5"/></svg>生活</span>
+      <span class="chip"><svg class="ic s18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="6" r="2"/><path d="M3 20.5 C3 15.5 4.5 13 7 13 C9.5 13 11 15.5 11 20.5"/><line x1="10.5" y1="14.5" x2="14.5" y2="9"/><polyline points="15.5,4.5 18,7 21.5,3"/></svg>服务</span>
+    </div>
+  </div>
+
+  <div class="frame">
+    <div class="banner">演示数据 · 非真实供给</div>
+    <div class="appbar"><span class="title">选类目</span><span class="subtle" style="margin-left:auto">第 2 级</span></div>
+    <div class="picker">
+      <div class="row on"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="19" height="17" rx="4"/><line x1="12" y1="3.5" x2="12" y2="20.5"/><circle cx="8.5" cy="12" r="1.5"/><circle cx="15.5" cy="12" r="1.5"/></svg><span class="lbl">整租 / 合租</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 18 L2.5 9.5 L8 4 L13.5 9.5 L13.5 18 Z"/>
+  <circle cx="15.5" cy="14.5" r="4.5"/>
+  <line x1="19" y1="18" x2="21.5" y2="20.5"/></svg><span class="lbl">求租 / 找房</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="4"/>
+  <line x1="2.5" y1="8.5" x2="21.5" y2="8.5"/>
+  <path d="M 7.5 2.5 L 7.5 6.5 M 16.5 2.5 L 16.5 6.5"/>
+  <path d="M 5.5 11.5 L 5.5 18 M 5.5 15 L 18.5 15 M 18.5 15 L 18.5 18 M 9 15 L 9 12 L 15.5 12 L 15.5 15"/></svg><span class="lbl">短租 / 日租</span><span class="chev">›</span></div>
+      <div class="row"><svg class="ic s24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 19L2 8Q2 5 5 5L8 5Q11 5 11 8L11 19Z"/><path d="M4 10L9 10M4 14L9 14"/><path d="M15 17A6.5 6.5 0 0 1 21.5 10.5M21.5 10.5L19 8M21.5 10.5L19 13"/></svg><span class="lbl">二手房 / 商业地产</span><span class="chev">›</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="note">
+  <b>成套体检（icon_set_report，15 枚）</b>：结构校验全部 ok（图形数 ≤4、线宽恒为 2、网格偏差 0）；
+  平均覆盖率 <b>29.15%</b>、标准差 <b>5.73pp</b>，超过「≤1.5pp 判成套」的阈值，故 <b>本批判为不成套</b>。
+  离群三项：销售/客服 <b>38.02%</b>、短租/日租 <b>40.58%</b>（超 36% 上限），服务 <b>17.62%</b>（光学尺寸 18.5，低于 19–21）。<br>
+  <b>本页用途</b>：确认笔触、母题与可辨性方向，不以成套指标作为通过依据。<b>处理计划</b>：补齐剩余 15 枚时统一「主体约 18×18、四周留白 3px」提示，再跑一次成套体检；三枚离群按「最多回填重生成 2 次」的规则重做。
+</div>
+</body>
+</html>

@@ -1,0 +1,820 @@
+{
+  "scope": {
+    "width": 390,
+    "height": 844
+  },
+  "style": "city-teal",
+  "thresholds": {
+    "v2BoldMin": 22,
+    "v7ImageRange": [
+      0.25,
+      0.45
+    ],
+    "brandHueRange": [
+      165,
+      215
+    ]
+  },
+  "metrics": {
+    "scope": {
+      "width": 390,
+      "height": 844
+    },
+    "fonts": [
+      10,
+      11,
+      11,
+      11,
+      16,
+      22,
+      11,
+      16,
+      12,
+      16,
+      16,
+      11,
+      16,
+      11,
+      16,
+      11,
+      16,
+      11,
+      16,
+      11,
+      16,
+      11,
+      16,
+      11,
+      16,
+      11,
+      16,
+      11,
+      16,
+      11,
+      16,
+      15,
+      11,
+      16,
+      12,
+      12,
+      12,
+      12,
+      12,
+      16,
+      16,
+      15,
+      11,
+      20,
+      16,
+      16,
+      15,
+      11,
+      20,
+      10,
+      10,
+      16,
+      10,
+      16,
+      10,
+      16,
+      10,
+      16,
+      10,
+      16
+    ],
+    "weights": [
+      400,
+      400,
+      400,
+      400,
+      400,
+      600,
+      400,
+      400,
+      600,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      700,
+      400,
+      400,
+      600,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      600,
+      400,
+      600,
+      400,
+      400,
+      600,
+      400,
+      600,
+      400,
+      600,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400,
+      400
+    ],
+    "lineHeights": [],
+    "offGrid": [
+      {
+        "prop": "paddingTop",
+        "v": 6,
+        "cls": "appbar"
+      },
+      {
+        "prop": "rowGap",
+        "v": 10,
+        "cls": "appbar"
+      },
+      {
+        "prop": "columnGap",
+        "v": 10,
+        "cls": "appbar"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 14,
+        "cls": "panel"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 10,
+        "cls": "panel-hd"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 10,
+        "cls": "panel-hd"
+      },
+      {
+        "prop": "rowGap",
+        "v": 14,
+        "cls": "tiles"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 9,
+        "cls": "disc d44"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "rowGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "columnGap",
+        "v": 6,
+        "cls": "tile"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 10,
+        "cls": "mono-disc d44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 14,
+        "cls": "chip on"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 14,
+        "cls": "chip on"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 14,
+        "cls": "chip"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 14,
+        "cls": "chip"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 14,
+        "cls": "chip"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 14,
+        "cls": "chip"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 14,
+        "cls": "chip"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 14,
+        "cls": "chip"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 14,
+        "cls": "chip"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 14,
+        "cls": "chip"
+      },
+      {
+        "prop": "marginBottom",
+        "v": 10,
+        "cls": "card"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 10,
+        "cls": "badge44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 10,
+        "cls": "badge44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 10,
+        "cls": "badge44"
+      },
+      {
+        "prop": "marginTop",
+        "v": 6,
+        "cls": "p"
+      },
+      {
+        "prop": "marginBottom",
+        "v": 10,
+        "cls": "card"
+      },
+      {
+        "prop": "paddingTop",
+        "v": 10,
+        "cls": "badge44"
+      },
+      {
+        "prop": "paddingLeft",
+        "v": 10,
+        "cls": "badge44"
+      },
+      {
+        "prop": "paddingRight",
+        "v": 10,
+        "cls": "badge44"
+      },
+      {
+        "prop": "marginTop",
+        "v": 6,
+        "cls": "p"
+      },
+      {
+        "prop": "marginBottom",
+        "v": 2,
+        "cls": ""
+      },
+      {
+        "prop": "marginBottom",
+        "v": 2,
+        "cls": ""
+      },
+      {
+        "prop": "marginBottom",
+        "v": 2,
+        "cls": ""
+      },
+      {
+        "prop": "marginBottom",
+        "v": 2,
+        "cls": ""
+      },
+      {
+        "prop": "marginBottom",
+        "v": 2,
+        "cls": ""
+      }
+    ],
+    "brandArea": 1734,
+    "hues": {
+      "30": 10516,
+      "150": 1936,
+      "180": 1734,
+      "210": 1936,
+      "270": 1936,
+      "330": 1936
+    },
+    "clickables": [
+      {
+        "tag": "span",
+        "w": 51,
+        "h": 34,
+        "cls": "chip on"
+      },
+      {
+        "tag": "span",
+        "w": 51,
+        "h": 34,
+        "cls": "chip"
+      },
+      {
+        "tag": "span",
+        "w": 51,
+        "h": 34,
+        "cls": "chip"
+      },
+      {
+        "tag": "span",
+        "w": 51,
+        "h": 34,
+        "cls": "chip"
+      },
+      {
+        "tag": "span",
+        "w": 51,
+        "h": 34,
+        "cls": "chip"
+      }
+    ],
+    "textSamples": [
+      {
+        "text": "演示数据 · 非真实供给",
+        "ratio": 5.01,
+        "size": 10,
+        "big": false
+      },
+      {
+        "text": "9:41",
+        "ratio": 4.62,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "5G ▮▮▮ 100%",
+        "ratio": 4.62,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "搜职位、房子、顺风车…",
+        "ratio": 4.83,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "全部服务",
+        "ratio": 4.83,
+        "size": 12,
+        "big": false
+      },
+      {
+        "text": "整租合租",
+        "ratio": 14.68,
+        "size": 10.5,
+        "big": false
+      },
+      {
+        "text": "全职招聘",
+        "ratio": 14.68,
+        "size": 10.5,
+        "big": false
+      },
+      {
+        "text": "家政保洁",
+        "ratio": 14.68,
+        "size": 10.5,
+        "big": false
+      },
+      {
+        "text": "二手闲置",
+        "ratio": 14.68,
+        "size": 10.5,
+        "big": false
+      },
+      {
+        "text": "短租日租",
+        "ratio": 14.68,
+        "size": 10.5,
+        "big": false
+      },
+      {
+        "text": "租房咨询",
+        "ratio": 14.68,
+        "size": 10.5,
+        "big": false
+      },
+      {
+        "text": "美容美发",
+        "ratio": 14.68,
+        "size": 10.5,
+        "big": false
+      },
+      {
+        "text": "代办跑腿",
+        "ratio": 14.68,
+        "size": 10.5,
+        "big": false
+      },
+      {
+        "text": "5km · 32 条",
+        "ratio": 4.62,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "整租两居 拎包入住",
+        "ratio": 14.68,
+        "size": 14.5,
+        "big": true
+      },
+      {
+        "text": "桥东区 · 1.2km · 3 分钟",
+        "ratio": 4.83,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "3200 元/月",
+        "ratio": 4.83,
+        "size": 20,
+        "big": true
+      },
+      {
+        "text": "仓库分拣 日结",
+        "ratio": 14.68,
+        "size": 14.5,
+        "big": true
+      },
+      {
+        "text": "经开区 · 1.7km · 今天",
+        "ratio": 4.83,
+        "size": 11,
+        "big": false
+      },
+      {
+        "text": "180 元/天",
+        "ratio": 4.83,
+        "size": 20,
+        "big": true
+      }
+    ],
+    "images": [],
+    "heat": 0,
+    "cards": 2,
+    "bolds": 1,
+    "cardHeights": [
+      96,
+      96
+    ],
+    "colored": {
+      "entries": 0,
+      "area": 0,
+      "maxColors": 0
+    },
+    "brandRatio": 0.005267954794021145,
+    "imageRatio": 0,
+    "contrastFail": 0,
+    "minContrast": 4.62,
+    "tapFail": 5,
+    "uniqHues": [
+      30,
+      150,
+      180,
+      210,
+      270,
+      330
+    ],
+    "heatBudget": 3
+  },
+  "scores": {
+    "V1": {
+      "value": "色面 0.5% · 色相 6 个",
+      "score": 1,
+      "note": "客观"
+    },
+    "V2": {
+      "value": "响亮时刻 1 个（阈值 ≥22px）",
+      "score": 5,
+      "note": "客观（对比度归 V10）"
+    },
+    "V3": {
+      "value": "离网格 82 处",
+      "score": 1,
+      "note": "客观"
+    },
+    "V4": {
+      "value": "字号 7 档 · 字重 3 种 · 行高离基线 0 处",
+      "score": 5,
+      "note": "客观"
+    },
+    "V5": {
+      "value": "线宽/圆角/端点：需目视",
+      "score": null,
+      "note": "主观（必附证据）"
+    },
+    "V6": {
+      "value": "骨架一致性与暖色次数：见 illustrate 断言",
+      "score": null,
+      "note": "主观（必附证据）"
+    },
+    "V7": {
+      "value": "图片面积 0.0% · 0 张（区间 25–45%）",
+      "score": 1,
+      "note": "客观分 + 主观复核"
+    },
+    "V8": {
+      "value": "首屏卡片 2 条",
+      "score": 3,
+      "note": "客观分 + 主观复核"
+    },
+    "V9": {
+      "value": "热源 0 个（预算 3）",
+      "score": 5,
+      "note": "客观"
+    },
+    "V10": {
+      "value": "正文最低 4.62:1 · 对比度失败 0 条 · 热区违规 5 · 最小字号 10px",
+      "score": 3,
+      "note": "客观"
+    },
+    "C1": {
+      "value": "0 个（未使用）",
+      "score": 5,
+      "note": "门禁项（彩色入口，不进加权）"
+    }
+  },
+  "subjective": {
+    "V5": {
+      "score": 4,
+      "where": "底部导航 5 个 v2 图标、卡片圆角、插画笔触",
+      "why": "导航已换 v2 线性图标（24 网格 / 2.0 线宽 / 光学尺寸 19–21，成套覆盖率 18.6–29.5%、std 4.1pp）；激活态用 primary-soft 容器，不只靠颜色。未给 5：插画仍是实心面块（3–4px 笔触），与图标线性不是同一套笔触。"
+    },
+    "V6": {
+      "score": 5,
+      "where": "out/illustrations/ 六张",
+      "why": "角色常量恒定（头 r7 / 肩 22 / 躯干 24 / 腿 20 / 地面线 96，发型弧 + 领口线为识别特征）；6 种姿态覆盖 6 场景，姿态多样性断言 6/6；暖橙每图恰 1 处；120 / 48 / 104×72 三级尺寸人工核过可辨。"
+    }
+  }
+}
