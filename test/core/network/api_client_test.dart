@@ -13,6 +13,7 @@
 library;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zhaoyazhao/core/network/api_client.dart';
 import 'package:zhaoyazhao/core/network/api_error_code.dart';
@@ -174,6 +175,15 @@ void main() {
       // 此处只断言默认配置对象可构造且 release 判定为独立入参（KTD8 分离）。
       const config = NetworkConfig.production();
       expect(config, isA<NetworkConfig>());
+    });
+
+    test('release 判定缺省跟随 kReleaseMode（漏传 define 不得静默降级）', () {
+      // 2026-11-29 真机验收发现：裸 `flutter build apk --release` 漏传
+      // S2S_IS_RELEASE 时旧实现默认 false，TLS 强校验被静默关闭。
+      // 单测跑在 debug VM（kReleaseMode=false），故断言「与编译模式一致」，
+      // 出包侧由 deploy/scripts/release-gate.sh 显式传 true 兜底。
+      const config = NetworkConfig.production();
+      expect(config.isRelease, kReleaseMode);
     });
   });
 

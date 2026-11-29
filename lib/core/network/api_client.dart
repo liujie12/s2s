@@ -2,9 +2,9 @@
 /// KTD2/KTD5/KTD8/KTD9）。
 ///
 /// 本文件是 `lib/core/network/` 的唯一装配处（编码规范 §1.2 取向）：
-///   - [NetworkConfig]：baseUrl 与 release 判定运行时注入分离，不直接引
-///     `kReleaseMode`（KTD8）；release 且非 https 快速失败
-///     （编码规范 §3.3 对外 TLS ≥1.2）；
+///   - [NetworkConfig]：baseUrl 与 release 判定运行时注入分离；生产默认
+///     配置的 release 判定**缺省跟随 `kReleaseMode`**（fail-closed），
+///     release 且非 https 快速失败（编码规范 §3.3 对外 TLS ≥1.2）；
 ///   - [NetworkHooks]：core 与 Riverpod 解耦的回调缝（KTD5），core 不
 ///     import lib/features，焊接在 `lib/features/auth/auth_network_wiring.dart`；
 ///   - [buildNetworkDio]：生产同款 dio 唯一构造函数，harness 与
@@ -20,6 +20,7 @@ library;
 import 'dart:math' show Random;
 
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../nfr_constants.dart';
@@ -49,8 +50,8 @@ class NetworkConfig {
   ///
   /// 参数：
   ///   [baseUrl]   API 基址（含 `/api/v1` 前缀）；
-  ///   [isRelease] release 包判定（由出包参数经注入缝提供，不引
-  ///               `kReleaseMode`，保证测试可模拟两态）。
+  ///   [isRelease] release 包判定；构造参数显式传入即可模拟两态，生产
+  ///               默认值由 [NetworkConfig.production] 提供（KTD8）。
   /// 抛出：[StateError] —— release 且 baseUrl 非 https 时构造即失败，
   ///   不等到第一个请求才暴露明文流量（编码规范 §3.3）。
   NetworkConfig({required this.baseUrl, required this.isRelease}) {
@@ -62,8 +63,10 @@ class NetworkConfig {
   /// - `S2S_API_BASE_URL`：API 基址（命名沿用既有契约示范测试
   ///   `test/contract/api_contract_example_test.dart` 的先例，保证切真
   ///   服务时两处用同一个 define）；
-  /// - `S2S_IS_RELEASE`：release 判定（`bool.fromEnvironment` 默认 false，
-  ///   出包脚本必须显式传 `true`）。
+  /// - `S2S_IS_RELEASE`：release 判定。**缺省跟随 `kReleaseMode`**
+  ///   （fail-closed）：`flutter build --release` 漏传 define 仍按 release
+  ///   强校验 https；只有显式传 `false` 才降级（本机联调连 http 桩时用）。
+  ///   出包脚本 `deploy/scripts/release-gate.sh` 显式传 `true`。
   ///
   /// const 构造无法做运行时 https 校验：该守卫在 [buildNetworkDio]
   /// 装配时再执行一次 [assertReleaseHttps]，release 包配错 http 地址
@@ -119,8 +122,14 @@ class _ProductionNetworkConfig implements NetworkConfig {
       const String.fromEnvironment(NetworkConfig.baseUrlEnvironmentKey);
 
   @override
-  bool get isRelease =>
-      const bool.fromEnvironment(NetworkConfig.releaseEnvironmentKey);
+  bool get isRelease => const bool.fromEnvironment(
+        NetworkConfig.releaseEnvironmentKey,
+        // fail-closed：未显式传 `S2S_IS_RELEASE=false` 时，以编译模式为准。
+        // 此前默认 false，导致「裸 `flutter build apk --release`」漏传 define
+        // 即静默关闭 TLS 强校验（2026-11-29 真机验收发现）；出包脚本
+        // `deploy/scripts/release-gate.sh` 本就显式传 true，二者现在一致。
+        defaultValue: kReleaseMode,
+      );
 }
 
 /// core 网络层的可变依赖回调缝（KTD5：core 不感知 Riverpod）。
