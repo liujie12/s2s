@@ -49,6 +49,16 @@ public final class NfrMedia {
     public static final int REPORT_EVIDENCE_MAX = 3;
 
     /**
+     * 列表卡片封面缩略目标宽度（像素，U-00 批量签名用）。
+     *
+     * <p>取值依据：列表图位为 358 逻辑 px（I2 规格板），3 倍屏即 1074 物理 px，
+     * 故取 1080 单档覆盖 1x/2x/3x —— 再大一档只是徒增流量，再小一档在 3x 屏会糊。
+     * 该值只做等比缩放（{@code image/resize,w_1080}），不裁剪：裁剪比例归前端图位
+     * {@code BoxFit.cover}，服务端改裁剪会让同一张图在不同图位下互相打架。</p>
+     */
+    public static final int COVER_THUMB_WIDTH_PX = 1080;
+
+    /**
      * 工具类：禁止实例化。
      */
     private NfrMedia() {

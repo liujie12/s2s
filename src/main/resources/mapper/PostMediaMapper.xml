@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.s2s.server.post.mapper.PostMediaMapper">
+
+    <!--
+      批量取「每帖第一张 pass 图片」（U-00 列表封面回填）。
+
+      口径：
+        1. 只认 audit_status='pass' —— 未过审图片不得出现在他人可见的列表里
+           （数据库设计 §3.6 可见性条款）；
+        2. 只认 content_type LIKE 'image/%' —— 帖子媒体允许音频（B2-4 语音），
+           音频没有 display/ 展示副本，混进来会拼出必 404 的键；
+        3. 封面 = 该帖 pass 图片里 id 最小的一张（表内无排序/封面标记列，
+           以入库顺序为天然顺序；MIN(id) 同时命中 idx_post_id_audit）。
+
+      性能：一次 IN 查询覆盖整页帖子（≤ page_size 条），由调用方控制传入数量，
+      不做逐帖查询（N+1）。
+    -->
+    <select id="selectPassImageCovers" resultType="java.util.Map">
+        SELECT cover.post_id AS post_id,
+               media.object_key AS object_key
+        FROM (
+            SELECT post_id, MIN(id) AS cover_id
+            FROM post_media
+            WHERE audit_status = 'pass'
+              AND content_type LIKE 'image/%'
+              AND post_id IN
+              <foreach collection="postIds" item="postId" open="(" separator="," close=")">
+                  #{postId}
+              </foreach>
+            GROUP BY post_id
+        ) cover
+        JOIN post_media media ON media.id = cover.cover_id
+    </select>
+
+</mapper>

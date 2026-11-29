@@ -24,6 +24,7 @@ import com.s2s.server.map.dto.SearchPostsResponse;
 import com.s2s.server.map.mapper.MapPostMapper;
 import com.s2s.server.ops.OpsFollowUpService;
 import com.s2s.server.post.AvatarUrlAssembler;
+import com.s2s.server.post.CoverUrlAssembler;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,7 @@ class MapServiceTest {
 
     private MapPostMapper mapper;
     private CategoryService categoryService;
+    private CoverUrlAssembler coverUrlAssembler;
     private MapService mapService;
 
     /**
@@ -50,8 +52,12 @@ class MapServiceTest {
     void setUp() {
         mapper = mock(MapPostMapper.class);
         categoryService = mock(CategoryService.class);
+        // 封面组装器默认返回空 Map（等价「库里没有有审封面」），个别用例再 stub。
+        coverUrlAssembler = mock(CoverUrlAssembler.class);
+        when(coverUrlAssembler.coverUrls(anyList())).thenReturn(Map.of());
         mapService = new MapService(mapper, categoryService,
-                mock(OpsFollowUpService.class), mock(AvatarUrlAssembler.class));
+                mock(OpsFollowUpService.class), mock(AvatarUrlAssembler.class),
+                coverUrlAssembler);
     }
 
     /**
@@ -240,6 +246,75 @@ class MapServiceTest {
                 List.of(10101), List.of("resource", "demand", "resource"), "3", "0_0",
                 "2026-08-31.1", 120.15, 30.28, null, "distance", 1, 20, null));
         assertEquals(ErrorCode.PARAM_INVALID, ex.getErrorCode());
+    }
+
+    /**
+     * 场景：U-00 封面回填 —— 有 pass 封面的帖子拿到签名 URL，且只签「当前页」。
+     *
+     * <p>两条断言各自对应一个易错点：① 封面必须真的写进 {@code PostCard.coverUrl}
+     * （record 重建时漏字段会静默丢值）；② 传入组装器的 ID 只能是当前页那些，
+     * 不能是候选集全量 —— 否则一页 20 条的检索会签出上千次 URL。</p>
+     */
+    @Test
+    void 列表封面只回填当前页且写入coverUrl() {
+        // 25 行候选（分页 2/20 → 当前页 5 条，id 21..25）。
+        List<Map<String, Object>> rows = new java.util.ArrayList<>();
+        for (long i = 1; i <= 25; i++) {
+            rows.add(searchRow(i, "120.1500", "30.2800",
+                    java.time.LocalDateTime.of(2026, 9, 1, 12, 0), null, 1));
+        }
+        when(mapper.selectSearchPosts(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(rows);
+        when(coverUrlAssembler.coverUrls(anyList()))
+                .thenReturn(Map.of(23L, "https://oss.example/display/23.jpg?x-oss-process=sign"));
+
+        SearchPostsResponse resp = mapService.searchPosts(
+                List.of(10101), List.of("resource"), "3", "0_0", "2026-08-31.1",
+                120.15, 30.28, null, "publish_time", 2, 20, null);
+
+        assertEquals(5, resp.items().size());
+        assertEquals("https://oss.example/display/23.jpg?x-oss-process=sign",
+                resp.items().get(2).coverUrl());
+        assertNull(resp.items().get(0).coverUrl());
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<Long>> captor = ArgumentCaptor.forClass(List.class);
+        verify(coverUrlAssembler).coverUrls(captor.capture());
+        assertEquals(List.of(21L, 22L, 23L, 24L, 25L), captor.getValue());
+    }
+
+    /**
+     * 场景：库里没有有审封面时，{@code cover_url} 保持 null（前端落无图占位块）。
+     *
+     * <p>不做「补一张默认图」的视觉填充：封面真伪是可核查事实（C2），
+     * 用默认图充数会让「有图卡占比」这条指标失去意义。</p>
+     */
+    @Test
+    void 无有审封面时coverUrl为null() {
+        when(mapper.selectSearchPosts(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(searchRow(7, "120.1500", "30.2800",
+                        java.time.LocalDateTime.of(2026, 9, 1, 12, 0), null, 2)));
+
+        SearchPostsResponse resp = mapService.searchPosts(
+                List.of(10101), List.of("resource"), "3", "0_0", "2026-08-31.1",
+                120.15, 30.28, null, "distance", 1, 20, null);
+
+        assertEquals(1, resp.items().size());
+        assertNull(resp.items().get(0).coverUrl());
+    }
+
+    /**
+     * 数量为 0 的候选集不应触发封面查询（省掉一次空 IN 打库）。
+     */
+    @Test
+    void 空结果不查封面() {
+        when(mapper.selectSearchPosts(any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of());
+
+        mapService.searchPosts(List.of(10101), List.of("resource"), "3", "0_0",
+                "2026-08-31.1", 120.15, 30.28, null, "distance", 1, 20, null);
+
+        verify(coverUrlAssembler, times(0)).coverUrls(anyList());
     }
 
     /**

@@ -15,6 +15,7 @@ import com.s2s.server.map.dto.SearchPostsResponse;
 import com.s2s.server.map.mapper.MapPostMapper;
 import com.s2s.server.ops.OpsFollowUpService;
 import com.s2s.server.post.AvatarUrlAssembler;
+import com.s2s.server.post.CoverUrlAssembler;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Duration;
@@ -82,6 +83,7 @@ public class MapService {
     private final CategoryService categoryService;
     private final OpsFollowUpService opsFollowUpService;
     private final AvatarUrlAssembler avatarUrlAssembler;
+    private final CoverUrlAssembler coverUrlAssembler;
 
     /**
      * 构造地图域服务。
@@ -90,14 +92,17 @@ public class MapService {
      * @param categoryService 分类树服务（提供版本协商）
      * @param opsFollowUpService 运营跟进服务
      * @param avatarUrlAssembler 作者头像 URL 组装器（对象键现签）
+     * @param coverUrlAssembler  列表封面 URL 组装器（U-00，整页批量现签）
      */
     public MapService(MapPostMapper mapPostMapper, CategoryService categoryService,
             OpsFollowUpService opsFollowUpService,
-            AvatarUrlAssembler avatarUrlAssembler) {
+            AvatarUrlAssembler avatarUrlAssembler,
+            CoverUrlAssembler coverUrlAssembler) {
         this.mapPostMapper = mapPostMapper;
         this.categoryService = categoryService;
         this.opsFollowUpService = opsFollowUpService;
         this.avatarUrlAssembler = avatarUrlAssembler;
+        this.coverUrlAssembler = coverUrlAssembler;
     }
 
     /**
@@ -268,6 +273,9 @@ public class MapService {
         int from = (resolvedPage - 1) * resolvedPageSize;
         int to = Math.min(from + resolvedPageSize, total);
         List<PostCard> pageItems = from >= total ? List.of() : cards.subList(from, to);
+        // 封面回填（U-00）：排序与分页已在内存完成，故只签「当前页」的封面 ——
+        // 签名次数按每页 ≤ pageSize 张计，而不是候选集全量（候选集可能上千）。
+        pageItems = withCoverUrls(pageItems);
 
         if (total == 0) {
             // [153] B2-5 ⑥ / PRD §6.4.4：空圈（三级兜底均无结果）→ 进「待运营跟进队列」。
@@ -279,6 +287,52 @@ public class MapService {
         }
 
         return new SearchPostsResponse(pageItems, total, resolvedPage, resolvedPageSize, stale);
+    }
+
+    /**
+     * 给当前页卡片回填封面 URL（U-00，2026-11-29）。
+     *
+     * <p>只补 {@code cover_url}，其余字段原样（{@link PostCard} 是 record，改一字段
+     * 需整条重建）。无「有审封面」时<b>返回入参本身</b>：{@code cover_url} 保持 null，
+     * 前端落到无图占位块 —— 本方法不做任何「补一张默认图」的视觉填充，供给真实性
+     * 优先（C2）。</p>
+     *
+     * @param pageItems 当前页卡片（可能是 {@link List#of()} 这类不可变列表）
+     * @return 回填了封面 URL 的新列表；无可补封面时返回入参本身
+     */
+    private List<PostCard> withCoverUrls(List<PostCard> pageItems) {
+        if (pageItems.isEmpty()) {
+            return pageItems;
+        }
+        List<Long> postIds = new ArrayList<>(pageItems.size());
+        for (PostCard card : pageItems) {
+            postIds.add(card.id());
+        }
+        Map<Long, String> covers = coverUrlAssembler.coverUrls(postIds);
+        if (covers.isEmpty()) {
+            return pageItems;
+        }
+        List<PostCard> enriched = new ArrayList<>(pageItems.size());
+        for (PostCard card : pageItems) {
+            String coverUrl = covers.get(card.id());
+            enriched.add(coverUrl == null ? card : new PostCard(
+                    card.id(),
+                    card.type(),
+                    card.leafCategoryId(),
+                    card.l2CategoryId(),
+                    card.title(),
+                    card.summary(),
+                    coverUrl,
+                    card.price(),
+                    card.priceUnit(),
+                    card.lng(),
+                    card.lat(),
+                    card.distanceM(),
+                    card.completenessLevel(),
+                    card.publishAt(),
+                    card.author()));
+        }
+        return enriched;
     }
 
     /**
