@@ -286,8 +286,8 @@
 | 定稿 | 用户在选项确认中直接选定：单点 **40→34**、选中 **48→42**、簇三档 **32/40/48 → 28/34/40**；**点击热区透明补偿到 44**（只扩大命中半径，不放大图形） |
 | 未出 HTML 对照帧 | 属数值档位标定而非版式变更，按「不新增设计稿」处理；**如实登记，不补签** |
 | D3 编码 | `marker_builder.dart`：三档改 28/34/40、`kSinglePointMarkerDiameter = 34`、`kSelectedMarkerDiameter = 42`、新增 `kMarkerMinTouchDiameter = 44`；`marker_layer.dart#hitTestMarker` 命中半径取 `max(视觉半径, 22)`；簇数字字号阈值 48→40，大档 16→15（40 圆内径约 37，`999+` 在 16 号下顶白环）；字形仍取盘的 60%（34→20.4 / 42→25.2），2px 白环不变 |
-| D3 验证 | 见《说明文档》2026-11-30 I4-1 条（analyze / test / scan-dart 结果） |
-| 未取证 | 真机密集区域截图 —— 本轮 `adb devices` 无设备，待下次装机补 |
+| D3 验证 | `flutter analyze`（5 个相关路径）0 issue；`flutter test` **1225 通过 / 13 跳过 / 0 失败**；`ds.js scan-dart` **161 处**（基线持平） |
+| D4 真机取证 | 2026-11-30 设备 `s8t4wgsww479inif`（1080×2400）：临时数据桩 [dense_stub.py](file:///d:/developer/code/aicoding/s2s/.tmp/dense_stub.py) 回两处定位中心共 144 枚图钉（叠点堆/小簇/大簇/单点混排），仅 `--dart-define` + `adb reverse` 指向，未改 `lib/`。证据：[d4-09-dense-initial.png](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-09-dense-initial.png) / [d4-10-dense-zoom.png](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-10-dense-zoom.png)。桩不按 `post_type` 过滤，右下「288 条」为两次请求之和的桩口径，非产品缺陷 |
 
 
 ### I5 · 图形进入信息层（B 方案）
