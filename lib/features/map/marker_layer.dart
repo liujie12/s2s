@@ -66,7 +66,7 @@ class MarkerLayer extends StatefulWidget {
   /// 知道供需概念，让 `ClusterPoint` 多背一个字段会把业务语义漏进纯算法层。
   final Map<String, SupplyDemand> supplyDemandById;
 
-  /// 当前选中的信息 ID，选中态放大到 48×48（PRD §6.4.2）。
+  /// 当前选中的信息 ID，选中态放大到 42×42（PRD §6.4.2）。
   final String? selectedListingId;
 
   /// 点击回调。传入被点中的 Marker。
@@ -86,10 +86,15 @@ class MarkerLayer extends StatefulWidget {
       final m = markers[i];
       // 叠点堆外圈还露着叠影，命中半径要按「最远一层叠影」算，否则点叠影
       // 那一侧会被判成未命中，用户感觉「明明点在图上却没反应」。
-      final double radius = _radiusOf(m, selectedListingId) +
+      final double visualRadius = _radiusOf(m, selectedListingId) +
           (_stackGhostReach(m) * _kStackGhostStepPx);
-      // 用平方比较省一次开方。命中区按视觉半径不额外放大 ——
-      // 单点 40px、最小聚合 32px 均已超过 44px 触控下限的等效面积要求。
+      // 视觉直径 34 已低于 44 的触控下限（2026-11-30 I4-1 整体下调一档），
+      // 故命中半径取「视觉半径」与 [kMarkerMinTouchDiameter]/2 的较大者：
+      // 只扩大热区、不放大图形，密集处点叠影/边缘也不会「点了没反应」。
+      final double radius = math.max(
+        visualRadius,
+        kMarkerMinTouchDiameter / 2,
+      );
       final double dx = position.dx - m.x;
       final double dy = position.dy - m.y;
       if (dx * dx + dy * dy <= radius * radius) return m;
@@ -243,7 +248,7 @@ int _stackGhostReach(MapMarker marker) {
   return math.min(NfrOverlap.stackGhostMax, available);
 }
 
-/// 叠点堆的 Pin 直径（选中时与单点一致放大到 48）。
+/// 叠点堆的 Pin 直径（选中时与单点一致放大到 42）。
 ///
 /// 参数：[marker] 叠点堆；[selectedListingId] 当前选中的信息 ID。
 /// 返回：直径（逻辑像素）。
@@ -454,7 +459,10 @@ class _MarkerPainter extends CustomPainter {
       center,
       text: marker.count > 999 ? '999+' : '${marker.count}',
       color: const Color(AppColors.surface),
-      fontSize: marker.diameter >= 48 ? 16 : 13,
+      // 只有最大档加粗放大；阈值随 2026-11-30 档位下调由 48 改为 40。
+      // 大档字号由 16 收到 15：圆缩到 40 后内径约 37px，「999+」在 16 号下
+      // 已顶到白环，15 号留出余量。
+      fontSize: marker.diameter >= 40 ? 15 : 13,
       fontWeight: FontWeight.w700,
     );
   }
@@ -576,7 +584,7 @@ class _MarkerPainter extends CustomPainter {
   /// 参数：
   /// - [canvas] 画布；
   /// - [center] Pin 圆心；
-  /// - [diameter] 直径（40 或选中 48）；
+  /// - [diameter] 直径（34 或选中 42）；
   /// - [color] 分类色（查不到时中性色）；
   /// - [iconId] 类目图标资产 id（I1 定稿字形）；
   /// - [icon] 资产未就绪 / 未登记时的 Material 兜底字形；
@@ -628,7 +636,7 @@ class _MarkerPainter extends CustomPainter {
         ..strokeWidth = 2,
     );
 
-    // 字形占盘 60%（设计 §五 54–58%，取 40→24 / 48→28 的可整除档）。
+    // 字形占盘 60%（设计 §五 54–58%，取 34→20 / 42→25 的可整除档）。
     final double glyphSize = diameter * 0.6;
     final Color glyphColor = isSupply ? Color(AppColors.surface) : color;
     // 矢量图未就绪时不画空白：退回 Material 兜底，避免首帧出现「无字形的圆」。

@@ -70,7 +70,7 @@ import 'overlap_list_sheet.dart';
 ///
 /// 值转引 [NfrPerf.clusterGridSizePx]（`lib/nfr_constants.dart` 为 NFR 数字唯一真源）。
 /// 该值原先只存在于本文件、PRD 无对应条目；2026-09-02 缺陷评审已补入 PRD §6.15，
-/// 理由同下：60px 略大于单点 Marker 直径 40px —— 小于直径会让「聚不起来的两个点」
+/// 理由同下：60px 略大于单点 Marker 直径 34px —— 小于直径会让「聚不起来的两个点」
 /// 在视觉上依然重叠，聚合等于没做；过大则相隔很远的点也被聚成一簇，
 /// 用户点开发现它们分散在屏幕各处。
 const double _kClusterGridSize = NfrPerf.clusterGridSizePx;

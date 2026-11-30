@@ -120,18 +120,22 @@ void main() {
       return markers.single as ClusterMarker;
     }
 
-    test('2–9 条 = 32px，比单点 40px 小', () {
-      expect(clusterOf(9).diameter, 32);
+    test('2–9 条 = 28px，比单点 34px 小', () {
+      expect(clusterOf(9).diameter, 28);
       expect(clusterOf(9).diameter, lessThan(kSinglePointMarkerDiameter));
     });
 
-    test('10–99 条 = 40px，与单点等大', () {
-      expect(clusterOf(10).diameter, 40);
-      expect(clusterOf(99).diameter, 40);
+    test('10–99 条 = 34px，与单点等大', () {
+      expect(clusterOf(10).diameter, 34);
+      expect(clusterOf(99).diameter, 34);
+      expect(clusterOf(99).diameter, kSinglePointMarkerDiameter);
     });
 
-    test('100+ 条 = 48px，与选中态同大', () {
-      expect(clusterOf(100).diameter, kSelectedMarkerDiameter);
+    test('100+ 条 = 40px，比选中态 42px 小一档', () {
+      // 2026-11-30 档位整体下调后，大簇不再与选中态同大：
+      // 选中态要压过一切簇，否则「选中的那一条」在密集处找不出来。
+      expect(clusterOf(100).diameter, 40);
+      expect(clusterOf(100).diameter, lessThan(kSelectedMarkerDiameter));
     });
   });
 

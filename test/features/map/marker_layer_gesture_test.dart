@@ -153,7 +153,7 @@ void main() {
       expect(
         layer.hitTestMarker(const Offset(100, 140)),
         isNull,
-        reason: '视觉半径 20，纵向偏 40 已在圈外',
+        reason: '视觉半径 17、热区半径 22，纵向偏 40 仍在线外',
       );
     });
 

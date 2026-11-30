@@ -125,22 +125,28 @@ class ClusterMarker extends MapMarker {
   /// 远景服务端簇由调用方从 `category_id` 换算出二级后填入；缺失即为 null。
   final int? midCategoryId;
 
-  /// 尺寸三档（PRD §6.4.2）。
+  /// 尺寸三档（PRD §6.4.2；2026-11-30 随单点 34 整体下调一档）。
   ///
-  /// 2–9 档刻意比单点 40 **小**：小簇若与单点等大甚至更大，会抢过单点的注意力，
+  /// 2–9 档刻意比单点 34 **小**：小簇若与单点等大甚至更大，会抢过单点的注意力，
   /// 而「几个挨在一起」本身不是需要优先关注的信息。
   double get diameter => switch (count) {
-    < 10 => 32,
-    < 100 => 40,
-    _ => 48,
+    < 10 => 28,
+    < 100 => 34,
+    _ => 40,
   };
 }
 
-/// 单点 Marker 的直径（PRD §6.4.2：正常 40×40）。
-const double kSinglePointMarkerDiameter = 40;
+/// 单点 Marker 的直径（PRD §6.4.2：正常 34×34；2026-11-30 由 40 下调）。
+const double kSinglePointMarkerDiameter = 34;
 
-/// 选中态 Marker 的直径（PRD §6.4.2：选中 48×48）。
-const double kSelectedMarkerDiameter = 48;
+/// 选中态 Marker 的直径（PRD §6.4.2：选中 42×42；2026-11-30 由 48 下调）。
+const double kSelectedMarkerDiameter = 42;
+
+/// 点击判定的最小直径（等效 Android 48dp 触控下限的保守值）。
+///
+/// 视觉直径降到 34 后若仍按视觉半径判命中，密集处的目标会变难点中。
+/// 命中判定取「视觉半径」与「本值的一半」中的较大者：**只扩大热区、不放大图形**。
+const double kMarkerMinTouchDiameter = 44;
 
 /// 按分类阈值决定每个网格簇是聚合还是散开。
 ///
