@@ -262,7 +262,7 @@
 | D2 签字 | **2026-11-29 用户签字通过**（含角标「列表卡不设」、⑤②文案区分、⑥ 403 静默重签一次三条定稿） |
 | D3 编码 | `list_screen.dart`：`_CardCover` 改为有状态（失败自动重试 1 次，靠换 `ValueKey` 重建，不改 URL 参数以免破坏 OSS 签名）+ `_CoverFailedPlaceholder`（error 派生浅红底 + 破图字形 + 「封面加载失败」）+ 403 识别（`NetworkImageLoadException.statusCode == 403` → postFrame 回调上层）；`discovery_providers.dart`：新增 `CoverResignNotifier` / `coverResignProvider`，按 `SearchQuery` 值相等去重，同一条件只重取一次 |
 | D3 验证 | `flutter analyze` 0 issue；`flutter test` **1225 通过 / 13 跳过 / 0 失败**（+2 条 `cover_resign_test`）；`ds.js scan-dart` **161 处**（基线持平） |
-| D4 阻塞 | 后端已上生产（`s2s-app:20261130-075120`，门禁 13 PASS / 0 FAIL / 0 SKIP），但线上库 `total = 0`、无 pass 媒体 → 真机 ⑤/⑥ 仍无法取证，登记为未运行；G1 有审封面卡占比待实测。另需修：线上分类树 `2026-11-14.1` ≠ App 常量 `2026-11-11.1`（`category_version_stale` 恒真） |
+| D4 阻塞 | 后端已上生产（`s2s-app:20261130-075120`，门禁 13 PASS / 0 FAIL / 0 SKIP），但线上库 `total = 0`、无 pass 媒体 → 真机 ⑤/⑥ 仍无法取证，登记为未运行；G1 有审封面卡占比待实测。分类树版本不一致已修（逐节点比对 152/152 一致后把常量追平到 `2026-11-14.1`，线上复验 `category_version_stale=false`） |
 
 ### I4 · 动效与反馈
 

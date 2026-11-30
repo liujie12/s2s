@@ -26,7 +26,14 @@ import 'listing_category.dart';
 /// 现为编译期常量，接后端后改为「本地缓存值 + 服务端下发值比对」：
 /// 版本未变则服务端返回 `code=0,data=null`（§12.3），客户端继续用缓存。
 /// TODO(M5)：改为可持久化字段，接 `GET /categories/tree`。
-const String categoryTreeVersion = '2026-11-11.1';
+///
+/// 2026-11-30 对齐线上：服务端因 `CategoryService.updateCategory` 触发
+/// `bumpTreeVersion`，版本已从 `2026-11-11.1` 升到 `2026-11-14.1`，而客户端常量
+/// 未跟，导致每次 `/posts/search` 都回 `category_version_stale: true`。
+/// 改常量前用线上 `/categories/tree` 与本文件逐节点比对过：**152 个节点 id 与
+/// 名称完全一致**（该次 bump 未产生任何可见类目变化），因此这里只是追平版本号，
+/// 不存在「常量改了但树内容没跟」的风险。
+const String categoryTreeVersion = '2026-11-14.1';
 
 /// 发布该叶子类目所需的认证类型（§4.3 认证类型表 / §2.9 末条高敏标记）。
 ///

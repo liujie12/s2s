@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:zhaoyazhao/domain/category_tree.dart';
 import 'package:zhaoyazhao/features/discovery/discovery_providers.dart';
 
 /// I3 封面 403 换签去重单测。
@@ -17,7 +18,7 @@ void main() {
       postTypes: const ['resource'],
       radius: '5',
       gridId: '26701_6727',
-      categoryVersion: '2026-11-11.1',
+      categoryVersion: categoryTreeVersion,
       lng: 120.15,
       lat: lat,
       sort: sort,
