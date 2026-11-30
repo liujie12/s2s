@@ -262,7 +262,7 @@
 | D2 签字 | **2026-11-29 用户签字通过**（含角标「列表卡不设」、⑤②文案区分、⑥ 403 静默重签一次三条定稿） |
 | D3 编码 | `list_screen.dart`：`_CardCover` 改为有状态（失败自动重试 1 次，靠换 `ValueKey` 重建，不改 URL 参数以免破坏 OSS 签名）+ `_CoverFailedPlaceholder`（error 派生浅红底 + 破图字形 + 「封面加载失败」）+ 403 识别（`NetworkImageLoadException.statusCode == 403` → postFrame 回调上层）；`discovery_providers.dart`：新增 `CoverResignNotifier` / `coverResignProvider`，按 `SearchQuery` 值相等去重，同一条件只重取一次 |
 | D3 验证 | `flutter analyze` 0 issue；`flutter test` **1225 通过 / 13 跳过 / 0 失败**（+2 条 `cover_resign_test`）；`ds.js scan-dart` **161 处**（基线持平） |
-| D4 阻塞 | 后端已上生产（`s2s-app:20261130-075120`，门禁 13 PASS / 0 FAIL / 0 SKIP），但线上库 `total = 0`、无 pass 媒体 → 真机 ⑤/⑥ 仍无法取证，登记为未运行；G1 有审封面卡占比待实测。分类树版本不一致已修（逐节点比对 152/152 一致后把常量追平到 `2026-11-14.1`，线上复验 `category_version_stale=false`） |
+| D4 结果 | 后端已上生产（`s2s-app:20261130-075120`）；造 1 条演示供给（`post.id=9`，58 详情首图裁切落 OSS，`audit_status=pass`）后真机取证：**① 有图** 与 **⑤ 加载失败** 均通过（`d4-06/07/08-*.png`，⑤ 用临时删展示副本复现并已恢复），**② 无图** 见 I2 帧，**③ 骨架** 见 I2 帧；**⑥ 403 换签** 仍需等签名过期，如实登记为未运行；G1 有审封面卡占比待实测。分类树版本不一致已修（152/152 逐节点一致后追平 `2026-11-14.1`）。演示数据清理 SQL 见《说明文档》同日条目 |
 
 ### I4 · 动效与反馈
 
