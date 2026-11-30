@@ -304,6 +304,57 @@ void main() {
         'resource,demand',
       );
     });
+
+    test('invalidate 后后台刷新的结果必须落到 state（⑥ 换签依赖）', () async {
+      // 回归背景（2026-11-30 真机取证发现）：invalidate 会先触发上一次注册的
+      // onDispose，若 Notifier 复用同一实例、_disposed 不复位，本次 build 的
+      // 后台刷新结果会被当成「已销毁」静默丢弃 —— 表现为 403 换签重取成功但
+      // 列表仍是旧图。
+      var calls = 0;
+      harness.stub('GET', '/api/v1/posts/search', (req) async {
+        calls++;
+        return MockResponse(
+          body: ApiEnvelope.success(
+            data: {
+              'items': [
+                {
+                  'id': 1,
+                  'type': 'resource',
+                  'title': '测试',
+                  'completeness_level': 2,
+                  'price': calls == 1 ? 100 : 200,
+                },
+              ],
+              'total': 1,
+              'page': 1,
+              'page_size': 20,
+            },
+          ),
+        );
+      });
+
+      final q = searchQueryWith(const ['resource']);
+      // 保活：autoDispose 下没人监听会立刻销毁，测不出刷新链路。
+      final sub = container.listen(searchPagerProvider(q), (_, _) {});
+      addTearDown(sub.close);
+
+      final first = await container.read(searchPagerProvider(q).future);
+      expect(first.items.single.price, 100);
+
+      container.invalidate(searchPagerProvider(q));
+
+      double? price;
+      final deadline = DateTime.now().add(const Duration(seconds: 3));
+      while (DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final page = container.read(searchPagerProvider(q)).asData?.value;
+        price = page == null || page.items.isEmpty
+            ? null
+            : page.items.single.price;
+        if (price == 200) break;
+      }
+      expect(price, 200, reason: '刷新结果被误判为已销毁而丢弃');
+    });
   });
 
   group('PinsQuery 值相等（请求去重的前提）', () {

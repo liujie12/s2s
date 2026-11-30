@@ -604,6 +604,11 @@ class SearchPager extends AsyncNotifier<SearchPageState> {
 
   @override
   Future<SearchPageState> build() async {
+    // 刷新（invalidate）会先触发上一次注册的 onDispose，而 Riverpod 会复用
+    // 同一个 Notifier 实例重新执行 build —— 若不复位，本次 build 的后台刷新
+    // 结果会被误判成「已销毁」而静默丢弃（2026-11-30 ⑥ 403 换签真机取证实测：
+    // 重取成功但列表不更新）。
+    _disposed = false;
     ref.onDispose(() => _disposed = true);
     final SearchPageCache cache = ref.read(searchPageCacheProvider);
     final SearchPageState? cached = cache.read(query);
