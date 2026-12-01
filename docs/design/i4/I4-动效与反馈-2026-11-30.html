@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>I4 · 动效与反馈 · D1 设计稿（390×844）</title>
+<style>
+  :root{
+    --primary:#0B7C8C; --primary-dark:#075E6B; --primary-light:#E6F6F8;
+    --accent:#B4531A; --danger:#DC2626;
+    --text-1:#1F2937; --text-2:#6B7280; --border:#E5E7EB;
+    --surface:#FFFFFF; --bg:#F8FAFC;
+    --el-card:0 2px 8px rgba(31,41,55,.04);
+    --el-float:0 2px 8px rgba(31,41,55,.12);
+    --r-lg:16px;
+    /* 六档时长条换算：1ms = 0.5px，与 prototype-figma/code.js 的 MOTION_PX_PER_MS 同源 */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E2E8F0;font-family:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text-1);padding:24px}
+  h1{font-size:17px;font-weight:600;text-align:center;margin-bottom:4px}
+  .lead{font-size:12px;color:#475569;text-align:center;margin-bottom:20px}
+  .board{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .col{width:390px}
+  .frame{position:relative;width:390px;height:844px;background:var(--bg);border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(31,41,55,.12)}
+  .caption{font-size:12px;color:#334155;text-align:center;margin-top:8px;line-height:1.6}
+  .caption b{color:var(--text-1)}
+  .banner{position:absolute;top:0;left:0;right:0;height:24px;background:var(--accent);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;letter-spacing:.5px;z-index:60}
+  .status{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 8px;font-size:11px;color:var(--text-2)}
+  .appbar{height:48px;display:flex;align-items:center;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);gap:8px}
+  .appbar .t{font-size:17px;font-weight:600}
+  .appbar .sub{font-size:12px;color:var(--text-2)}
+  .appbar .act{margin-left:auto;font-size:12px;color:var(--primary);font-weight:600;height:44px;display:inline-flex;align-items:center}
+  .filters{display:flex;gap:8px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);overflow:hidden}
+  .chip{font-size:12px;padding:0 12px;height:44px;display:inline-flex;align-items:center;border-radius:24px;border:1px solid var(--border);color:var(--text-2);white-space:nowrap;background:var(--surface)}
+  .chip.on{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark);font-weight:600}
+  .list{padding:8px 0 64px}
+  .card{position:relative;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;margin:0 16px 8px;box-shadow:var(--el-card)}
+  .cover{position:relative;height:201px;background:#EEF2F6}
+  .cover img{display:block;width:100%;height:201px;object-fit:cover}
+  .cbody{display:flex;gap:12px;padding:12px 16px 16px}
+  .badge{flex:none;width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center}
+  .badge.demand{background:var(--surface);border:1px solid var(--primary);color:var(--primary)}
+  .glyph{display:block;width:24px;height:24px;fill:currentColor}
+  .txt{flex:1;min-width:0}
+  .title{font-size:15px;line-height:20px;height:40px;font-weight:600;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .prow{height:32px;display:flex;align-items:baseline;gap:4px;margin-top:4px}
+  .price{font-size:22px;line-height:32px;font-weight:600;color:var(--accent)}
+  .unit{font-size:11px;line-height:16px;color:var(--text-2)}
+  .meta{font-size:11px;line-height:16px;color:var(--text-2);margin-top:4px;height:16px;white-space:nowrap;overflow:hidden}
+  .tag{font-size:11px;line-height:16px;padding:0 8px;border-radius:4px;background:var(--bg);color:var(--text-2);border:1px solid var(--border)}
+  .tag.ok{color:#0A6B4C;background:#E7F6EF;border-color:#BFE9D8}
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:25}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--text-2)}
+  .tab.active{color:var(--primary)}
+
+  /* ── ① 转场（page）── */
+  .page-stage{position:absolute;inset:0;overflow:hidden}
+  .page-under{position:absolute;inset:0;background:var(--bg)}
+  .page-detail{position:absolute;inset:0;background:var(--bg);box-shadow:-8px 0 24px rgba(31,41,55,.12)}
+  .detail-hero{position:relative;height:201px;margin:0 16px;border-radius:var(--r-lg);overflow:hidden;background:#EEF2F6}
+  .detail-hero img{display:block;width:100%;height:201px;object-fit:cover}
+  .detail-nav{height:44px;display:flex;align-items:center;padding:0 16px;gap:8px;background:var(--surface);border-bottom:1px solid var(--border)}
+  .detail-nav .back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--text-1);font-size:17px;margin-left:-16px}
+  .detail-body{padding:16px}
+  .detail-title{font-size:17px;line-height:24px;font-weight:600}
+  .detail-price{font-size:28px;line-height:40px;font-weight:600;color:var(--accent);margin-top:8px}
+  .detail-row{display:flex;gap:8px;margin-top:12px}
+  .detail-text{font-size:13px;line-height:20px;color:var(--text-2);margin-top:12px}
+  .anim{animation-duration:var(--dur,180ms);animation-timing-function:var(--ease,ease-out);animation-fill-mode:both;animation-play-state:paused}
+  .anim.play{animation-play-state:running}
+  @keyframes page-in{from{transform:translateX(100%);opacity:.85}to{transform:translateX(0);opacity:1}}
+
+  /* ── ② 筛选弹层（sheet + mask）── */
+  .map-bg{position:absolute;inset:0;background:
+    linear-gradient(115deg,transparent 46%,#DDE5EE 46%,#DDE5EE 49%,transparent 49%) 0 0/390px 240px,
+    linear-gradient(25deg,transparent 60%,#E4EBF3 60%,#E4EBF3 63%,transparent 63%) 0 0/390px 260px,
+    #EDF2F7}
+  .map-bg::after{content:"";position:absolute;left:120px;top:180px;width:180px;height:180px;border-radius:50%;background:rgba(11,124,140,.08)}
+  .mask{position:absolute;inset:0;background:rgba(15,23,42,.4);z-index:20}
+  .sheet{position:absolute;left:0;right:0;bottom:0;height:520px;background:var(--surface);border-radius:24px 24px 0 0;z-index:30;padding:12px 16px 0;box-shadow:0 -8px 24px rgba(31,41,55,.12)}
+  .grip{width:44px;height:4px;border-radius:2px;background:#CBD5E1;margin:0 auto 12px}
+  .sheet h3{font-size:17px;font-weight:600;margin-bottom:12px}
+  .sheet .sec{font-size:13px;font-weight:600;margin:16px 0 8px}
+  .sheet .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .sheet .chips .chip{height:44px;border-radius:12px}
+  .sheet .foot{position:absolute;left:16px;right:16px;bottom:16px;display:flex;gap:12px}
+  .btn{height:48px;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex:1}
+  .btn.ghost{background:var(--bg);color:var(--primary-dark);border:1px solid var(--border)}
+  .btn.solid{background:var(--primary);color:#fff}
+  @keyframes sheet-in{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  @keyframes mask-in{from{opacity:0}to{opacity:1}}
+
+  /* ── ③ 按压（press）── */
+  .press-stage{position:absolute;inset:0;background:var(--bg)}
+  .press-hint{position:absolute;left:16px;right:16px;top:72px;font-size:12px;color:var(--text-2);line-height:1.6;text-align:center}
+  .press-card{position:relative;margin:120px 16px 0;background:var(--surface);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--el-card);transform:scale(1);transition:transform 80ms ease-out}
+  .press-card::after{content:"";position:absolute;inset:0;background:rgba(31,41,55,.04);opacity:0;transition:opacity 80ms ease-out;pointer-events:none}
+  .press-card:active{transform:scale(.97)}
+  .press-card:active::after{opacity:1}
+  .press-scale{position:absolute;right:16px;top:96px;font-size:11px;color:var(--text-2);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:4px 8px}
+
+  /* ── ④ 图层切换（layer）── */
+  .layer-stage{position:absolute;inset:0;background:#EDF2F7}
+  .pin{position:absolute;width:34px;height:34px;border-radius:50%;background:var(--primary);border:2px solid #fff;display:flex;align-items:center;justify-content:center;color:#fff;box-shadow:var(--el-float);font-size:11px}
+  .pin.ghost{background:var(--surface);border-color:var(--primary);color:var(--primary-dark)}
+  .pin.cluster{background:var(--primary-dark)}
+  .layer-old,.layer-new{position:absolute;inset:0}
+  .layer-bar{position:absolute;left:16px;right:16px;top:72px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--text-2)}
+  .layer-bar b{font-size:13px;color:var(--text-1)}
+  .off-badge{position:absolute;right:16px;top:140px;background:rgba(180,83,26,.1);color:#8A3F13;border:1px solid rgba(180,83,26,.3);border-radius:8px;padding:6px 10px;font-size:11px}
+  @keyframes layer-old{from{opacity:1}to{opacity:0}}
+  @keyframes layer-new{from{opacity:0}to{opacity:1}}
+
+  /* ── ⑤ 减弱动态终态 ── */
+  .rm-badge{position:absolute;left:16px;top:64px;z-index:50;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;color:var(--text-2);display:flex;gap:6px;align-items:center}
+
+  /* ── ⑥ AI 入口弹层（mask 承载）── */
+  .ai-sheet{position:absolute;left:0;right:0;bottom:0;background:var(--surface);border-radius:24px 24px 0 0;z-index:30;padding:12px 16px 20px;box-shadow:0 -8px 24px rgba(31,41,55,.12)}
+  .ai-sheet h3{font-size:17px;font-weight:600;margin:4px 0 8px}
+  .ai-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--border)}
+  .ai-ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--primary-light);color:var(--primary-dark);display:flex;align-items:center;justify-content:center}
+  .ai-ic .glyph{width:22px;height:22px}
+  .ai-row b{display:block;font-size:15px;line-height:22px;font-weight:600;color:var(--text-1)}
+  .ai-row span{display:block;font-size:12px;line-height:18px;color:var(--text-2);margin-top:2px}
+
+  /* 重播按钮 */
+  .replay{display:flex;justify-content:center;margin-top:8px}
+  .replay button{height:44px;padding:0 14px;border-radius:22px;border:1px solid var(--border);background:var(--surface);color:var(--text-1);font-size:12px;cursor:pointer}
+  .replay button:hover{border-color:var(--primary);color:var(--primary-dark)}
+
+  /* 规格板 */
+  .board2{width:100%;max-width:900px;background:#fff;border-radius:16px;padding:20px 24px;margin:24px auto 0;font-size:12px;line-height:1.75;color:#334155}
+  .board2 h2{font-size:15px;margin:0 0 8px}
+  .board2 h3{font-size:13px;margin:18px 0 8px}
+  .board2 table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}
+  .board2 th,.board2 td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+  .board2 th{background:var(--bg)}
+  .board2 td:first-child{white-space:nowrap}
+  .board2 code{background:var(--bg);padding:0 4px;border-radius:4px}
+  .ok{color:#0A6B4C;font-weight:600}
+  .bad{color:#B91C1C;font-weight:600}
+  .durbar{height:12px;border-radius:6px;background:var(--primary);display:inline-block;vertical-align:middle;margin-right:8px}
+  .durbar.off{background:#94A3B8}
+  .note{background:var(--bg);border-left:3px solid var(--primary);padding:8px 12px;border-radius:0 8px 8px 0;margin-top:10px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}
+  @media (prefers-reduced-motion: reduce){
+    .anim{animation:none!important}
+    .press-card,.press-card::after{transition:none!important}
+  }
+</style>
+</head>
+<body>
+<!-- 类目字形与 I1 资产同源：直接内联 assets/icons/category/{201,502,101,301}.svg 的路径 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-house" viewBox="0 0 256 256"><path fill="currentColor" d="M64.12 147.8a4 4 0 0 1-4 4.2H16a8 8 0 0 1-7.8-6.17a8.35 8.35 0 0 1 1.62-6.93A67.8 67.8 0 0 1 37 117.51a40 40 0 1 1 66.46-35.8a3.94 3.94 0 0 1-2.27 4.18A64.08 64.08 0 0 0 64 144c0 1.28 0 2.54.12 3.8m182-8.91A67.76 67.76 0 0 0 219 117.51a40 40 0 1 0-66.46-35.8a3.94 3.94 0 0 0 2.27 4.18A64.08 64.08 0 0 1 192 144c0 1.28 0 2.54-.12 3.8a4 4 0 0 0 4 4.2H240a8 8 0 0 0 7.8-6.17a8.33 8.33 0 0 0-1.63-6.94Zm-89 43.18a48 48 0 1 0-58.37 0A72.13 72.13 0 0 0 65.07 212A8 8 0 0 0 72 224h112a8 8 0 0 0 6.93-12a72.15 72.15 0 0 0-33.74-29.93Z"/></symbol>
+  <symbol id="g-repair" viewBox="0 0 256 256"><path fill="currentColor" d="M233.23 22.75a50.46 50.46 0 0 0-71.31 0L108.68 76A15.92 15.92 0 0 0 104 87.3V104H87.17a16.14 16.14 0 0 0-9.66 3.24a8 8 0 0 0-.82.72l-8 8a16 16 0 0 0 0 22.63l18.7 18.71l-77 77.05a8 8 0 0 0 11.32 11.32l77-77.06l18.71 18.71a16 16 0 0 0 22.62 0l8-8a8 8 0 0 0 .72-.83a16 16 0 0 0 3.25-9.66V152h16.69a15.86 15.86 0 0 0 11.3-4.7l53.23-53.23a50.43 50.43 0 0 0 0-71.32m-27.57 38.89l-56 56a8 8 0 0 1-11.32-11.31l56-56a8 8 0 0 1 11.32 11.32Z"/></symbol>
+  <symbol id="g-work" viewBox="0 0 256 256"><path fill="currentColor" d="M152 112a8 8 0 0 1-8 8h-32a8 8 0 0 1 0-16h32a8 8 0 0 1 8 8m80-40v128a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16V72a16 16 0 0 1 16-16h40v-8a24 24 0 0 1 24-24h48a24 24 0 0 1 24 24v8h40a16 16 0 0 1 16 16M96 56h64v-8a8 8 0 0 0-8-8h-48a8 8 0 0 0-8 8Zm120 57.61V72H40v41.61A184 184 0 0 0 128 136a184 184 0 0 0 88-22.39"/></symbol>
+  <symbol id="g-car" viewBox="0 0 256 256"><path fill="currentColor" d="M240 104h-10.8l-27.78-62.5A16 16 0 0 0 186.8 32H69.2a16 16 0 0 0-14.62 9.5L26.8 104H16a8 8 0 0 0 0 16h8v80a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-8h96v8a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-80h8a8 8 0 0 0 0-16m-195.69 0L69.2 48h117.6l24.89 56Z"/></symbol>
+  <symbol id="g-camera" viewBox="0 0 256 256"><path fill="currentColor" d="M208 56h-27.72L171 41.62A16 16 0 0 0 157.6 32h-59.2A16 16 0 0 0 85 41.62L75.72 56H48a24 24 0 0 0-24 24v96a24 24 0 0 0 24 24h160a24 24 0 0 0 24-24V80a24 24 0 0 0-24-24m-80 120a40 40 0 1 1 40-40a40 40 0 0 1-40 40"/></symbol>
+  <symbol id="g-mic" viewBox="0 0 256 256"><path fill="currentColor" d="M128 176a48 48 0 0 0 48-48V64a48 48 0 0 0-96 0v64a48 48 0 0 0 48 48m80-56a8 8 0 0 0-16 0a64 64 0 0 1-128 0a8 8 0 0 0-16 0a80 80 0 0 0 72 79.6V224h-32a8 8 0 0 0 0 16h64a8 8 0 0 0 0-16h-32v-24.4a80 80 0 0 0 72-79.6"/></symbol>
+</svg>
+
+<h1>I4 · 动效与反馈 · D1 设计稿</h1>
+<div class="lead">390×844 · 六档只写 Token 名 · 只动 opacity / transform · 系统「减弱动态」开启时归零并直接落终态</div>
+
+<div class="board">
+
+  <!-- ① 转场 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">动效演示 · 非真实供给</div>
+      <div class="page-stage">
+        <!-- 底层：列表页（返回时从左侧滑出） -->
+        <div class="page-under">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+          <div class="appbar"><span class="t">附近</span><span class="sub">5km · 32 条</span><span class="act">地图</span></div>
+          <div class="filters"><span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span><span class="chip">二手</span></div>
+          <div class="list">
+            <div class="card">
+              <div class="cover"><img alt="示意" src="../i0/photos/house-living.jpg"></div>
+              <div class="cbody">
+                <div class="badge"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg></div>
+                <div class="txt">
+                  <div class="title">整租两居 拎包入住 家电齐全</div>
+                  <div class="prow"><span class="price">3200</span><span class="unit">元/月</span></div>
+                  <div class="meta">桥东区 · 1.2km · 今天</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- 上层：详情页，motion/page 260ms ease-out 右侧滑入 -->
+        <div class="page-detail anim" id="pageDemo" style="--dur:260ms">
+          <div class="detail-nav"><span class="back">←</span><span class="t" style="font-size:15px;font-weight:600">房屋 · 整租</span></div>
+          <div class="detail-hero"><img alt="示意" src="../i0/photos/house-living.jpg"></div>
+          <div class="detail-body">
+            <div class="detail-title">整租两居 拎包入住 家电齐全</div>
+            <div class="detail-price">3200 <span style="font-size:13px;font-weight:400;color:var(--text-2)">元/月</span></div>
+            <div class="detail-row"><span class="tag ok">🟢 完整</span><span class="tag">房屋 · 资源</span></div>
+            <div class="detail-text">桥东区 · 距离你 1.2km · 今天发布<br>两居室，南北通透，家电齐全，可随时看房。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="replay"><button onclick="replay('pageDemo')">重播转场 260ms</button></div>
+    <div class="caption"><b>① 转场 · motion/page</b><br>260ms ease-out；前进右侧滑入 / 返回左侧滑出<br>只动 transform，不动布局</div>
+  </div>
+
+  <!-- ② 筛选弹层 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">动效演示 · 非真实供给</div>
+      <div class="map-bg"></div>
+      <div class="status" style="position:relative;z-index:10"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="sheet anim" id="sheetDemo" style="--dur:240ms;--ease:cubic-bezier(.34,1.4,.64,1)">
+        <div class="grip"></div>
+        <h3>筛选</h3>
+        <div class="sec">分类</div>
+        <div class="chips">
+          <span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span>
+          <span class="chip">二手</span><span class="chip">招聘</span><span class="chip">车辆</span>
+        </div>
+        <div class="sec">距离</div>
+        <div class="chips">
+          <span class="chip on">5km</span><span class="chip">10km</span><span class="chip">全城</span>
+        </div>
+        <div class="sec">完整度</div>
+        <div class="chips">
+          <span class="chip on">全部</span><span class="chip">🟢 完整</span><span class="chip">🟡 待完善</span>
+        </div>
+        <div class="foot"><span class="btn ghost">重置</span><span class="btn solid">查看 32 条</span></div>
+      </div>
+    </div>
+    <div class="replay"><button onclick="replay('sheetDemo')">重播弹层 240ms</button></div>
+    <div class="caption"><b>② 筛选弹层 · motion/sheet</b><br>240ms spring（底部上滑）；<b>保留透明遮罩</b>，背后结果始终可见<br>遮罩档的承载见 ⑥（AI 入口弹层）</div>
+  </div>
+
+  <!-- ③ 按压 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">动效演示 · 非真实供给</div>
+      <div class="press-stage">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+        <div class="appbar"><span class="t">附近</span><span class="sub">5km · 32 条</span><span class="act">地图</span></div>
+        <div class="press-hint">按住下面这张卡片，观察整卡缩放与冷灰覆盖</div>
+        <div class="press-card">
+          <div class="cover"><img alt="示意" src="../i0/photos/house-sofa.jpg"></div>
+          <div class="cbody">
+            <div class="badge"><svg class="glyph" aria-hidden="true"><use href="#g-house"/></svg></div>
+            <div class="txt">
+              <div class="title">九成新布艺沙发 自提</div>
+              <div class="prow"><span class="price">460</span><span class="unit">元</span></div>
+              <div class="meta">桥西区 · 2.4km · 今天</div>
+            </div>
+          </div>
+        </div>
+        <div class="press-scale">scale 1 → 0.97 · 覆盖 4%</div>
+      </div>
+    </div>
+    <div class="caption"><b>③ 按压 · motion/press</b><br>80ms ease-out；按下缩放至 0.97 + 4% 冷灰覆盖，释放回弹<br>命中区仍为整卡，不随缩放变小</div>
+  </div>
+
+  <!-- ④ 图层切换 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">动效演示 · 非真实供给</div>
+      <div class="layer-stage">
+        <div class="layer-bar"><span>图层：<b>全部 → 房屋</b></span><span>新旧点集整体淡出 / 淡入</span></div>
+        <div class="off-badge">默认关 · 待压测开闸</div>
+        <div class="layer-old anim" id="layerOld" style="--dur:100ms">
+          <span class="pin" style="left:60px;top:240px"><svg class="glyph" style="width:18px;height:18px"><use href="#g-house"/></svg></span>
+          <span class="pin ghost" style="left:150px;top:300px"><svg class="glyph" style="width:18px;height:18px"><use href="#g-repair"/></svg></span>
+          <span class="pin" style="left:250px;top:260px"><svg class="glyph" style="width:18px;height:18px"><use href="#g-car"/></svg></span>
+          <span class="pin cluster" style="left:290px;top:380px">12</span>
+          <span class="pin ghost" style="left:80px;top:420px"><svg class="glyph" style="width:18px;height:18px"><use href="#g-work"/></svg></span>
+          <span class="pin" style="left:190px;top:470px"><svg class="glyph" style="width:18px;height:18px"><use href="#g-house"/></svg></span>
+        </div>
+        <div class="layer-new anim" id="layerNew" style="--dur:100ms;animation-delay:100ms">
+          <span class="pin" style="left:60px;top:240px"><svg class="glyph" style="width:18px;height:18px"><use href="#g-house"/></svg></span>
+          <span class="pin" style="left:250px;top:260px"><svg class="glyph" style="width:18px;height:18px"><use href="#g-house"/></svg></span>
+          <span class="pin cluster" style="left:290px;top:380px">7</span>
+          <span class="pin" style="left:190px;top:470px"><svg class="glyph" style="width:18px;height:18px"><use href="#g-house"/></svg></span>
+        </div>
+      </div>
+    </div>
+    <div class="replay"><button onclick="replay('layerOld','layerNew')">重播图层切换 200ms</button></div>
+    <div class="caption"><b>④ 图层切换 · motion/layer</b><br>200ms ease-out；旧点集 100ms 淡出 → 新点集 100ms 淡入<br>不做颜色插值；<b>默认关</b>，压测通过后由 I6 单独开闸</div>
+  </div>
+
+  <!-- ⑤ 减弱动态终态 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">动效演示 · 非真实供给</div>
+      <div class="map-bg"></div>
+      <div class="status" style="position:relative;z-index:10"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="rm-badge">⏱ 系统「减弱动态」开启 · 0ms 直接落终态</div>
+      <div class="sheet" style="transform:none">
+        <div class="grip"></div>
+        <h3>筛选</h3>
+        <div class="sec">分类</div>
+        <div class="chips">
+          <span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span>
+          <span class="chip">二手</span><span class="chip">招聘</span><span class="chip">车辆</span>
+        </div>
+        <div class="sec">距离</div>
+        <div class="chips"><span class="chip on">5km</span><span class="chip">10km</span><span class="chip">全城</span></div>
+        <div class="sec">完整度</div>
+        <div class="chips"><span class="chip on">全部</span><span class="chip">🟢 完整</span><span class="chip">🟡 待完善</span></div>
+        <div class="foot"><span class="btn ghost">重置</span><span class="btn solid">查看 32 条</span></div>
+      </div>
+    </div>
+    <div class="caption"><b>⑤ 减弱动态终态</b><br>六档一律 0ms；直接显示终态，信息完全可读、可操作<br>按压仅保留 4% 覆盖（不缩放）；图层切换直接换点集</div>
+  </div>
+
+  <!-- ⑥ AI 入口弹层（mask 承载） -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">动效演示 · 非真实供给</div>
+      <div class="map-bg"></div>
+      <div class="status" style="position:relative;z-index:10"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="mask anim" id="aiMask" style="--dur:180ms"></div>
+      <div class="ai-sheet anim" id="aiSheet" style="--dur:240ms;--ease:cubic-bezier(.34,1.4,.64,1)">
+        <div class="grip"></div>
+        <h3>AI 帮我发</h3>
+        <div class="ai-row">
+          <span class="ai-ic"><svg class="glyph" aria-hidden="true"><use href="#g-camera"/></svg></span>
+          <div><b>拍张图，说一句</b><span>拍 1 张图 + 说 1 句话，AI 自动填好（约 3 秒）</span></div>
+        </div>
+        <div class="ai-row">
+          <span class="ai-ic"><svg class="glyph" aria-hidden="true"><use href="#g-mic"/></svg></span>
+          <div><b>语音说，零键盘</b><span>点一下开始，说一句话，再点停止</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="replay"><button onclick="replay('aiSheet','aiMask')">重播 240 / 180ms</button></div>
+    <div class="caption"><b>⑥ AI 入口弹层 · motion/mask</b><br>遮罩 180ms ease-out（0→40%）与 sheet 240ms spring 同时起步<br>筛选弹层不压暗（见 ②），遮罩档只落在本来就有遮罩的弹层</div>
+  </div>
+
+</div>
+
+<!-- 规格板 -->
+<div class="board2">
+  <h2>六档规格表（真源 prototype-figma/code.js → MOTION；此处只写 Token 名）</h2>
+  <table>
+    <thead><tr><th>档</th><th>Token</th><th>时长</th><th>缓动</th><th>场景与实现口径</th><th>默认</th></tr></thead>
+    <tbody>
+      <tr><td>page</td><td><code>motion/page</code></td><td><span class="durbar" style="width:130px"></span>260ms</td><td><code>ease-out</code></td><td>页面切换：前进右侧滑入 / 返回左侧滑出</td><td class="ok">开</td></tr>
+      <tr><td>sheet</td><td><code>motion/sheet</code></td><td><span class="durbar" style="width:120px"></span>240ms</td><td><code>spring</code></td><td>弹窗/抽屉：底部上滑；遮罩单列见 mask 档</td><td class="ok">开</td></tr>
+      <tr><td>mask</td><td><code>motion/mask</code></td><td><span class="durbar" style="width:90px"></span>180ms</td><td><code>ease-out</code></td><td>遮罩渐显：不透明度 0 → 40%，与 sheet 同时起步</td><td class="ok">开</td></tr>
+      <tr><td>press</td><td><code>motion/press</code></td><td><span class="durbar" style="width:40px"></span>80ms</td><td><code>ease-out</code></td><td>按钮反馈：按下缩放至 0.97，释放回弹</td><td class="ok">开</td></tr>
+      <tr><td>fade</td><td><code>motion/fade</code></td><td><span class="durbar" style="width:90px"></span>180ms</td><td><code>ease-out</code></td><td>内容淡入：骨架→内容；分页追加同样使用，两者不叠加</td><td class="ok">开</td></tr>
+      <tr><td>layer</td><td><code>motion/layer</code></td><td><span class="durbar off" style="width:100px"></span>200ms</td><td><code>ease-out</code></td><td>图层切换：新旧点集整体淡出 / 淡入，不逐帧改点集、不做颜色插值</td><td class="bad">关（未过压测）</td></tr>
+    </tbody>
+  </table>
+  <div class="note">时长条 1ms = 0.5px，与 <span class="mono">prototype-figma/code.js</span> 的 <span class="mono">MOTION_PX_PER_MS</span> 同源；本表不新增第二口径，六档取值全部来自 <span class="mono">MOTION</span>。</div>
+
+  <h3>1. 只动 opacity / transform（硬约束）</h3>
+  <p>任何 <span class="mono">width / height / top / right / bottom / left / margin* / padding* / font-size / line-height / flex* / gap</span> 过渡一律判失败（<span class="mono">motion-check</span> 布局属性扫描）。骨架高度必须等于真实内容高度，数据到达即退场（J42），不得为了「有动效」延长骨架停留。</p>
+
+  <h3>2. 减弱动态（系统设置）</h3>
+  <p>开启系统「减弱动态」后：六档时长归零、直接落终态；layer 跳过；fade 不再淡入；press 仅保留 4% 覆盖、不做缩放。信息不得藏进动画里 —— 关掉动效后所有状态仍可读、可操作。</p>
+
+  <h3>3. 全局回滚</h3>
+  <p>单一开关 <span class="mono">AppMotion.enabled = false</span> 关闭全部动效（等价于减弱动态）；组件级回滚按档独立，layer 另有默认关开关。</p>
+
+  <h3>4. 时序配合</h3>
+  <p>sheet 与 mask 同时起步（240 / 180，不等待）；fade 不与首屏骨架淡入叠加，分页追加单独触发；layer 中途到达新选择时取消旧过渡、从当前不透明度直接切到最新点集（不排队播放过期点集）。<b>遮罩口径（2026-11-30 用户裁定）</b>：列表页筛选弹层保留 <span class="mono">barrierColor: Colors.transparent</span>，不压暗背后结果；mask 档由 AI 入口弹层等本来就有遮罩的弹层承载。</p>
+
+  <h3>5. 未开闸与未运行登记</h3>
+  <p>layer 默认关，不计入默认可见档数，但保留实现与测试证据；压测口径引用 <span class="mono">NfrPerf.layerSwitchP95Ms</span>，开闸判定归 I6。真机帧时间与低端机掉帧属 D4 才可取得的证据，本设计稿不预填。</p>
+
+  <h3>6. 交付证据（D3/D4）</h3>
+  <p>六档均有实现与测试证据；page / press 默认可见；layer 未通过性能开闸则保持默认关。动效时长与缓动只引用 <span class="mono">AppMotion</span>，业务代码不得出现字面量时长。</p>
+</div>
+
+<script>
+  /**
+   * 重播指定元素的 CSS 动画。
+   * 参数：ids 为需要重播动画的元素 id 列表（至少一个）。
+   * 返回：无。
+   */
+  function replay(){
+    for (var i = 0; i < arguments.length; i++) {
+      var el = document.getElementById(arguments[i]);
+      if (!el) continue;
+      el.classList.remove('play');
+      // 强制回流，保证同一动画可再次触发
+      void el.offsetWidth;
+      el.classList.add('play');
+      if (el.style.animationDelay) {
+        el.style.animationDelay = '0ms';
+      }
+    }
+  }
+  // 首屏自动播一次，评审可直接看到时序
+  window.addEventListener('load', function(){
+    replay('pageDemo','sheetDemo','aiSheet','aiMask','layerOld','layerNew');
+  });
+</script>
+</body>
+</html>

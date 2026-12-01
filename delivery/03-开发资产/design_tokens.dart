@@ -1,8 +1,8 @@
 // 由 prototype-figma/export-dart-tokens.js 自动生成，请勿手改。
 //
-// 真源是 prototype-figma/code.js 顶部的七张 Token 表（其中 ELEVATION 为
-// annotation-only：Figma Variables 没有阴影类型；其余六张同时是 Figma Variables
-// 集合 "ZhaoYaZhao Tokens" 的来源），改 Token 请改那里再重跑：
+// 真源是 prototype-figma/code.js 顶部的八张 Token 表（其中 ELEVATION 与 MOTION
+// 为 annotation-only：Figma Variables 没有阴影、时间与缓动类型；其余六张同时是
+// Figma Variables 集合 "ZhaoYaZhao Tokens" 的来源），改 Token 请改那里再重跑：
 //
 //     node prototype-figma/export-dart-tokens.js
 //
@@ -293,4 +293,54 @@ class AppElevation {
     argb: 0xFF1F2937,
     opacity: 0.12,
   );
+}
+
+/// 动效时长（ms，PRD §1.4.8 / §6.8）。annotation-only Token：Figma Variables
+/// 没有时间类型，真源是 code.js 的 MOTION 表，本类只做单向出口。
+///
+/// 用法：`Duration(milliseconds: AppMotionDuration.page)`
+class AppMotionDuration {
+  const AppMotionDuration._();
+
+  /// motion/page  ·  260ms
+  static const int page = 260;
+
+  /// motion/sheet  ·  240ms
+  static const int sheet = 240;
+
+  /// motion/mask  ·  180ms
+  static const int mask = 180;
+
+  /// motion/press  ·  80ms
+  static const int press = 80;
+
+  /// motion/fade  ·  180ms
+  static const int fade = 180;
+
+  /// motion/layer  ·  200ms
+  static const int layer = 200;
+}
+
+/// 动效缓动原词（PRD §1.4.8）。刻意只导出 `ease-out` / `spring` 这类原词，
+/// 不落成 Curve 参数 —— 映射由手写的 lib/app_motion.dart 负责。
+class AppMotionEase {
+  const AppMotionEase._();
+
+  /// motion/page  ·  ease-out
+  static const String page = 'ease-out';
+
+  /// motion/sheet  ·  spring
+  static const String sheet = 'spring';
+
+  /// motion/mask  ·  ease-out
+  static const String mask = 'ease-out';
+
+  /// motion/press  ·  ease-out
+  static const String press = 'ease-out';
+
+  /// motion/fade  ·  ease-out
+  static const String fade = 'ease-out';
+
+  /// motion/layer  ·  ease-out
+  static const String layer = 'ease-out';
 }

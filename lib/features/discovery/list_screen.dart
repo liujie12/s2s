@@ -28,7 +28,10 @@ import '../../domain/listing_category.dart';
 import '../../domain/listing_category_style.dart';
 import '../../domain/listing_detail.dart';
 import '../../router/app_router.dart';
+import '../../widgets/app_sheet.dart';
 import '../../widgets/category_glyph.dart';
+import '../../widgets/fade_in.dart';
+import '../../widgets/pressable.dart';
 import '../location/location_center.dart';
 import 'condition_band.dart';
 import 'discovery_filter.dart';
@@ -99,10 +102,8 @@ class ListScreen extends ConsumerWidget {
     /// 参数：[locationView] 是否直接进入位置视图（空态「换个位置找」）。
     /// 返回：无（面板由底部弹层承载）。
     void openFilter({bool locationView = false}) {
-      showModalBottomSheet<void>(
+      showAppSheet<void>(
         context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
         // 与地图页浮层一致：不压暗背后内容，用户仍能看见当前结果。
         barrierColor: Colors.transparent,
         builder: (sheetContext) => Padding(
@@ -214,15 +215,18 @@ class ListScreen extends ConsumerWidget {
           ? _EmptyState(onChangeCenter: onChangeCenter)
           : const _ListingSkeletonList();
     }
-    final list = _ListingList(
-      cards: page.items,
-      hasMore: page.hasMore,
-      isLoadingMore: page.isLoadingMore,
-      moreError: page.moreError,
-      onCoverForbidden: onCoverForbidden,
-      // 读 notifier 而非 watch：翻页是命令、不是渲染输入。
-      onLoadMore: () =>
-          ref.read(searchPagerProvider(query).notifier).loadMore(),
+    // 首屏骨架 → 内容的 180ms 淡入（U-09）；分页追加另由 [_ListingList] 处理。
+    final Widget list = FadeIn(
+      child: _ListingList(
+        cards: page.items,
+        hasMore: page.hasMore,
+        isLoadingMore: page.isLoadingMore,
+        moreError: page.moreError,
+        onCoverForbidden: onCoverForbidden,
+        // 读 notifier 而非 watch：翻页是命令、不是渲染输入。
+        onLoadMore: () =>
+            ref.read(searchPagerProvider(query).notifier).loadMore(),
+      ),
     );
     // 刷新失败但旧结果还在：顶部一条可点重试的提示，列表保持可见。
     if (async.hasError && !async.isLoading) {
@@ -384,7 +388,7 @@ class _SortChip extends StatelessWidget {
 }
 
 /// 列表 + 无限滚动底部行。
-class _ListingList extends StatelessWidget {
+class _ListingList extends StatefulWidget {
   const _ListingList({
     required this.cards,
     required this.hasMore,
@@ -404,6 +408,28 @@ class _ListingList extends StatelessWidget {
   final VoidCallback onCoverForbidden;
 
   @override
+  State<_ListingList> createState() => _ListingListState();
+}
+
+class _ListingListState extends State<_ListingList> {
+  /// 追加进来、尚未首次显示的卡片 ID。
+  ///
+  /// 只在「长度变长」时登记；首次渲染不放进来（首屏由骨架淡入接管，
+  /// U-09 要求两者不叠加）。元素首次被构建后即移除，滚动出去再回来不重播。
+  final Set<int> _pendingFadeIds = <int>{};
+
+  @override
+  void didUpdateWidget(covariant _ListingList oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final List<PostCardDto> oldCards = oldWidget.cards;
+    final List<PostCardDto> newCards = widget.cards;
+    if (newCards.length <= oldCards.length) return;
+    for (int i = oldCards.length; i < newCards.length; i++) {
+      _pendingFadeIds.add(newCards[i].id);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     // ListView.builder 而非 ListView(children:)：结果集可能很大，
     // 后者会一次性构建全部卡片。
@@ -411,9 +437,9 @@ class _ListingList extends StatelessWidget {
       onNotification: (notification) {
         // 提前一屏触发：等真的滚到底再加载，用户必然看到一次空等。
         if (notification.metrics.extentAfter < _loadMoreTriggerExtent &&
-            hasMore &&
-            !isLoadingMore) {
-          onLoadMore();
+            widget.hasMore &&
+            !widget.isLoadingMore) {
+          widget.onLoadMore();
         }
         // 返回 false：继续向上冒泡，不吞掉滚动通知。
         return false;
@@ -421,20 +447,25 @@ class _ListingList extends StatelessWidget {
       child: ListView.builder(
         padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
         // 多一项承载底部行（加载中 / 没有更多 / 失败重试）。
-        itemCount: cards.length + 1,
+        itemCount: widget.cards.length + 1,
         itemBuilder: (context, i) {
-          if (i == cards.length) {
+          if (i == widget.cards.length) {
             return _LoadMoreRow(
-              hasMore: hasMore,
-              isLoadingMore: isLoadingMore,
-              hasError: moreError != null,
-              onRetry: onLoadMore,
+              hasMore: widget.hasMore,
+              isLoadingMore: widget.isLoadingMore,
+              hasError: widget.moreError != null,
+              onRetry: widget.onLoadMore,
             );
           }
-          return _ListingCard(
-            card: cards[i],
-            onCoverForbidden: onCoverForbidden,
+          final PostCardDto card = widget.cards[i];
+          final Widget item = _ListingCard(
+            card: card,
+            onCoverForbidden: widget.onCoverForbidden,
           );
+          if (_pendingFadeIds.remove(card.id)) {
+            return FadeIn(key: ValueKey<int>(card.id), child: item);
+          }
+          return item;
         },
       ),
     );
@@ -508,9 +539,6 @@ class _LoadMoreRow extends StatelessWidget {
 /// （390 宽屏 → 358×201）。与 I2 设计稿（2026-11-29）冻结值一致。
 const double _kCardCoverAspect = 16 / 9;
 
-/// 卡片按下时的遮罩不透明度。只做视觉，时长与缓动由 I4 的 AppMotion 接管。
-const double _kCardPressOverlayAlpha = 0.04;
-
 /// 卡片光影（elevation/card）。参数取自 Token 真源 [AppElevation]，不写字面值。
 ///
 /// 返回：可直接用于 [BoxDecoration.boxShadow] 的阴影列表。
@@ -569,6 +597,7 @@ class _ListingCard extends StatelessWidget {
 
     return _PressableCard(
       onTap: () => context.push('/detail/${card.id}'),
+      semanticLabel: '${card.title}，查看详情',
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -691,12 +720,16 @@ class _ListingCard extends StatelessWidget {
   }
 }
 
-/// 可按下卡片：整卡命中 + 按下时覆盖 4% 环境冷灰（I2 交付判据：100% 有反馈）。
+/// 可按下卡片：整卡命中 + 按下反馈（U-04 的 [Pressable] 统一实现）。
 ///
-/// 用 [StatefulWidget] 而不是 InkWell 的原因：卡内是图片 + 自定义圆角容器，
-/// 水波纹会被裁掉或压在图片下看不见；覆盖层能同时作用于图片与文字。
-class _PressableCard extends StatefulWidget {
-  const _PressableCard({required this.child, required this.onTap});
+/// 用 [Pressable] 而不是 InkWell 的原因：卡内是图片 + 自定义圆角容器，
+/// 水波纹会被裁掉或压在图片下看不见；缩放与覆盖层能同时作用于图片与文字。
+class _PressableCard extends StatelessWidget {
+  const _PressableCard({
+    required this.child,
+    required this.onTap,
+    required this.semanticLabel,
+  });
 
   /// 卡片内容。
   final Widget child;
@@ -704,22 +737,8 @@ class _PressableCard extends StatefulWidget {
   /// 点击回调（跳详情）。
   final VoidCallback onTap;
 
-  @override
-  State<_PressableCard> createState() => _PressableCardState();
-}
-
-class _PressableCardState extends State<_PressableCard> {
-  /// 当前是否处于按下态。
-  bool _pressed = false;
-
-  /// 切换按下态；值未变化时跳过重建。
-  ///
-  /// 参数：[pressed] 新的按下态。
-  /// 返回：无。
-  void _setPressed(bool pressed) {
-    if (_pressed == pressed) return;
-    setState(() => _pressed = pressed);
-  }
+  /// 读屏名称。
+  final String semanticLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -730,12 +749,10 @@ class _PressableCardState extends State<_PressableCard> {
         AppSpacing.lg,
         AppSpacing.sm,
       ),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: widget.onTap,
-        onTapDown: (_) => _setPressed(true),
-        onTapUp: (_) => _setPressed(false),
-        onTapCancel: () => _setPressed(false),
+      child: Pressable(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        semanticLabel: semanticLabel,
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
@@ -743,21 +760,7 @@ class _PressableCardState extends State<_PressableCard> {
             borderRadius: BorderRadius.circular(AppRadius.xl),
             boxShadow: _cardShadows(),
           ),
-          child: Stack(
-            children: [
-              widget.child,
-              if (_pressed)
-                Positioned.fill(
-                  child: IgnorePointer(
-                    child: ColoredBox(
-                      color: Color(AppColors.textPrimary).withValues(
-                        alpha: _kCardPressOverlayAlpha,
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          child: child,
         ),
       ),
     );

@@ -269,7 +269,7 @@
 | 项 | 内容 |
 | --- | --- |
 | 可见变化 | 页面转场、筛选弹层、按压、骨架淡入、图层切换都有动效，点击不再「没反应」 |
-| 对应条目 | U-03 `AppMotion` Token、U-04 `page`/`sheet`/`mask`、U-09 `fade`、U-12 `layer`、U-13 进场 stagger |
+| 对应条目 | U-03 `AppMotion` Token、U-04 `page`/`sheet`/`mask`、U-09 `fade`、U-12 `layer`（实际过渡归 I6，见 D-7）；**U-13 于 2026-12-01 移出 I4、随 I6 实现（D-10）** |
 | 设计稿 | 六档规格表（时长与缓动**只写 Token 名**）+ 4 段关键帧（转场 / 筛选弹层 / 按压 / 图层切换）+ 减弱动态终态帧 |
 | 评审门禁 | 只动 `opacity` / `transform`，不动布局；J42；系统「减弱动态」开启时归零并直接落终态 |
 | 编码范围 | `prototype-figma` 真源 → 导出脚本 → 探针同提交；`app_router.dart`、`filter_panel.dart`、`ai_entry_sheet.dart`、`overlap_list_sheet.dart`、公共 `Pressable` |
@@ -289,6 +289,39 @@
 | D3 验证 | `flutter analyze`（5 个相关路径）0 issue；`flutter test` **1225 通过 / 13 跳过 / 0 失败**；`ds.js scan-dart` **161 处**（基线持平） |
 | D4 真机取证 | 2026-11-30 设备 `s8t4wgsww479inif`（1080×2400）：临时数据桩 [dense_stub.py](file:///d:/developer/code/aicoding/s2s/.tmp/dense_stub.py) 回两处定位中心共 144 枚图钉（叠点堆/小簇/大簇/单点混排），仅 `--dart-define` + `adb reverse` 指向，未改 `lib/`。证据：[d4-09-dense-initial.png](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-09-dense-initial.png) / [d4-10-dense-zoom.png](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-10-dense-zoom.png)。桩不按 `post_type` 过滤，右下「288 条」为两次请求之和的桩口径，非产品缺陷 |
 
+#### I4 D1 设计稿（2026-11-30）
+
+| 项 | 内容 |
+| --- | --- |
+| 产物 | [I4-动效与反馈-2026-11-30.html](file:///d:/developer/code/aicoding/s2s/docs/design/i4/I4-动效与反馈-2026-11-30.html)：6 帧（转场 / 筛选弹层 / 按压 / 图层切换 / 减弱动态终态 / AI 入口弹层遮罩）+ 六档规格表 + 6 节规格板；每帧带「重播」按钮，按真实时长与缓动播放 |
+| D0 基线 | `doctor` 全 ✓；`scan-dart` **161 处**（font 14 / color 100 / spacing 47，与基线持平） |
+| D1 门禁 | `ds.js check` **15/15**（首跑 J30 27 处 / J34 5 处 / J38 1 处：命中区抬到 44、字号回 17/28、详情首图改 358×201 后复跑全绿）；`motion-check --url` **无布局属性过渡**；`motion-check` 全量 **50 条 / 11 组**全过（库内 fixtures，仅作库基线证据，不替代本项目页面断言） |
+| 本轮定稿（2026-12-01 已签） | ① 六档只引用 `motion/*`，不写数值到业务代码；② `layer` 默认关、压测开闸归 I6；③ 减弱动态六档归零直接落终态；④ 回滚 = 单一 `AppMotion.enabled` 开关；⑤ **筛选弹层保留透明遮罩**（用户 2026-11-30 裁定，不改现有「不压暗背后结果」体验），`mask` 档由 AI 入口弹层等本来就有遮罩的弹层承载 |
+| 设计稿边界 | 帧内文案与数据为示意（沿用 I2/I3 演示数据），**不构成版式或内容变更**；D3 以真实界面为准，只挂动效，不改字段、分类树、筛选逻辑、卡片槽位与 Pin 口径 |
+| 未运行 | 真机帧时间与低端机掉帧属 D4 证据，设计稿不预填；`state-check` / `a11y-audit` 依赖 Flutter 桥接，D4 前标「未运行」 |
+
+#### I4 D3 编码（2026-12-01）
+
+| 项 | 内容 |
+| --- | --- |
+| Token 链 | `export-dart-tokens.js` 增出 `AppMotionDuration`（六档 ms）与 `AppMotionEase`（PRD 原词），产物仍不 import Flutter、不落 Curve；`probe-token-vars.py` 原「动效不得导出」断言改写为「六档时长/原词与 MOTION 逐项一致 + 不出现 Curve/Cubic/SpringSimulation」，探针 **129 通过 / 1 失败**（失败项为既有 D-01，非本次引入）；`build-delivery.js` 同步交付副本 |
+| 映射层 | 新增 `lib/app_motion.dart`：`spring` = `Cubic(0.2,1.12,0.32,1)`（约 3% 过冲，避免整屏弹层「窜一下」）、`ease-out` = `Curves.easeOut`；`AppMotion.enabled` 全局开关、`shouldAnimate` 同时看系统「减弱动态」、`layerEnabled` 默认 false |
+| 组件 | 新增 `lib/widgets/app_sheet.dart`（`showGeneralDialog` 自绘：sheet 240ms spring + mask 180ms ease-out 同时起步，遮罩默认主色 40%，点遮罩关闭、值回传、减弱动态 0ms）、`lib/widgets/pressable.dart`（0.97 缩放 + 4% 冷灰、减弱动态只留覆盖层）、`lib/widgets/fade_in.dart`（180ms 淡入） |
+| 接线 | `main.dart` 全平台注册 `AppPageTransitionsBuilder`（260ms，右滑入/左滑出）；`list_screen.dart` 筛选弹层换 `showAppSheet`、骨架→内容与分页追加淡入、卡片换 `Pressable`；`ai_entry_sheet.dart` / `overlap_list_sheet.dart` 换 `showAppSheet`；`home_shell.dart` 四键换 `Pressable`；`detail_screen.dart` 主 CTA、`publish_screen.dart` 提交键包 `Pressable` |
+| D3 验证 | `flutter analyze` **0 issue**；`flutter test` **1240 通过 / 13 跳过 / 0 失败**（+14：app_motion 7 / pressable 2 / app_sheet 3 / fade_in 2；`home_nav_bar_test` 由 `InkWell` 改判 `Pressable`）；`ds.js scan-dart` **161 处**（font 14 / color 100 / spacing 47，基线持平） |
+| 差异登记 | **D-7**：`layer` 只落 Token 与默认关开关，实际图层过渡按 2026-11-17 口径归 U-12 / I6；**D-8**：页面转场从 Material 平台默认改为全平台右滑 260ms（全局可见变化，属 U-04 范围）；**D-9**：弹层路由由 `showModalBottomSheet` 改为自绘 `showGeneralDialog`，换取 240/180 分档时长与减弱动态归零，三处调用点已全部迁移并有用例覆盖；**D-10**：U-13 进场 stagger 移出 I4 —— I6 泳道本就包含 U-11/U-12/U-13，I4 六档规格不含 stagger，且 `marker_layer` 将被 I6 的 U-12 重写，先做会返工并缺帧时间基线；U-13 随 I6 与 U-12 一并落地 |
+| D4 真机取证 | 2026-12-01 设备 `s8t4wgsww479inif`（1080×2400）：release 正式包（`S2S_IS_RELEASE=true` + `S2S_API_BASE_URL=https://s2s.build110.com` + 正式签名，126.4MB）装机。证据：[d4-13-release-home.png](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-13-release-home.png)（地图首屏）、[d4-14-release-list.png](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-14-release-list.png)（列表 0 结果空态）、[d4-15-release-filter-sheet.png](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-15-release-filter-sheet.png)（筛选弹层，**无遮罩、背后结果可见**）、[d4-16-release-ai-sheet-mask.png](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-16-release-ai-sheet-mask.png)（AI 入口弹层，**40% 遮罩**）、[d4-17-release-city-list.png](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-17-release-city-list.png)（扩大到全城仍 0 条）、[d4-18-release-publish-transition.png](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-18-release-publish-transition.png)（页面转场终态：发布页）。**未取得**：按压中间帧（静态截屏不可拍）、分页追加淡入（正式库该区域无供给，无法翻页）、减弱动态实机对比（与终态同图）—— 三者分别由 `pressable_test` / `fade_in_test` / 减弱动态单测覆盖，**不计为真机通过**。正式库 5km/全城均 0 条，卡片与详情帧需真实供给，登记为上线后复测。**补充真机（debug + 本机桩，2026-12-01）**：桩扩到 40 条并支持分页后，取证 [骨架帧](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-22-debug-list.png) 与 [内容帧](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-23-debug-list-content.png)，分页追加到 40 条（底部「没有更多了」）。**按压中间帧已取证**（用户手动按住 + `screenrecord` + ffmpeg 抽帧）：[按下前](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-24-press-before.png) / [按住中](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-25-press-mid.png) / [释放后](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-26-press-after.png)，卡面亮度 255 → 245（4% 冷灰覆盖，逐帧量化可复核），按压段约 1.0–4.0s。**分页已验证**：取证时临时把桩的第 2 页延迟 2s（已恢复原样），真机触发 page=2 请求并 200 返回，列表追加到 40 条，[终态帧](file:///d:/developer/code/aicoding/s2s/docs/design/i4/d4-27-pagination-end.png) 显示「没有更多了」；**180ms 淡入中间态仍未截到**——新卡片从列表底部之外追加，淡入发生在可视区外，静态帧无法取证，由 `fade_in_test` 覆盖。减弱动态对比同样未取证。两项均不计真机通过 |
+
+
+
+#### I4 D5 回填（2026-12-01）
+
+| 项 | 内容 |
+| --- | --- |
+| 回填范围 | 《说明文档》§三 I4 条目、本卡「对应条目 / 差异登记 / 本行」、[原方案](file:///d:/developer/code/aicoding/s2s/docs/plans/2026-11-16-UIUX整体优化方案.md) §5 W2/W3 的 U 条目状态 |
+| 回滚边界 | 单一 `AppMotion.enabled` 开关，关闭后六档归零、直接落终态 |
+| 收口结论 | I4 范围内交付完成；U-12 实际图层过渡随 I6（D-7），U-13 随 I6（D-10） |
+| 残留缺口 | 分页 180ms 淡入中间态（新卡在可视区外追加，`fade_in_test` 覆盖）、减弱动态实机对比、真机帧时间 / 低端机掉帧（I6 压测时补） |
 
 ### I5 · 图形进入信息层（B 方案）
 

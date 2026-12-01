@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:zhaoyazhao/design_tokens.dart';
 import 'package:zhaoyazhao/router/home_shell.dart';
+import 'package:zhaoyazhao/widgets/pressable.dart';
 
 void main() {
   /// 挂载导航栏。
@@ -40,7 +41,8 @@ void main() {
     await pumpBar(tester, unreadTotal: 0);
 
     final widths = [
-      for (int i = 0; i < 4; i++) tester.getSize(find.byType(InkWell).at(i)).width,
+      for (int i = 0; i < 4; i++)
+        tester.getSize(find.byType(Pressable).at(i)).width,
     ];
     expect(widths.toSet().length, 1, reason: '四个导航项必须等宽，实际：$widths');
 

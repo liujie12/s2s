@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'app_motion.dart';
 import 'core/network/api_client.dart';
 import 'design_tokens.dart';
 import 'features/auth/auth_network_wiring.dart';
@@ -132,6 +133,18 @@ ThemeData _buildTheme() {
 
   return ThemeData(
     useMaterial3: true,
+    // 页面转场统一走 I4 的 motion/page（260ms，前进右侧滑入 / 返回左侧滑出）。
+    // 时长由 PageTransitionsBuilder 提供，不必逐条路由改 pageBuilder。
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: AppPageTransitionsBuilder(),
+        TargetPlatform.iOS: AppPageTransitionsBuilder(),
+        TargetPlatform.macOS: AppPageTransitionsBuilder(),
+        TargetPlatform.windows: AppPageTransitionsBuilder(),
+        TargetPlatform.linux: AppPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: AppPageTransitionsBuilder(),
+      },
+    ),
     colorScheme: ColorScheme.fromSeed(
       seedColor: primary,
       primary: primary,

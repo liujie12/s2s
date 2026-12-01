@@ -24,6 +24,7 @@ import '../../core/network/api_exception.dart';
 import '../../design_tokens.dart';
 import '../../nfr_constants.dart';
 import '../../router/app_router.dart';
+import '../../widgets/app_sheet.dart';
 import '../auth/auth_repository.dart';
 import '../media/audio_recorder.dart';
 import '../media/media_image_encoder.dart';
@@ -42,7 +43,7 @@ import 'publish_form_state.dart';
 ///   [ref] 供校验登录态与后续上传。
 /// 返回：[Future] 完成信号（已 push 确认页或提前返回）。
 Future<void> startAiPublish(BuildContext context, WidgetRef ref) async {
-  final mode = await showModalBottomSheet<AiPublishMode>(
+  final mode = await showAppSheet<AiPublishMode>(
     context: context,
     backgroundColor: const Color(AppColors.surface),
     shape: const RoundedRectangleBorder(
@@ -71,9 +72,8 @@ Future<void> startAiPublish(BuildContext context, WidgetRef ref) async {
     return;
   }
 
-  final args = await showModalBottomSheet<AiConfirmArgs>(
+  final args = await showAppSheet<AiConfirmArgs>(
     context: context,
-    isScrollControlled: true,
     backgroundColor: const Color(AppColors.surface),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),

@@ -36,6 +36,7 @@ import '../features/message/message_list_provider.dart';
 import '../features/message/widgets/message_icon.dart';
 import '../features/notify/push_service.dart';
 import '../nfr_constants.dart';
+import '../widgets/pressable.dart';
 import 'app_router.dart';
 
 /// 底部持久分支下标（与 `_routes` 中 `StatefulShellRoute` 的 branches 顺序一致）。
@@ -289,8 +290,9 @@ class _TabItem extends StatelessWidget {
     final Widget glyph =
         iconBuilder?.call(color) ?? Icon(icon, size: 24, color: color);
     return Expanded(
-      child: InkWell(
+      child: Pressable(
         onTap: onTap,
+        semanticLabel: label,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -373,8 +375,9 @@ class _PublishTab extends StatelessWidget {
   Widget build(BuildContext context) {
     const Color color = Color(AppColors.textSecondary);
     return Expanded(
-      child: InkWell(
+      child: Pressable(
         onTap: onTap,
+        semanticLabel: '发布',
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [

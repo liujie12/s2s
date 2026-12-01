@@ -31,6 +31,7 @@ import '../../core/network/api_exception.dart';
 import '../../core/network/api_error_code.dart';
 import '../../design_tokens.dart';
 import '../../nfr_constants.dart';
+import '../../widgets/pressable.dart';
 import '../../router/app_router.dart';
 import '../../domain/listing_category.dart';
 // 色与图标已迁至 style 扩展（详细设计 §10.4.1）：枚举本体须保持纯 Dart，
@@ -938,31 +939,34 @@ class _ContactBar extends StatelessWidget {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: FilledButton.icon(
-                      onPressed: enabled && current != null && !noContact
-                          ? () => applyRequired
-                              ? enterConversation(
-                                  context,
-                                  ref,
-                                  postId: current.listing.id,
-                                  apply: true,
-                                )
-                              : context.push('/contact/${current.listing.id}')
-                          : null,
-                      icon: Icon(icon, size: 18),
-                      label: Text(
-                        label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: AppTypeScale.small.size,
-                          fontWeight: FontWeight.w600,
+                    child: Pressable(
+                      borderRadius: BorderRadius.circular(AppRadius.full),
+                      child: FilledButton.icon(
+                        onPressed: enabled && current != null && !noContact
+                            ? () => applyRequired
+                                ? enterConversation(
+                                    context,
+                                    ref,
+                                    postId: current.listing.id,
+                                    apply: true,
+                                  )
+                                : context.push('/contact/${current.listing.id}')
+                            : null,
+                        icon: Icon(icon, size: 18),
+                        label: Text(
+                          label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: AppTypeScale.small.size,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
-                      ),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: Color(AppColors.primary),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.full),
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Color(AppColors.primary),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(AppRadius.full),
+                          ),
                         ),
                       ),
                     ),

@@ -20,10 +20,11 @@
  * 为什么产物不 import Flutter：现在还没有 Flutter 工程，产物必须能被任何 Dart
  * 项目直接引用，故颜色用 int 存 0xFF 前缀值，由消费侧自行包 Color()。
  *
- * 为什么不导 MOTION：动效表是 annotation-only 的契约（条目 [48] 查明 TIMING/
- * EASING 进不了 Variables），其中 `ease: 'spring'` 在 Flutter 是
- * SpringSimulation、在 CSS 里无对应值。替设计师把语义词落成具体参数超出
- * 「冻结契约」的范围（条目 [51] 红线），故刻意留在画布 annotation 里。
+ * 为什么 MOTION 只导出「时长 + ease 原词」，不导出 Curve：TIMING/EASING 进不了
+ * Figma Variables（createVariable 无时间与缓动类型），其中 `ease: 'spring'` 在
+ * Flutter 是 SpringSimulation、在 CSS 里无对应值。替设计师把语义词落成具体参数
+ * 超出「冻结契约」的范围（条目 [51] 红线），故产物只给 ms 与 PRD 原词，由
+ * 手写的 lib/app_motion.dart 负责映射到 Curve / SpringSimulation。
  *
  * 用法：node prototype-figma/export-dart-tokens.js
  */
@@ -47,8 +48,9 @@ const OUT = path.join(path.dirname(BASE), 'lib', 'design_tokens.dart');
  * 取值 —— 若哪天某张表改成由函数拼装，正则会静默取空，eval 不会。
  *
  * @returns {{SEMANTIC_COLORS:Object, CATEGORY_COLORS:Object, CATEGORY_DEEP:Object,
- *            TYPE_SCALE:Object, SPACING:Object, RADIUS:Object, ELEVATION:Object}}
- *         七张真源表（ELEVATION 为 annotation-only，不进 FLOAT 计数）
+ *            TYPE_SCALE:Object, SPACING:Object, RADIUS:Object, ELEVATION:Object,
+ *            MOTION:Object}}
+ *         八张真源表（ELEVATION / MOTION 为 annotation-only，不进 FLOAT 计数）
  */
 function loadTokenTables() {
   const figma = {
@@ -58,7 +60,7 @@ function loadTokenTables() {
   const raw = fs.readFileSync(path.join(BASE, 'code.js'), 'utf8');
   const names = [
     'SEMANTIC_COLORS', 'CATEGORY_COLORS', 'CATEGORY_DEEP',
-    'TYPE_SCALE', 'SPACING', 'RADIUS', 'ELEVATION'
+    'TYPE_SCALE', 'SPACING', 'RADIUS', 'ELEVATION', 'MOTION'
   ];
   const wrapped = new Function(
     'figma', '__html__',
@@ -206,6 +208,38 @@ function elevationBlock(table) {
 }
 
 /**
+ * 生成动效时长常量的 Dart 代码行。
+ *
+ * 单位统一 ms。产物刻意不导出 Curve：`ease: 'spring'` 的落参是实现侧决定，
+ * 写进 Token 产物就等于替设计师选参（见文件头）。
+ *
+ * @param {Object<string,{dur:number,ease:string}>} table 真源动效表
+ * @returns {string} 拼好的 Dart 代码片段
+ */
+function motionDurationBlock(table) {
+  return Object.keys(table).map((key) => {
+    return '  /// motion/' + key + '  ·  ' + table[key].dur + 'ms\n'
+      + '  static const int ' + toCamel(key) + ' = ' + table[key].dur + ';\n';
+  }).join('\n');
+}
+
+/**
+ * 生成动效缓动原词的 Dart 代码行。
+ *
+ * 只导出 PRD 原词（ease-out / spring），不做 CSS 或 Flutter 具名曲线的映射；
+ * 映射的唯一入口是手写的 lib/app_motion.dart。
+ *
+ * @param {Object<string,{dur:number,ease:string}>} table 真源动效表
+ * @returns {string} 拼好的 Dart 代码片段
+ */
+function motionEaseBlock(table) {
+  return Object.keys(table).map((key) => {
+    return '  /// motion/' + key + '  ·  ' + table[key].ease + '\n'
+      + "  static const String " + toCamel(key) + " = '" + table[key].ease + "';\n";
+  }).join('\n');
+}
+
+/**
  * 组装完整的 Dart 产物文本。
  *
  * @param {Object} t loadTokenTables() 的返回值
@@ -221,9 +255,9 @@ function render(t) {
 
   return `// 由 prototype-figma/export-dart-tokens.js 自动生成，请勿手改。
 //
-// 真源是 prototype-figma/code.js 顶部的七张 Token 表（其中 ELEVATION 为
-// annotation-only：Figma Variables 没有阴影类型；其余六张同时是 Figma Variables
-// 集合 "ZhaoYaZhao Tokens" 的来源），改 Token 请改那里再重跑：
+// 真源是 prototype-figma/code.js 顶部的八张 Token 表（其中 ELEVATION 与 MOTION
+// 为 annotation-only：Figma Variables 没有阴影、时间与缓动类型；其余六张同时是
+// Figma Variables 集合 "ZhaoYaZhao Tokens" 的来源），改 Token 请改那里再重跑：
 //
 //     node prototype-figma/export-dart-tokens.js
 //
@@ -344,6 +378,22 @@ class AppElevation {
   const AppElevation._();
 
 ${elevationBlock(t.ELEVATION)}}
+
+/// 动效时长（ms，PRD §1.4.8 / §6.8）。annotation-only Token：Figma Variables
+/// 没有时间类型，真源是 code.js 的 MOTION 表，本类只做单向出口。
+///
+/// 用法：\`Duration(milliseconds: AppMotionDuration.page)\`
+class AppMotionDuration {
+  const AppMotionDuration._();
+
+${motionDurationBlock(t.MOTION)}}
+
+/// 动效缓动原词（PRD §1.4.8）。刻意只导出 \`ease-out\` / \`spring\` 这类原词，
+/// 不落成 Curve 参数 —— 映射由手写的 lib/app_motion.dart 负责。
+class AppMotionEase {
+  const AppMotionEase._();
+
+${motionEaseBlock(t.MOTION)}}
 `;
 }
 

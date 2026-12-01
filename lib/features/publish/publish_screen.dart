@@ -49,6 +49,7 @@ import 'package:go_router/go_router.dart';
 import '../../design_tokens.dart';
 import '../../domain/car_options.dart';
 import '../../domain/category_tree.dart';
+import '../../widgets/pressable.dart';
 import '../../domain/publish_template.dart';
 import '../../domain/route_pair.dart';
 import '../../nfr_constants.dart';
@@ -1765,32 +1766,36 @@ class _SubmitBar extends StatelessWidget {
           const SizedBox(height: AppSpacing.sm),
           SizedBox(
             height: 48,
-            child: ElevatedButton(
-              // blocker 存在按原禁用语义；onSubmit 为 null 是提交进行中
-              onPressed: blocker == null && onSubmit != null
-                  ? onSubmit
-                  : null,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(AppColors.primary),
-                foregroundColor: Colors.white,
-                disabledBackgroundColor: const Color(AppColors.border),
-                disabledForegroundColor: const Color(AppColors.textPlaceholder),
-                elevation: 0,
-                shape: const StadiumBorder(),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.verified_user_outlined, size: 18),
-                  const SizedBox(width: AppSpacing.sm),
-                  Text(
-                    '同意协议并发布',
-                    style: TextStyle(
-                      fontSize: AppTypeScale.body.size,
-                      fontWeight: FontWeight.w600,
+            child: Pressable(
+              borderRadius: BorderRadius.circular(AppRadius.full),
+              child: ElevatedButton(
+                // blocker 存在按原禁用语义；onSubmit 为 null 是提交进行中
+                onPressed: blocker == null && onSubmit != null
+                    ? onSubmit
+                    : null,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(AppColors.primary),
+                  foregroundColor: Colors.white,
+                  disabledBackgroundColor: const Color(AppColors.border),
+                  disabledForegroundColor:
+                      const Color(AppColors.textPlaceholder),
+                  elevation: 0,
+                  shape: const StadiumBorder(),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.verified_user_outlined, size: 18),
+                    const SizedBox(width: AppSpacing.sm),
+                    Text(
+                      '同意协议并发布',
+                      style: TextStyle(
+                        fontSize: AppTypeScale.body.size,
+                        fontWeight: FontWeight.w600,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

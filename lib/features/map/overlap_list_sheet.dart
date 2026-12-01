@@ -21,6 +21,7 @@ import '../../domain/listing.dart';
 import '../../domain/listing_category.dart';
 import '../../domain/listing_category_style.dart';
 import '../../domain/listing_detail.dart';
+import '../../widgets/app_sheet.dart';
 import '../../widgets/category_glyph.dart';
 import '../detail/post_detail_provider.dart';
 
@@ -39,13 +40,11 @@ Future<int?> showOverlapListSheet(
   required double centerLat,
   required double centerLng,
 }) {
-  return showModalBottomSheet<int>(
+  return showAppSheet<int>(
     context: context,
     // 不压暗底图：清单回答的是「这一处有什么」，底图仍要能看清是哪儿。
     barrierColor: Colors.transparent,
     backgroundColor: Colors.transparent,
-    elevation: 0,
-    isScrollControlled: true,
     builder: (sheetContext) => _OverlapListSheet(
       listingIds: listingIds,
       centerLat: centerLat,

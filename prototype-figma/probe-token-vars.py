@@ -435,12 +435,8 @@ if os.path.exists(DART_OUT):
         "Dart 产物标明禁止手改并给出重跑命令",
         "请勿手改" in dart_src and "export-dart-tokens.js" in dart_src,
     )
-    # 动效刻意不导出：ease: 'spring' 在 Flutter 是 SpringSimulation、在 CSS 无
-    # 对应值，替设计师把语义词落成具体参数超出「冻结契约」的范围（条目 [51] 红线）。
-    check(
-        "动效未被导出到 Dart（annotation-only 契约，不替实现侧选参）",
-        "spring" not in dart_src and "MOTION" not in dart_src,
-    )
+    # 动效导出断言在 §六之二统一校验（2026-11-30 U-03 起 MOTION 需要导出到 Dart，
+    # 但只导出时长与 PRD 原词，不导出 Curve —— 见下方「动效规格与 PRD 一致性」段）。
 
 # ============================================================
 # 四、反查索引：必须由真源表派生，不得手写第二份副本
@@ -855,6 +851,37 @@ check(
 check(
     "规格板画板 D 的六行文本由 motionLine 现算",
     "mmeta.appendChild(text(motionLine(mk), 'small'))" in code,
+)
+
+# 动效的 Dart 出口（2026-11-30 U-03）：只导出 ms 与 PRD 原词，不导出任何 Curve。
+# 这样业务侧只有一个时长真源，而「spring 怎么落参」仍留在实现侧（app_motion.dart）。
+dart_dur_m = re.search(r"class AppMotionDuration \{(.*?)\n\}", dart_src, re.S)
+dart_ease_m = re.search(r"class AppMotionEase \{(.*?)\n\}", dart_src, re.S)
+dart_dur = (
+    dict(re.findall(r"static const int (\w+) = (\d+);", dart_dur_m.group(1)))
+    if dart_dur_m else {}
+)
+dart_ease = (
+    dict(re.findall(r"static const String (\w+) = '([^']+)';", dart_ease_m.group(1)))
+    if dart_ease_m else {}
+)
+expect_dur = {k: str(v[0]) for k, v in motion_parsed.items()}
+expect_ease = {k: v[1] for k, v in motion_parsed.items()}
+check(
+    "Dart 产物含 AppMotionDuration，且六档时长与 MOTION 逐项一致",
+    dart_dur == expect_dur,
+    f"Dart {dart_dur} / MOTION {expect_dur}",
+)
+check(
+    "Dart 产物含 AppMotionEase，且六档缓动原词与 MOTION 逐项一致",
+    dart_ease == expect_ease,
+    f"Dart {dart_ease} / MOTION {expect_ease}",
+)
+check(
+    "Dart 产物不落 Curve / SpringSimulation 参数（只给 PRD 原词）",
+    "Curves." not in dart_src
+    and "Cubic(" not in dart_src
+    and "SpringSimulation" not in dart_src,
 )
 
 # ============================================================
