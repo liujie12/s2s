@@ -66,8 +66,10 @@ import org.springframework.validation.annotation.Validated;
  * @param jwtSecret          JWT HS256 签名密钥（[122] KTD10；登录态 Token 签发/验签密钥，
  *                           jjwt 消费方为 auth 域 JwtVerifier/[123]；双重守卫：
  *                           已解析 + 原始 UTF-8 字节 ≥32，短密钥启动期即失败）
- * @param smsKey             短信服务 Key（登录验证码渠道凭证）；本条目可选绑定（OQ-3），
- *                           未注入/占位未解析/空白统一归一为 null，[123] 落地时收紧为硬守卫
+ * @param smsAccessKeyId     阿里云短信 AccessKeyId（登录验证码真实渠道凭证，需 dysms:SendSms 权限）；
+ *                           可选绑定：{@code s2s.sms.provider=aliyun} 时由 AliyunSmsSender 构造期强制校验
+ * @param smsAccessKeySecret 阿里云短信 AccessKeySecret；可选绑定，同上
+ * @param smsKey             短信服务 Key（历史占位，当前无消费方）；可选绑定
  * @param amapKey            高德地图 Key（逆地理/POI 服务凭证）；本条目可选绑定（OQ-3），
  *                           未注入/占位未解析/空白统一归一为 null，[126] 落地时收紧为硬守卫
  * @param wechatAppId        微信开放平台移动应用 AppID（B2-6a 微信登录 code→openid 交换凭证）；
@@ -85,6 +87,8 @@ public record SecretsProperties(
         @NotBlank String ossAccessKeyId,
         @NotBlank String ossAccessKeySecret,
         @NotBlank String jwtSecret,
+        String smsAccessKeyId,
+        String smsAccessKeySecret,
         String smsKey,
         String amapKey,
         String wechatAppId,
@@ -111,6 +115,8 @@ public record SecretsProperties(
         requireResolved(ossAccessKeySecret, "OSS_ACCESS_KEY_SECRET");
         requireResolved(jwtSecret, "JWT_SECRET");
         requireMinBytes(jwtSecret, JWT_SECRET_MIN_BYTES, "JWT_SECRET");
+        smsAccessKeyId = normalizeOptional(smsAccessKeyId);
+        smsAccessKeySecret = normalizeOptional(smsAccessKeySecret);
         smsKey = normalizeOptional(smsKey);
         amapKey = normalizeOptional(amapKey);
         wechatAppId = normalizeOptional(wechatAppId);

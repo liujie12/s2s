@@ -516,6 +516,16 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                   ],
                 ),
               ),
+              // 图例：实心=资源、空心=需求（与 Pin / 卡片圆标同规则）。
+              if (pinsAsync.hasValue &&
+                  _locateFailCount < NfrLocation.locateFailThreshold &&
+                  _selectedListingId == null &&
+                  !panelExpanded)
+                Positioned(
+                  left: AppSpacing.md,
+                  bottom: 52,
+                  child: const _MapLegend(),
+                ),
               // 当前命中数：左下角常驻，信息卡/面板/定位失败态让位。
               if (pinsAsync.hasValue &&
                   _locateFailCount < NfrLocation.locateFailThreshold &&
@@ -2015,6 +2025,74 @@ class _PinsCountBadge extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 地图图例（PRD §6.4.2）：实心 = 资源，空心 = 需求。
+///
+/// 和 Pin、卡片圆标共用同一套「实心/空心」规则，只解释形状，不引入新色相。
+class _MapLegend extends StatelessWidget {
+  const _MapLegend();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 28,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: Color(AppColors.surface),
+        borderRadius: BorderRadius.circular(AppRadius.full),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x1F000000),
+            blurRadius: 8,
+            offset: Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _dot(filled: true),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            '资源',
+            style: TextStyle(
+              fontSize: AppTypeScale.caption.size,
+              color: Color(AppColors.textSecondary),
+            ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          _dot(filled: false),
+          const SizedBox(width: AppSpacing.xs),
+          Text(
+            '需求',
+            style: TextStyle(
+              fontSize: AppTypeScale.caption.size,
+              color: Color(AppColors.textSecondary),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// 供需圆点：实心=资源、空心=需求。
+  ///
+  /// 参数：[filled] 是否实心。
+  /// 返回：10×10 圆点。
+  Widget _dot({required bool filled}) {
+    return Container(
+      width: 10,
+      height: 10,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: filled
+            ? const Color(AppColors.primary)
+            : const Color(AppColors.surface),
+        border: Border.all(color: const Color(AppColors.primary), width: 1.5),
       ),
     );
   }

@@ -181,6 +181,8 @@ flutter:
   # 而 id 是契约（`post.leaf_category_id`），本来就是稳定键。
   assets:
     - assets/icons/category/
+    # I5 空态插画（Storyset Rafiki，已改品牌色；许可要求「关于」页署名）。
+    - assets/illustrations/storyset/
 
   # To add assets to your application, add an assets section, like this:
   # assets:

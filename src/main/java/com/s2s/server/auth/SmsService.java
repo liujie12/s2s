@@ -33,8 +33,10 @@ import org.springframework.stereotype.Service;
  * （[122] review #4 明列）。窗口→条目的转换复用 {@link RateLimiter#entry}
  * （U4 上移的公共方法，避免复制「自然日 +2h 缓冲」字面量）。</p>
  *
- * <p>验证码生成：dev 桩固定 {@link SmsCodePolicy#DEBUG_CODE}（plan Assumptions），
- * 不接真短信服务商；存 Redis 值含 {@code code/expire_at}（{@link SmsCode}）。</p>
+ * <p>验证码生成：由 {@link SmsCodeGenerator} 决定——{@code stub} 渠道固定
+ * {@link SmsCodePolicy#DEBUG_CODE}（plan Assumptions），{@code aliyun} 渠道随机 6 位；
+ * 存储值含 {@code code/expire_at}（{@link SmsCode}）。发送经 {@link SmsSender}，
+ * 先发送成功再落库。</p>
  *
  * <p><b>内测白名单闸（2026-10-14 裁定，A+B 分阶段的 B 阶段临时收口）</b>：固定码
  * 在公网等于「任意手机号都能登录」（冒用风险），故由 {@code s2s.sms.whitelist}
@@ -57,23 +59,33 @@ public class SmsService {
     /** Jackson 序列化器（验证码值 JSON 序列化）。 */
     private final ObjectMapper objectMapper;
 
+    /** 短信发送端口（stub / 阿里云，由 {@code s2s.sms.provider} 选择）。 */
+    private final SmsSender smsSender;
+
+    /** 验证码生成端口（stub 固定码 / 真实渠道随机码）。 */
+    private final SmsCodeGenerator codeGenerator;
+
     /** 内测白名单（逗号分隔解析结果）；<b>空集 = 不启用白名单（全放行）</b>。 */
     private final Set<String> whitelist;
 
     /**
-     * 构造短信验证码服务：注入 Redis、限频计数器、Jackson 序列化器与内测白名单。
+     * 构造短信验证码服务：注入 Redis、限频计数器、Jackson 序列化器、发送端口与内测白名单。
      *
      * @param redisTemplate Redis 字符串模板（验证码存储）
      * @param rateLimiter   限频计数器（四维限频）
      * @param objectMapper  Jackson 序列化器（验证码值 JSON 序列化）
+     * @param smsSender     短信发送端口（stub / 阿里云）
+     * @param codeGenerator 验证码生成端口（stub 固定码 / 真实渠道随机码）
      * @param whitelistRaw  内测白名单原文（{@code s2s.sms.whitelist}，逗号分隔；空串 = 不启用）
      */
     public SmsService(StringRedisTemplate redisTemplate, RateLimiter rateLimiter,
-            ObjectMapper objectMapper,
+            ObjectMapper objectMapper, SmsSender smsSender, SmsCodeGenerator codeGenerator,
             @Value("${s2s.sms.whitelist:}") String whitelistRaw) {
         this.redisTemplate = redisTemplate;
         this.rateLimiter = rateLimiter;
         this.objectMapper = objectMapper;
+        this.smsSender = smsSender;
+        this.codeGenerator = codeGenerator;
         this.whitelist = parseWhitelist(whitelistRaw);
     }
 
@@ -86,7 +98,10 @@ public class SmsService {
      *       <b>先于限频</b>（不占限频计数、不写 Redis）；</li>
      *   <li>四维限频（手机号 1m/1h/1d + IP 1h），超限抛 {@code BizException}
      *       （42905 + Retry-After）；</li>
-     *   <li>生成验证码（dev 桩固定 {@code 888888}），到期时刻 = now + 300 秒；</li>
+     *   <li>生成验证码（stub 固定 {@code 888888}；阿里云渠道随机 6 位），到期时刻 =
+     *       now + 300 秒；</li>
+     *   <li><b>先发送、后落库</b>：发送失败直接抛出（全局映射 {@code 50001}），
+     *       Redis 不留下「用户没收到却可用」的码；</li>
      *   <li>存 Redis {@code sms:{phone}}（值 {@link SmsCode} JSON，TTL 300 秒）；</li>
      *   <li>返回 {@link SendCodeResult}（expire_in = 300）。</li>
      * </ol>
@@ -100,7 +115,11 @@ public class SmsService {
         ensureWhitelisted(request.phone());
         rateLimit(request.phone(), ip);
 
-        SmsCode smsCode = new SmsCode(SmsCodePolicy.DEBUG_CODE,
+        String code = codeGenerator.nextCode();
+        // 先发送：发送失败不写 Redis，避免「没收到短信但码已生效」。
+        smsSender.sendCode(request.phone(), code);
+
+        SmsCode smsCode = new SmsCode(code,
                 Instant.now().plusSeconds(SmsCodePolicy.CODE_TTL_SECONDS));
         redisTemplate.opsForValue().set(smsKey(request.phone()), toJson(smsCode),
                 Duration.ofSeconds(SmsCodePolicy.CODE_TTL_SECONDS));

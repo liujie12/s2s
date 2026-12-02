@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import '../../design_tokens.dart';
 import '../network/api_error_code.dart';
 import '../network/api_exception.dart';
+import 'empty_state_view.dart';
 
 /// 分页收尾条。
 class ListEndRow extends StatelessWidget {
@@ -65,6 +66,15 @@ class ListErrorView extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // 网络失败（超时/连接失败）用「断开的连接」插画；其余错误保持纯文案，
+            // 避免把 401/409 等业务错误误画成「没网」。
+            if (error.code == ApiErrorCode.networkFailure) ...[
+              const EmptyIllustration(
+                asset: 'assets/illustrations/storyset/offline.svg',
+                maxWidth: 220,
+              ),
+              const SizedBox(height: AppSpacing.lg),
+            ],
             Text(
               error.uiMessage,
               textAlign: TextAlign.center,

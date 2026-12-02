@@ -17,6 +17,7 @@ import 'package:permission_handler/permission_handler.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/time_format.dart';
 import '../../core/ui/footprint_geometry.dart';
+import '../../core/ui/empty_state_view.dart';
 import '../../core/ui/list_states.dart';
 import '../../design_tokens.dart';
 import '../../router/app_router.dart';
@@ -24,7 +25,6 @@ import '../notify/push_service.dart';
 import 'message_dto.dart';
 import 'message_list_provider.dart';
 import 'message_permission.dart';
-import 'widgets/message_icon.dart';
 
 /// 消息 Tab 首页。
 class MessageListScreen extends ConsumerStatefulWidget {
@@ -806,48 +806,10 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: Color(AppColors.border),
-                  width: 1.5,
-                ),
-              ),
-              child: MessageBubbleIcon(
-                size: 24,
-                color: Color(AppColors.primary),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              '还没有会话',
-              style: TextStyle(
-                fontSize: AppTypeScale.body.size,
-                fontWeight: FontWeight.w600,
-                color: Color(AppColors.textPrimary),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              '在详情页点「发消息」，就能和发布者直接聊',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: AppTypeScale.small.size,
-                color: Color(AppColors.textSecondary),
-              ),
-            ),
-          ],
-        ),
-      ),
+    return const EmptyStateView(
+      asset: 'assets/illustrations/storyset/msg-empty.svg',
+      title: '还没有会话',
+      description: '在详情页点「发消息」，就能和发布者直接聊。',
     );
   }
 }

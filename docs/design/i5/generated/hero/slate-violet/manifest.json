@@ -1,0 +1,172 @@
+{
+  "style": "slate-violet",
+  "tones": {
+    "deep": "#465787",
+    "midDeep": "#6273a4",
+    "mid": "#95A8DA",
+    "light": "#E6EDFE",
+    "paper": "#f6f8ff",
+    "warm": "#9E5D3F",
+    "list": [
+      "#465787",
+      "#6273a4",
+      "#95A8DA",
+      "#E6EDFE",
+      "#f6f8ff",
+      "#9E5D3F"
+    ]
+  },
+  "character": {
+    "headR": 17,
+    "headCy": 50,
+    "shoulderY": 80,
+    "hipY": 118,
+    "groundY": 152
+  },
+  "scenes": [
+    {
+      "id": "empty",
+      "label": "空态",
+      "stage": "空态",
+      "pose": "stand",
+      "alt": "暂无内容",
+      "warmTarget": "新芽",
+      "file": "scene-empty.svg",
+      "elements": 69,
+      "curves": 50,
+      "warmCount": 1
+    },
+    {
+      "id": "error",
+      "label": "网络异常",
+      "stage": "异常",
+      "pose": "squat",
+      "alt": "网络异常",
+      "warmTarget": "断点火花",
+      "file": "scene-error.svg",
+      "elements": 66,
+      "curves": 49,
+      "warmCount": 1
+    },
+    {
+      "id": "campaign",
+      "label": "限时活动",
+      "stage": "运营",
+      "pose": "stand",
+      "alt": "限时活动",
+      "warmTarget": "优惠券角标",
+      "file": "scene-campaign.svg",
+      "elements": 72,
+      "curves": 47,
+      "warmCount": 1
+    },
+    {
+      "id": "books",
+      "label": "换书",
+      "stage": "发现",
+      "pose": "stand",
+      "alt": "换书",
+      "warmTarget": "书签",
+      "file": "scene-books.svg",
+      "elements": 54,
+      "curves": 40,
+      "warmCount": 1
+    },
+    {
+      "id": "bicycle",
+      "label": "修车",
+      "stage": "服务",
+      "pose": "squat",
+      "alt": "修车",
+      "warmTarget": "车轮轴心",
+      "file": "scene-bicycle.svg",
+      "elements": 54,
+      "curves": 37,
+      "warmCount": 1
+    },
+    {
+      "id": "toolbox",
+      "label": "上门",
+      "stage": "服务",
+      "pose": "stand",
+      "alt": "上门维修",
+      "warmTarget": "工具箱锁扣",
+      "file": "scene-toolbox.svg",
+      "elements": 53,
+      "curves": 41,
+      "warmCount": 1
+    },
+    {
+      "id": "key",
+      "label": "找钥匙",
+      "stage": "服务",
+      "pose": "stand",
+      "alt": "找钥匙",
+      "warmTarget": "钥匙孔",
+      "file": "scene-key.svg",
+      "elements": 53,
+      "curves": 40,
+      "warmCount": 1
+    },
+    {
+      "id": "umbrella",
+      "label": "借伞",
+      "stage": "服务",
+      "pose": "stand",
+      "alt": "借伞",
+      "warmTarget": "伞顶",
+      "file": "scene-umbrella.svg",
+      "elements": 54,
+      "curves": 43,
+      "warmCount": 1
+    },
+    {
+      "id": "box",
+      "label": "搬家",
+      "stage": "履约",
+      "pose": "squat",
+      "alt": "搬家",
+      "warmTarget": "箱上标签",
+      "file": "scene-box.svg",
+      "elements": 53,
+      "curves": 39,
+      "warmCount": 1
+    },
+    {
+      "id": "checkout",
+      "label": "下单支付",
+      "stage": "交易",
+      "pose": "stand",
+      "alt": "下单支付",
+      "warmTarget": "价格牌",
+      "file": "scene-checkout.svg",
+      "elements": 54,
+      "curves": 42,
+      "warmCount": 1
+    },
+    {
+      "id": "delivery",
+      "label": "履约配送",
+      "stage": "履约",
+      "pose": "stand",
+      "alt": "履约配送",
+      "warmTarget": "包裹封签",
+      "file": "scene-delivery.svg",
+      "elements": 54,
+      "curves": 44,
+      "warmCount": 1
+    },
+    {
+      "id": "refund",
+      "label": "售后退款",
+      "stage": "售后",
+      "pose": "squat",
+      "alt": "售后退款",
+      "warmTarget": "退款回执",
+      "file": "scene-refund.svg",
+      "elements": 53,
+      "curves": 37,
+      "warmCount": 1
+    }
+  ]
+}

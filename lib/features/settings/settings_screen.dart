@@ -15,6 +15,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/network/api_exception.dart';
 import '../../core/ui/list_states.dart';
@@ -174,6 +175,12 @@ class SettingsScreen extends ConsumerWidget {
           label: 'AI 生成式服务公示',
           value: null,
           onTap: () => _showAiDisclosure(context),
+        ),
+        // Storyset 免费许可要求：必须在应用内署名并链接来源。
+        _SettingRow(
+          label: '插画来源',
+          value: 'Illustrations by Storyset',
+          onTap: _openStoryset,
         ),
         const SizedBox(height: AppSpacing.xl),
       ],
@@ -389,6 +396,16 @@ class SettingsScreen extends ConsumerWidget {
   /// 返回：void。
   static void _notOpen(BuildContext context) =>
       _toast(context, '本期内测版暂未开放');
+
+  /// 打开 Storyset 署名页（免费许可要求，见 I5 插画来源）。
+  ///
+  /// 返回：跳转完成；失败时静默，不阻断设置页。
+  Future<void> _openStoryset() async {
+    await launchUrl(
+      Uri.parse('https://storyset.com'),
+      mode: LaunchMode.externalApplication,
+    );
+  }
 
   /// 弹一条 SnackBar。
   ///

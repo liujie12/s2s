@@ -1,0 +1,162 @@
+{
+  "style": "city-teal",
+  "character": {
+    "headR": 7,
+    "shoulder": 22,
+    "torsoH": 24,
+    "leg": 20,
+    "groundY": 96,
+    "cx": 42,
+    "neck": 3
+  },
+  "poses": [
+    "stand",
+    "reach",
+    "bend",
+    "squat",
+    "lean",
+    "carry"
+  ],
+  "usedPoses": [
+    "bend",
+    "squat",
+    "lean",
+    "reach",
+    "carry",
+    "stand"
+  ],
+  "scenes": [
+    {
+      "scene": "books",
+      "stage": "发现",
+      "alt": "换书",
+      "warmTarget": "最上面那本书",
+      "file": "scene-books.svg",
+      "pose": "bend",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "bicycle",
+      "stage": "服务",
+      "alt": "修车",
+      "warmTarget": "车轮轴心",
+      "file": "scene-bicycle.svg",
+      "pose": "squat",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "toolbox",
+      "stage": "服务",
+      "alt": "上门维修",
+      "warmTarget": "工具箱锁扣",
+      "file": "scene-toolbox.svg",
+      "pose": "lean",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "key",
+      "stage": "服务",
+      "alt": "找钥匙",
+      "warmTarget": "钥匙孔",
+      "file": "scene-key.svg",
+      "pose": "reach",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "umbrella",
+      "stage": "服务",
+      "alt": "借伞",
+      "warmTarget": "伞顶",
+      "file": "scene-umbrella.svg",
+      "pose": "carry",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "box",
+      "stage": "履约",
+      "alt": "搬家",
+      "warmTarget": "箱上胶带结",
+      "file": "scene-box.svg",
+      "pose": "stand",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "checkout",
+      "stage": "交易",
+      "alt": "下单支付",
+      "warmTarget": "价格牌",
+      "file": "scene-checkout.svg",
+      "pose": "reach",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "delivery",
+      "stage": "履约",
+      "alt": "履约配送",
+      "warmTarget": "包裹封签",
+      "file": "scene-delivery.svg",
+      "pose": "lean",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "refund",
+      "stage": "售后",
+      "alt": "售后退款",
+      "warmTarget": "退款回执",
+      "file": "scene-refund.svg",
+      "pose": "carry",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "empty",
+      "stage": "空态",
+      "alt": "暂无内容",
+      "warmTarget": "新芽",
+      "file": "scene-empty.svg",
+      "pose": "stand",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "error",
+      "stage": "异常",
+      "alt": "网络异常",
+      "warmTarget": "断点火花",
+      "file": "scene-error.svg",
+      "pose": "squat",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    },
+    {
+      "scene": "campaign",
+      "stage": "运营",
+      "alt": "限时活动",
+      "warmTarget": "优惠券",
+      "file": "scene-campaign.svg",
+      "pose": "bend",
+      "warmCount": 1,
+      "colorsOk": true,
+      "charOk": true
+    }
+  ]
+}

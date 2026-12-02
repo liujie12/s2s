@@ -338,6 +338,30 @@
 | 回滚边界 | 插画按场景独立资产，可单屏回退 |
 | 依赖 | I0 的 G5 面积预演结论；预演不达 8% 时必须按 I0 选定的备选版式执行，**不得下调门槛** |
 
+#### I5 变更记录（2026-12-01，用户裁定）
+
+| 项 | 原口径 | 现口径 |
+| --- | --- | --- |
+| 插画来源 | 必须走 `visual illustrate` / `hero`，由 `scenes.json` + 能力库角色常量派生；J40 管「不新增画风」 | **改为 Storyset（Rafiki）7 张 + 品牌改色**：`no-data / search / empty / envelope / no-connection / security / uploading`；`#407BFF → #0B7C8C`、`#FF8B7B → #DE9A5A`，肤色与深色不动；能力库产物只作参照，**不作为交付** |
+| 许可 | — | Storyset 免费许可**可商用但必须署名**：D3 在 App「关于/设置」页加 `Illustrations by Storyset` 并链接 storyset.com；未加署名不得发布。iconfont 因页脚禁止直接商用，不采用 |
+| 评审判据 | J40「插画来自骨架与动作库」 | **J40 由用户裁定覆盖**；J11 / J25 / J26 仍成立；**J7 如实记为「部分成立」**（插画为通用素材，独有性由品牌改色 + 五类字形 + Pin 体系承担） |
+| 选型经过 | — | 能力库人物（否决）→ 品牌 IP 两批（否决）→ 信息波（否决「不好看」）→ Storyset 首轮（否决收藏/列表/权限/消息语义）→ **Storyset 语义修正 + 品牌色（用户逐张确认）** |
+| 不变 | — | 6 个空态 / 地图图例 / 发布成功卡 / 彩色锚点校准；不加首页彩色入口行；C1 仍为 0（策略性不适用） |
+| 回滚 | — | 插画按场景独立 SVG，可单屏回退；空态组件保留文字降级；署名行只在「关于」页，不影响回滚 |
+| 证据调整 | `illustrate/hero` 的 verify 作为 D1 证据 | 交付证据改为 `storyset/brand/manifest.json`（7 张来源 URL / viewBox 500×500 / SHA-256 / 品牌青残留 0）+ 署名检查；`illustrate/hero` 仅保留为配色参照 |
+
+#### I5 D4 真机验收（2026-12-02）
+
+| 项 | 结果 |
+| --- | --- |
+| 包 / 设备 | release 正式签名包（`S2S_API_BASE_URL=https://api.zhaoyazhaoapp.com`）；Xiaomi 21091116C / Android 13 / 1080×2400 |
+| 已取证（8 张） | `10-home-granted`（地图图例「资源/需求」）、`11-list-empty`（no-data）、`12-zero-result`（search）、`14-messages`（envelope）、`19-favorites-empty`（empty）、`25-offline`（no-connection + 重试）、`26-permission`（security）、`17-settings-attribution`（Illustrations by Storyset） |
+| G5 面积实测 | 空态带 342×242dp ÷ 360×800dp = **28.7%**；错误/权限态 220×155.6dp = **11.9%**；均 ≥8% |
+| 插画复用 | 7 张中 6 张已在真机出现；同一 `EmptyIllustration` 组件在列表 / 收藏 / 消息 / 错误 / 权限 5 处复用 |
+| 未取证（1 张） | **发布成功页**：发布闸要求「绑定手机号」，`18674750845` 已归属另一账号且手机号登录已下线 → **外部阻塞，不计通过** |
+| 遗留 | 发布成功页当前 `maxWidth=160`（6.3% < 8%）；因无法真机取证，先保持测试可绿（190dp 会使测试视口下按钮不可见）。补拍前需把 CTA 移出滚动区或改版式，再提到 ≥190dp |
+| 结论 | D4 **部分通过**：8/9 张取证完成，G5 在已取证屏成立；发布成功页与 G5 剩余缺口如实登记，不写「通过」 |
+
 ### I6 · 地图叠层视觉语言
 
 | 项 | 内容 |

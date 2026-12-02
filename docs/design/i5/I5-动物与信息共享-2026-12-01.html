@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>I5 · 动物角色 + 信息共享 · 第四批（2026-12-01）</title>
+<style>
+  :root{
+    --primary:#0B7C8C; --primary-dark:#075E6B; --primary-mid:#7FBFC7; --primary-light:#E6F6F8;
+    --warm:#DE9A5A; --skin:#F6D7B8;
+    --text-1:#1F2937; --text-2:#6B7280; --border:#E5E7EB; --surface:#fff; --bg:#F8FAFC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E2E8F0;font-family:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text-1);padding:24px}
+  h1{font-size:17px;font-weight:600;text-align:center;margin-bottom:4px}
+  .lead{font-size:12px;color:#475569;text-align:center;margin-bottom:20px;line-height:1.7}
+  .board{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .col{width:380px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(31,41,55,.10)}
+  .col h2{font-size:15px;line-height:22px;font-weight:600}
+  .col .tagline{font-size:12px;line-height:18px;color:var(--text-2);margin-top:4px}
+  .stage{background:var(--primary-light);border:1px solid #CDE9EC;border-radius:12px;margin-top:12px;padding:8px;display:flex;align-items:center;justify-content:center}
+  .stage .art{width:300px;height:225px}
+  .pair{display:flex;gap:8px;margin-top:8px}
+  .pair .cell{flex:1;background:var(--primary-light);border:1px solid #CDE9EC;border-radius:8px;padding:4px;display:flex;flex-direction:column;align-items:center}
+  .pair .cell svg{width:170px;height:128px}
+  .pair .cell span{font-size:11px;line-height:16px;color:var(--text-2);margin-top:2px}
+  .pros{font-size:12px;line-height:20px;color:var(--text-1);margin-top:12px}
+  .pros b{color:var(--primary-dark)}
+  .note{max-width:1100px;margin:24px auto 0;background:#fff;border-radius:16px;padding:16px 24px;font-size:12px;line-height:1.8;color:#334155}
+  .note h3{font-size:13px;margin-bottom:8px}
+  .note table{border-collapse:collapse;width:100%;font-size:12px;margin-top:8px}
+  .note th,.note td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+  .note th{background:var(--bg)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g1" viewBox="0 0 256 256"><path fill="currentColor" d="M224 64h-48v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H32a16 16 0 0 0-16 16v28a4 4 0 0 0 4 4h44V96.27A8.17 8.17 0 0 1 71.47 88A8 8 0 0 1 80 96v16h96V96.27a8.17 8.17 0 0 1 7.47-8.27a8 8 0 0 1 8.53 8v16h44a4 4 0 0 0 4-4V80a16 16 0 0 0-16-16m-64 0H96v-8a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8Zm80 68v60a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16v-60a4 4 0 0 1 4-4h44v16a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25V128h96v16a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25V128h44a4 4 0 0 1 4 4"/></symbol>
+  <symbol id="g2" viewBox="0 0 256 256"><path fill="currentColor" d="M224 120v96a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-52a4 4 0 0 0-4-4h-40a4 4 0 0 0-4 4v52a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-96a16 16 0 0 1 4.69-11.31l80-80a16 16 0 0 1 22.62 0l80 80A16 16 0 0 1 224 120"/></symbol>
+  <symbol id="g3" viewBox="0 0 256 256"><path fill="currentColor" d="M240 112h-28.69L168 68.69A15.86 15.86 0 0 0 156.69 64H44.28A16 16 0 0 0 31 71.12L1.34 115.56A8.07 8.07 0 0 0 0 120v48a16 16 0 0 0 16 16h17a32 32 0 0 0 62 0h66a32 32 0 0 0 62 0h17a16 16 0 0 0 16-16v-40a16 16 0 0 0-16-16M44.28 80h112.41l32 32H23ZM64 192a16 16 0 1 1 16-16a16 16 0 0 1-16 16m128 0a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></symbol>
+  <symbol id="g4" viewBox="0 0 256 256"><path fill="currentColor" d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-88 96a48.05 48.05 0 0 1-48-48a8 8 0 0 1 16 0a32 32 0 0 0 64 0a8 8 0 0 1 16 0a48.05 48.05 0 0 1-48 48"/></symbol>
+  <symbol id="g5" viewBox="0 0 256 256"><path fill="currentColor" d="M16 176a8 8 0 0 1 8-8h8v-16a96.12 96.12 0 0 1 88-95.66V40h-16a8 8 0 0 1 0-16h48a8 8 0 0 1 0 16h-16v16.34A96.12 96.12 0 0 1 224 152v16h8a8 8 0 0 1 0 16H24a8 8 0 0 1-8-8m216 24H24a8 8 0 0 0 0 16h208a8 8 0 0 0 0-16"/></symbol>
+
+  <!-- 小鸟「丫丫」+ 信息波（成功态） -->
+  <symbol id="birdFull" viewBox="0 0 240 180">
+    <line x1="20" y1="156" x2="220" y2="156" stroke="#CFE7EA" stroke-width="3" stroke-linecap="round"/>
+    <!-- 波纹（以卡为中心） -->
+    <g fill="none" stroke="#7FBFC7" stroke-width="2.4" stroke-linecap="round">
+      <path d="M104 92 A40 40 0 0 1 184 92" opacity=".9"/>
+      <path d="M88 92 A56 56 0 0 1 200 92" opacity=".7"/>
+      <path d="M72 92 A72 72 0 0 1 216 92" opacity=".5"/>
+    </g>
+    <!-- 卡 -->
+    <g transform="translate(144,110)">
+      <rect x="-32" y="-24" width="64" height="48" rx="8" fill="#FFFFFF" stroke="#075E6B" stroke-width="2.2"/>
+      <g transform="translate(-9,-9) scale(0.07)"><use href="#g2" color="#8055E2"/></g>
+      <circle cx="25" cy="-17" r="8" fill="#DE9A5A" stroke="#FFFFFF" stroke-width="2"/>
+      <path d="M22 -17 l2 2 4 -5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <!-- 鸟 -->
+    <path d="M46 112 C34 108 28 100 26 92 C38 96 46 100 52 106 Z" fill="#075E6B"/>
+    <path d="M64 70 C38 70 24 92 24 116 C24 142 42 156 64 156 C86 156 102 142 102 116 C102 92 90 70 64 70 Z" fill="#0B7C8C"/>
+    <ellipse cx="64" cy="126" rx="22" ry="24" fill="#E6F6F8"/>
+    <path d="M34 106 C24 114 22 128 28 140 C38 134 44 124 46 112 Z" fill="#075E6B"/>
+    <path d="M94 106 C104 102 110 96 112 88 C118 98 110 112 98 118 Z" fill="#075E6B"/>
+    <circle cx="66" cy="74" r="30" fill="#0B7C8C"/>
+    <ellipse cx="66" cy="80" rx="21" ry="18" fill="#E6F6F8"/>
+    <circle cx="56" cy="73" r="6.5" fill="#FFFFFF"/><circle cx="76" cy="73" r="6.5" fill="#FFFFFF"/>
+    <circle cx="57" cy="74" r="3" fill="#1F2937"/><circle cx="75" cy="74" r="3" fill="#1F2937"/>
+    <circle cx="55.8" cy="72.4" r="1.2" fill="#FFFFFF"/><circle cx="73.8" cy="72.4" r="1.2" fill="#FFFFFF"/>
+    <circle cx="47" cy="86" r="4.2" fill="#F3C6B4" opacity=".75"/><circle cx="85" cy="86" r="4.2" fill="#F3C6B4" opacity=".75"/>
+    <path d="M60 86 L72 86 L66 95 Z" fill="#B4531A"/>
+    <path d="M66 22 C58 22 52 28 52 36 C52 46 66 58 66 58 C66 58 80 46 80 36 C80 28 74 22 66 22 Z" fill="#075E6B" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="66" cy="36" r="4" fill="#E6F6F8"/>
+    <path d="M56 152 L52 157 M76 152 L80 157" stroke="#DE9A5A" stroke-width="0" />
+    <path d="M56 152 L52 157 M76 152 L80 157" stroke="#075E6B" stroke-width="4.5" stroke-linecap="round"/>
+    <!-- Pin -->
+    <g transform="translate(144,58)"><circle r="12" fill="#326FD1" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g1" color="#FFFFFF"/></g></g>
+    <g transform="translate(188,72)"><circle r="12" fill="#C63C81" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g5" color="#FFFFFF"/></g></g>
+    <g transform="translate(116,52)"><circle r="12" fill="#8055E2" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g2" color="#FFFFFF"/></g></g>
+    <g transform="translate(208,104)"><circle r="12" fill="#0B825A" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g4" color="#FFFFFF"/></g></g>
+    <g transform="translate(196,138)"><circle r="12" fill="#B85510" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g3" color="#FFFFFF"/></g></g>
+  </symbol>
+  <!-- 小鸟空态 -->
+  <symbol id="birdEmpty" viewBox="0 0 240 180">
+    <line x1="20" y1="156" x2="220" y2="156" stroke="#CFE7EA" stroke-width="3" stroke-linecap="round"/>
+    <g fill="none" stroke="#7FBFC7" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 8" opacity=".6">
+      <path d="M104 92 A40 40 0 0 1 184 92"/><path d="M88 92 A56 56 0 0 1 200 92"/><path d="M72 92 A72 72 0 0 1 216 92" opacity=".45"/>
+    </g>
+    <g transform="translate(144,110)">
+      <rect x="-32" y="-24" width="64" height="48" rx="8" fill="#FFFFFF" stroke="#075E6B" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M-8 0 h16 M0 -8 v16" stroke="#DE9A5A" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <path d="M64 70 C38 70 24 92 24 116 C24 142 42 156 64 156 C86 156 102 142 102 116 C102 92 90 70 64 70 Z" fill="#0B7C8C"/>
+    <ellipse cx="64" cy="126" rx="22" ry="24" fill="#E6F6F8"/>
+    <path d="M34 106 C24 114 22 128 28 140 C38 134 44 124 46 112 Z" fill="#075E6B"/>
+    <path d="M94 106 C104 102 110 96 112 88 C118 98 110 112 98 118 Z" fill="#075E6B"/>
+    <circle cx="66" cy="74" r="30" fill="#0B7C8C"/>
+    <ellipse cx="66" cy="80" rx="21" ry="18" fill="#E6F6F8"/>
+    <circle cx="56" cy="73" r="6.5" fill="#FFFFFF"/><circle cx="76" cy="73" r="6.5" fill="#FFFFFF"/>
+    <circle cx="57" cy="74" r="3" fill="#1F2937"/><circle cx="75" cy="74" r="3" fill="#1F2937"/>
+    <circle cx="55.8" cy="72.4" r="1.2" fill="#FFFFFF"/><circle cx="73.8" cy="72.4" r="1.2" fill="#FFFFFF"/>
+    <circle cx="47" cy="86" r="4.2" fill="#F3C6B4" opacity=".75"/><circle cx="85" cy="86" r="4.2" fill="#F3C6B4" opacity=".75"/>
+    <path d="M60 86 L72 86 L66 95 Z" fill="#B4531A"/>
+    <path d="M66 22 C58 22 52 28 52 36 C52 46 66 58 66 58 C66 58 80 46 80 36 C80 28 74 22 66 22 Z" fill="#075E6B" stroke="#FFFFFF" stroke-width="3"/>
+    <circle cx="66" cy="36" r="4" fill="#E6F6F8"/>
+    <path d="M56 152 L52 157 M76 152 L80 157" stroke="#075E6B" stroke-width="4.5" stroke-linecap="round"/>
+    <g transform="translate(144,58)"><circle r="12" fill="#FFFFFF" stroke="#326FD1" stroke-width="2.2"/></g>
+    <g transform="translate(188,72)"><circle r="12" fill="#FFFFFF" stroke="#C63C81" stroke-width="2.2"/></g>
+    <g transform="translate(116,52)"><circle r="12" fill="#FFFFFF" stroke="#8055E2" stroke-width="2.2"/></g>
+    <g transform="translate(208,104)"><circle r="12" fill="#FFFFFF" stroke="#0B825A" stroke-width="2.2"/></g>
+    <g transform="translate(196,138)"><circle r="12" fill="#FFFFFF" stroke="#B85510" stroke-width="2.2"/></g>
+  </symbol>
+
+  <!-- 社区猫「咪找」+ 信息波（成功态） -->
+  <symbol id="catFull" viewBox="0 0 240 180">
+    <line x1="20" y1="156" x2="220" y2="156" stroke="#CFE7EA" stroke-width="3" stroke-linecap="round"/>
+    <g fill="none" stroke="#7FBFC7" stroke-width="2.4" stroke-linecap="round">
+      <path d="M104 92 A40 40 0 0 1 184 92" opacity=".9"/>
+      <path d="M88 92 A56 56 0 0 1 200 92" opacity=".7"/>
+      <path d="M72 92 A72 72 0 0 1 216 92" opacity=".5"/>
+    </g>
+    <g transform="translate(144,110)">
+      <rect x="-32" y="-24" width="64" height="48" rx="8" fill="#FFFFFF" stroke="#075E6B" stroke-width="2.2"/>
+      <g transform="translate(-9,-9) scale(0.07)"><use href="#g2" color="#8055E2"/></g>
+      <circle cx="25" cy="-17" r="8" fill="#DE9A5A" stroke="#FFFFFF" stroke-width="2"/>
+      <path d="M22 -17 l2 2 4 -5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round"/>
+    </g>
+    <!-- 猫 -->
+    <path d="M92 126 C104 126 112 116 112 104 C112 96 108 90 102 88 C106 96 104 104 98 110 C94 114 88 116 82 116 Z" fill="#075E6B"/>
+    <path d="M60 106 C48 124 50 146 68 152 L104 152 C122 146 124 124 112 106 C104 96 68 96 60 106 Z" fill="#0B7C8C"/>
+    <ellipse cx="86" cy="136" rx="20" ry="16" fill="#E6F6F8"/>
+    <ellipse cx="72" cy="150" rx="9" ry="5" fill="#E6F6F8"/>
+    <ellipse cx="100" cy="150" rx="9" ry="5" fill="#E6F6F8"/>
+    <circle cx="86" cy="80" r="30" fill="#0B7C8C"/>
+    <path d="M64 62 L60 40 L76 50 Z" fill="#0B7C8C"/><path d="M67 58 L65 47 L73 52 Z" fill="#CFE7EA"/>
+    <path d="M108 62 L112 40 L96 50 Z" fill="#0B7C8C"/><path d="M105 58 L107 47 L99 52 Z" fill="#CFE7EA"/>
+    <ellipse cx="86" cy="86" rx="21" ry="17" fill="#E6F6F8"/>
+    <circle cx="76" cy="78" r="6.5" fill="#FFFFFF"/><circle cx="96" cy="78" r="6.5" fill="#FFFFFF"/>
+    <circle cx="77" cy="79" r="3" fill="#1F2937"/><circle cx="95" cy="79" r="3" fill="#1F2937"/>
+    <circle cx="75.8" cy="77.4" r="1.2" fill="#FFFFFF"/><circle cx="93.8" cy="77.4" r="1.2" fill="#FFFFFF"/>
+    <path d="M83 88 L89 88 L86 92 Z" fill="#B4531A"/>
+    <path d="M86 92 v3 M86 95 q-4 3 -7 0 M86 95 q4 3 7 0" fill="none" stroke="#075E6B" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M66 86 L54 84 M66 90 L54 92 M106 86 L118 84 M106 90 L118 92" stroke="#CFE7EA" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="66" cy="94" r="4" fill="#F3C6B4" opacity=".7"/><circle cx="106" cy="94" r="4" fill="#F3C6B4" opacity=".7"/>
+    <path d="M74 50 q5 4 7 9 M98 50 q-4 4 -6 9" fill="none" stroke="#075E6B" stroke-width="2.2" stroke-linecap="round"/>
+    <g transform="translate(144,58)"><circle r="12" fill="#326FD1" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g1" color="#FFFFFF"/></g></g>
+    <g transform="translate(188,72)"><circle r="12" fill="#C63C81" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g5" color="#FFFFFF"/></g></g>
+    <g transform="translate(116,52)"><circle r="12" fill="#8055E2" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g2" color="#FFFFFF"/></g></g>
+    <g transform="translate(208,104)"><circle r="12" fill="#0B825A" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g4" color="#FFFFFF"/></g></g>
+    <g transform="translate(196,138)"><circle r="12" fill="#B85510" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g3" color="#FFFFFF"/></g></g>
+  </symbol>
+  <!-- 猫空态 -->
+  <symbol id="catEmpty" viewBox="0 0 240 180">
+    <line x1="20" y1="156" x2="220" y2="156" stroke="#CFE7EA" stroke-width="3" stroke-linecap="round"/>
+    <g fill="none" stroke="#7FBFC7" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 8" opacity=".6">
+      <path d="M104 92 A40 40 0 0 1 184 92"/><path d="M88 92 A56 56 0 0 1 200 92"/><path d="M72 92 A72 72 0 0 1 216 92" opacity=".45"/>
+    </g>
+    <g transform="translate(144,110)">
+      <rect x="-32" y="-24" width="64" height="48" rx="8" fill="#FFFFFF" stroke="#075E6B" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M-8 0 h16 M0 -8 v16" stroke="#DE9A5A" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <path d="M60 106 C48 124 50 146 68 152 L104 152 C122 146 124 124 112 106 C104 96 68 96 60 106 Z" fill="#0B7C8C"/>
+    <ellipse cx="86" cy="136" rx="20" ry="16" fill="#E6F6F8"/>
+    <ellipse cx="72" cy="150" rx="9" ry="5" fill="#E6F6F8"/>
+    <ellipse cx="100" cy="150" rx="9" ry="5" fill="#E6F6F8"/>
+    <circle cx="86" cy="80" r="30" fill="#0B7C8C"/>
+    <path d="M64 62 L60 40 L76 50 Z" fill="#0B7C8C"/><path d="M67 58 L65 47 L73 52 Z" fill="#CFE7EA"/>
+    <path d="M108 62 L112 40 L96 50 Z" fill="#0B7C8C"/><path d="M105 58 L107 47 L99 52 Z" fill="#CFE7EA"/>
+    <ellipse cx="86" cy="86" rx="21" ry="17" fill="#E6F6F8"/>
+    <circle cx="76" cy="78" r="6.5" fill="#FFFFFF"/><circle cx="96" cy="78" r="6.5" fill="#FFFFFF"/>
+    <circle cx="77" cy="79" r="3" fill="#1F2937"/><circle cx="95" cy="79" r="3" fill="#1F2937"/>
+    <circle cx="75.8" cy="77.4" r="1.2" fill="#FFFFFF"/><circle cx="93.8" cy="77.4" r="1.2" fill="#FFFFFF"/>
+    <path d="M83 88 L89 88 L86 92 Z" fill="#B4531A"/>
+    <path d="M86 92 v3 M86 95 q-4 3 -7 0 M86 95 q4 3 7 0" fill="none" stroke="#075E6B" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M66 86 L54 84 M66 90 L54 92 M106 86 L118 84 M106 90 L118 92" stroke="#CFE7EA" stroke-width="1.3" stroke-linecap="round"/>
+    <circle cx="66" cy="94" r="4" fill="#F3C6B4" opacity=".7"/><circle cx="106" cy="94" r="4" fill="#F3C6B4" opacity=".7"/>
+    <path d="M74 50 q5 4 7 9 M98 50 q-4 4 -6 9" fill="none" stroke="#075E6B" stroke-width="2.2" stroke-linecap="round"/>
+    <g transform="translate(144,58)"><circle r="12" fill="#FFFFFF" stroke="#326FD1" stroke-width="2.2"/></g>
+    <g transform="translate(188,72)"><circle r="12" fill="#FFFFFF" stroke="#C63C81" stroke-width="2.2"/></g>
+    <g transform="translate(116,52)"><circle r="12" fill="#FFFFFF" stroke="#8055E2" stroke-width="2.2"/></g>
+    <g transform="translate(208,104)"><circle r="12" fill="#FFFFFF" stroke="#0B825A" stroke-width="2.2"/></g>
+    <g transform="translate(196,138)"><circle r="12" fill="#FFFFFF" stroke="#B85510" stroke-width="2.2"/></g>
+  </symbol>
+</svg>
+
+<h1>I5 · 动物角色 + 信息共享 · 第四批</h1>
+<div class="lead">动物负责温度与情绪，卡 / 波纹 / Pin 负责「共享」语义：一张卡向外扩散，五类 Pin 落在波纹上<br>空态 = 卡空、波虚、Pin 空；成功态 = 卡实、波强、Pin 实</div>
+
+<div class="board">
+  <div class="col">
+    <h2>A · 小鸟「丫丫」</h2>
+    <div class="tagline">圆身、奶油肚、Pin 形头冠；抱着信息卡往附近扩散</div>
+    <div class="stage"><svg class="art" role="img" aria-label="小鸟与信息波成功态"><use href="#birdFull"/></svg></div>
+    <div class="pair">
+      <div class="cell"><svg role="img" aria-label="小鸟空态"><use href="#birdEmpty"/></svg><span>空态：发呆看着空卡，五类 Pin 空着</span></div>
+      <div class="cell"><svg role="img" aria-label="小鸟成功态"><use href="#birdFull"/></svg><span>成功态：卡实、波强、五类 Pin 亮起</span></div>
+    </div>
+    <div class="pros"><b>优点</b>：物种化最强、不撞脸；鸟天然对应「找」；圆身在空态里有拥抱感，同时被信息波讲清共享。</div>
+  </div>
+
+  <div class="col">
+    <h2>B · 社区猫「咪找」</h2>
+    <div class="tagline">坐姿圆猫，Pin 形尾巴；用爪子把卡推给附近</div>
+    <div class="stage"><svg class="art" role="img" aria-label="猫与信息波成功态"><use href="#catFull"/></svg></div>
+    <div class="pair">
+      <div class="cell"><svg role="img" aria-label="猫空态"><use href="#catEmpty"/></svg><span>空态：守着空卡，五类 Pin 空着</span></div>
+      <div class="cell"><svg role="img" aria-label="猫成功态"><use href="#catFull"/></svg><span>成功态：卡实、波强、五类 Pin 亮起</span></div>
+    </div>
+    <div class="pros"><b>优点</b>：社区陪伴感最强，坐姿稳定、六场景不易走形；猫 + Pin 尾巴有记忆点。</div>
+  </div>
+</div>
+
+<div class="note">
+  <h3>这套组合怎么讲「共享」</h3>
+  <table>
+    <tr><th>元素</th><th>语义</th><th>空态 / 成功态</th></tr>
+    <tr><td>动物</td><td>「你」或「邻居」，负责情绪与动作</td><td>空态发呆 / 成功态开心</td></tr>
+    <tr><td>信息卡</td><td>一条要共享的信息</td><td>空卡 + 加号 / 类目字形 + 对勾</td></tr>
+    <tr><td>三层波纹</td><td>信息向附近扩散</td><td>虚、弱 / 实、强</td></tr>
+    <tr><td>五类 Pin</td><td>附近五类位置被触达</td><td>空心 / 实心</td></tr>
+    <tr><td>暖橙</td><td>「新信息」的焦点</td><td>每个画面恰 1 处（喙 / 鼻 + 卡上的焦点）</td></tr>
+  </table>
+  <p style="margin-top:8px">注：当前为方向稿，选定物种后我会统一「喙/鼻的暖橙」与「卡上焦点」只能二选一，保证暖橙恰 1 处，再画 7 张场景。</p>
+</div>
+</body>
+</html>

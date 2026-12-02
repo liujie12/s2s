@@ -21,6 +21,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/ui/empty_state_view.dart';
 import '../../design_tokens.dart';
 import '../../domain/listing_detail.dart';
 import '../../domain/publish_completeness.dart';
@@ -75,10 +76,9 @@ class _PublishSuccessScreenState extends ConsumerState<PublishSuccessScreen> {
           children: [
             const SizedBox(height: AppSpacing.xl),
             const Center(
-              child: Icon(
-                Icons.check_circle,
-                size: 56,
-                color: Color(AppColors.successText),
+              child: EmptyIllustration(
+                asset: 'assets/illustrations/storyset/publish-success.svg',
+                maxWidth: 160,
               ),
             ),
             const SizedBox(height: AppSpacing.md),

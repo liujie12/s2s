@@ -1,0 +1,73 @@
+{
+  "source": "Storyset (Rafiki)",
+  "license": "Storyset free license: commercial use allowed with attribution \"Illustrations by Storyset\" + link to storyset.com",
+  "recolor": {
+    "#407BFF": "#0B7C8C",
+    "#FF8B7B": "#DE9A5A"
+  },
+  "scenes": [
+    {
+      "state": "empty-list",
+      "slug": "no-data",
+      "title": "No data",
+      "page": "https://storyset.com/illustration/no-data/rafiki",
+      "brandSvg": "docs/design/i5/storyset/brand/empty-list.svg",
+      "sha256": "db86c59fcdd66227fe6fc0cb0b1bd6a4ddc6d8d14f5d2aa8bc7a646651ae3357",
+      "bytes": 23608
+    },
+    {
+      "state": "zero-result",
+      "slug": "search",
+      "title": "Search",
+      "page": "https://storyset.com/illustration/search/rafiki",
+      "brandSvg": "docs/design/i5/storyset/brand/zero-result.svg",
+      "sha256": "66945a51a5bc12652534642b318836523b51e7885ec6fce77af273ee3452b046",
+      "bytes": 29471
+    },
+    {
+      "state": "fav-empty",
+      "slug": "empty",
+      "title": "Empty",
+      "page": "https://storyset.com/illustration/empty/rafiki",
+      "brandSvg": "docs/design/i5/storyset/brand/fav-empty.svg",
+      "sha256": "1b45fb5fdcb16299860dcdeec418766df1830628a68232e6d7c7c054bdcfec00",
+      "bytes": 17679
+    },
+    {
+      "state": "msg-empty",
+      "slug": "envelope",
+      "title": "Envelope",
+      "page": "https://storyset.com/illustration/envelope/rafiki",
+      "brandSvg": "docs/design/i5/storyset/brand/msg-empty.svg",
+      "sha256": "d77910b5e899f242c26fe8ebfa99faf482244331f837d827b4673fcb201f53b4",
+      "bytes": 19739
+    },
+    {
+      "state": "offline",
+      "slug": "no-connection",
+      "title": "No connection",
+      "page": "https://storyset.com/illustration/no-connection/rafiki",
+      "brandSvg": "docs/design/i5/storyset/brand/offline.svg",
+      "sha256": "b475d7f039d1c578638741625e36c2238cbea0ae160e165a4929fb6ad40e54e8",
+      "bytes": 82051
+    },
+    {
+      "state": "permission",
+      "slug": "security",
+      "title": "Security",
+      "page": "https://storyset.com/illustration/security/rafiki",
+      "brandSvg": "docs/design/i5/storyset/brand/permission.svg",
+      "sha256": "324d7d6bcffcf40bb4906b9583d24c3be11702cecc630f369dd2e7919c870a35",
+      "bytes": 22257
+    },
+    {
+      "state": "publish-success",
+      "slug": "uploading",
+      "title": "Uploading",
+      "page": "https://storyset.com/illustration/uploading/rafiki",
+      "brandSvg": "docs/design/i5/storyset/brand/publish-success.svg",
+      "sha256": "954b2fa2744cf23ce8b42ac8be42badbb0f02aed47d74e0633c4695e96e78775",
+      "bytes": 29617
+    }
+  ]
+}

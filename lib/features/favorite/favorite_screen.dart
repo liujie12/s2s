@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/network/api_exception.dart';
+import '../../core/ui/empty_state_view.dart';
 import '../../core/ui/list_states.dart';
 import '../../design_tokens.dart';
 import '../detail/detail_screen.dart';
@@ -353,21 +354,10 @@ class _EmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.star_border, size: 40, color: Color(AppColors.textPlaceholder)),
-          const SizedBox(height: AppSpacing.sm),
-          Text(
-            '还没有收藏，去首页逛逛 →',
-            style: TextStyle(
-              fontSize: AppTypeScale.small.size,
-              color: Color(AppColors.textSecondary),
-            ),
-          ),
-        ],
-      ),
+    return const EmptyStateView(
+      asset: 'assets/illustrations/storyset/fav-empty.svg',
+      title: '还没有收藏',
+      description: '在详情页点收藏，就能在这里找到它。',
     );
   }
 }

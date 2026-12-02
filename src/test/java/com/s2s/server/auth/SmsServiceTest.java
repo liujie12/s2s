@@ -53,11 +53,14 @@ class SmsServiceTest {
     /** mock 的限频计数器。 */
     private RateLimiter rateLimiter;
 
+    /** mock 的短信发送端口（验证「先发送、后落库」）。 */
+    private SmsSender smsSender;
+
     /** 被测短信验证码服务。 */
     private SmsService smsService;
 
     /**
-     * 每测前置：构造 mock Redis/限频与真实 ObjectMapper，装配被测服务。
+     * 每测前置：构造 mock Redis/限频/发送端口与真实 ObjectMapper，装配被测服务。
      *
      * @return void
      */
@@ -67,8 +70,11 @@ class SmsServiceTest {
         valueOps = mock(ValueOperations.class);
         when(redisTemplate.opsForValue()).thenReturn(valueOps);
         rateLimiter = mock(RateLimiter.class);
+        smsSender = mock(SmsSender.class);
         ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-        smsService = new SmsService(redisTemplate, rateLimiter, objectMapper, "");
+        SmsCodeGenerator generator = () -> SmsCodePolicy.DEBUG_CODE;
+        smsService = new SmsService(redisTemplate, rateLimiter, objectMapper, smsSender,
+                generator, "");
     }
 
     /**
@@ -79,7 +85,9 @@ class SmsServiceTest {
      */
     private void rebuildWithWhitelist(String whitelistRaw) {
         ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
-        smsService = new SmsService(redisTemplate, rateLimiter, objectMapper, whitelistRaw);
+        SmsCodeGenerator generator = () -> SmsCodePolicy.DEBUG_CODE;
+        smsService = new SmsService(redisTemplate, rateLimiter, objectMapper, smsSender,
+                generator, whitelistRaw);
     }
 
     /**
@@ -194,5 +202,39 @@ class SmsServiceTest {
         SendCodeRequest request = new SendCodeRequest("13900139000", "login");
 
         assertThat(smsService.sendCode(request, "127.0.0.1").expireIn()).isEqualTo(300);
+    }
+
+    /**
+     * 场景七：发送给渠道的验证码与落 Redis 的验证码必须一致（先发送、后落库）。
+     *
+     * @return void；断言失败即两处码不一致或发送未发生
+     */
+    @Test
+    void sendCodeSendsSameCodeThatIsStored() {
+        SendCodeRequest request = new SendCodeRequest("13800138000", "login");
+
+        smsService.sendCode(request, "127.0.0.1");
+
+        verify(smsSender).sendCode("13800138000", SmsCodePolicy.DEBUG_CODE);
+        ArgumentCaptor<String> jsonCaptor = ArgumentCaptor.forClass(String.class);
+        verify(valueOps).set(anyString(), jsonCaptor.capture(), any(Duration.class));
+        assertThat(jsonCaptor.getValue())
+                .contains("\"code\":\"" + SmsCodePolicy.DEBUG_CODE + "\"");
+    }
+
+    /**
+     * 场景八：渠道发送失败 → 异常向上抛，且<b>不写 Redis</b>（用户没收到短信时码不得生效）。
+     *
+     * @return void；断言失败即失败路径仍留下可用的验证码
+     */
+    @Test
+    void sendCodeDoesNotStoreWhenSenderFails() {
+        doThrow(new IllegalStateException("sms down"))
+                .when(smsSender).sendCode(anyString(), anyString());
+        SendCodeRequest request = new SendCodeRequest("13800138000", "login");
+
+        assertThatThrownBy(() -> smsService.sendCode(request, "127.0.0.1"))
+                .isInstanceOf(IllegalStateException.class);
+        verify(valueOps, never()).set(anyString(), anyString(), any(Duration.class));
     }
 }

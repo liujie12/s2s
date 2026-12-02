@@ -1,0 +1,55 @@
+{
+  "version": 1,
+  "spec": "信息共享图形 · 信息波（240×180）",
+  "scenes": [
+    {
+      "id": "empty-list",
+      "file": "empty-list.svg",
+      "sha256": "dd207a121855e66948993c61aa47a8838f21afc9683362b3d56108f2f407641a",
+      "warmCount": 1,
+      "viewBox": "240x180"
+    },
+    {
+      "id": "zero-result",
+      "file": "zero-result.svg",
+      "sha256": "a9b64916a810935f6aa1a554ea4893f410965e42867032b1248b45155c077044",
+      "warmCount": 1,
+      "viewBox": "240x180"
+    },
+    {
+      "id": "fav-empty",
+      "file": "fav-empty.svg",
+      "sha256": "36ba3e4b736874acb469798f4ca23c8939f5aff0a5e91f5c51a32ed004c0f5be",
+      "warmCount": 1,
+      "viewBox": "240x180"
+    },
+    {
+      "id": "msg-empty",
+      "file": "msg-empty.svg",
+      "sha256": "bd70954932415f3eb64110814b3198c0b52f5dd10d38324b2c24d7b88e512fd5",
+      "warmCount": 1,
+      "viewBox": "240x180"
+    },
+    {
+      "id": "offline",
+      "file": "offline.svg",
+      "sha256": "da51bfcbde410e7b8922e65d6aa53e2336cfeb765942ba8cca70b961eb1a5e4e",
+      "warmCount": 1,
+      "viewBox": "240x180"
+    },
+    {
+      "id": "permission",
+      "file": "permission.svg",
+      "sha256": "405219f9cb72c942c75c4c7ef6812099449776daa7da5b9ced284a0f1cbd43b3",
+      "warmCount": 1,
+      "viewBox": "240x180"
+    },
+    {
+      "id": "publish-success",
+      "file": "publish-success.svg",
+      "sha256": "3a8c40ea774393f2ed77cc1c9baa29a0cacc5d8e46e31206c2a576032a3659c2",
+      "warmCount": 1,
+      "viewBox": "240x180"
+    }
+  ]
+}

@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>I5 · 图形进入信息层 · D1 设计稿（390×844）</title>
+<style>
+  :root{
+    --primary:#0B7C8C; --primary-dark:#075E6B; --primary-light:#E6F6F8;
+    --accent:#B4531A; --danger:#DC2626;
+    --text-1:#1F2937; --text-2:#6B7280; --text-3:#9CA3AF;
+    --border:#E5E7EB; --surface:#FFFFFF; --bg:#F8FAFC;
+    --el-card:0 2px 8px rgba(31,41,55,.04);
+    --el-float:0 2px 8px rgba(31,41,55,.12);
+    --r-lg:16px; --r-md:12px;
+    --cat-work:#3B82F6; --cat-work-deep:#326FD1;
+    --cat-house:#8B5CF6; --cat-house-deep:#8055E2;
+    --cat-vehicle:#F97316; --cat-vehicle-deep:#B85510;
+    --cat-life:#10B981; --cat-life-deep:#0B825A;
+    --cat-service:#EC4899; --cat-service-deep:#C63C81;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E2E8F0;font-family:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text-1);padding:24px}
+  h1{font-size:17px;font-weight:600;text-align:center;margin-bottom:4px}
+  .lead{font-size:12px;color:#475569;text-align:center;margin-bottom:20px;line-height:1.7}
+  .board{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .col{width:390px}
+  .frame{position:relative;width:390px;height:844px;background:var(--bg);border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(31,41,55,.12)}
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column}
+  .caption{font-size:12px;color:#334155;text-align:center;margin-top:8px;line-height:1.7}
+  .caption b{color:var(--text-1)}
+  .status{flex:none;height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 8px;font-size:11px;color:var(--text-2)}
+  .appbar{flex:none;height:48px;display:flex;align-items:center;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);gap:8px}
+  .appbar .t{font-size:17px;font-weight:600}
+  .appbar .sub{font-size:12px;color:var(--text-2)}
+  .appbar .act{margin-left:auto;font-size:12px;color:var(--primary);font-weight:600;height:44px;display:inline-flex;align-items:center}
+  .appbar .back{width:44px;height:44px;display:flex;align-items:center;justify-content:center;font-size:17px;margin-left:-16px;color:var(--text-1)}
+  .filters{flex:none;display:flex;gap:8px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);overflow:hidden}
+  .chip{font-size:12px;padding:0 12px;height:44px;display:inline-flex;align-items:center;border-radius:24px;border:1px solid var(--border);color:var(--text-2);white-space:nowrap;background:var(--surface)}
+  .chip.on{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark);font-weight:600}
+  .body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px 24px 24px;min-height:0}
+  .illocard{position:relative;width:100%;background:var(--primary-light);border:1px solid #CDE9EC;border-radius:var(--r-lg);padding:16px;display:flex;align-items:center;justify-content:center}
+  .illocard img{display:block;width:242px;height:242px;margin:-16px;object-fit:contain}
+  /* 品牌锚点：产品 Pin 圆盘（2px 白环 / 类目深色）+ 供/需双态 + 类目字形 */
+  .bmark{position:absolute;right:16px;top:16px;width:56px;height:56px;border-radius:50%;background:var(--surface);border:2px solid var(--primary);color:var(--primary);display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;font-weight:600;box-shadow:var(--el-float)}
+  .bmark .glyph{width:26px;height:26px}
+  .bmark.house{border-color:var(--cat-house-deep);color:var(--cat-house-deep)}
+  .bmark.solid{background:var(--cat-house-deep);color:#fff;border-color:#fff;box-shadow:0 0 0 2px var(--cat-house-deep),var(--el-float)}
+  .bmark.offline{border-color:var(--danger);color:var(--danger)}
+  .bmark.off{border-color:var(--text-2);color:var(--text-2)}
+  .bmark.off::after{content:"";position:absolute;left:50%;top:50%;width:44px;height:2px;border-radius:1px;background:var(--danger);transform:translate(-50%,-50%) rotate(-45deg)}
+  .bmark .btag{position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);height:20px;padding:0 8px;border-radius:10px;background:var(--text-1);color:#fff;font-size:11px;line-height:20px;white-space:nowrap}
+  .etitle{font-size:17px;line-height:24px;font-weight:600;color:var(--text-1);margin-top:16px;text-align:center}
+  .esub{font-size:13px;line-height:20px;color:var(--text-2);margin-top:4px;text-align:center}
+  .ecap{font-size:12px;line-height:18px;color:var(--text-2);margin-top:8px;text-align:center}
+  .btnrow{display:flex;gap:8px;margin-top:16px;width:100%;justify-content:center}
+  .btn{min-width:120px;height:44px;padding:0 16px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;border:1px solid transparent}
+  .btn.solid{background:var(--primary);color:#fff}
+  .btn.ghost{background:var(--surface);color:var(--primary-dark);border-color:var(--border)}
+  .btn.line{background:transparent;color:var(--primary);border-color:var(--primary)}
+  .condline{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .cond{font-size:12px;line-height:18px;padding:0 8px;height:28px;display:inline-flex;align-items:center;border-radius:4px;background:var(--primary-light);color:var(--primary-dark);border:1px solid var(--primary)}
+  .banner{position:absolute;top:0;left:0;right:0;height:24px;background:var(--accent);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;letter-spacing:.5px;z-index:60}
+  .seg{flex:none;display:flex;background:var(--surface);border-bottom:1px solid var(--border);padding:8px 16px;gap:8px}
+  .seg span{flex:1;height:44px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--text-2);border-radius:8px}
+  .seg span.on{background:var(--primary-light);color:var(--primary-dark);font-weight:600}
+  .srv{margin:8px 16px 0;height:64px;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--el-card);display:flex;align-items:center;gap:12px;padding:0 16px;flex:none}
+  .srv .ic{width:44px;height:44px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;flex:none}
+  .srv .tt{font-size:15px;line-height:22px;font-weight:600}
+  .srv .ss{font-size:12px;line-height:18px;color:var(--text-2)}
+  .stale{flex:none;height:44px;display:flex;align-items:center;gap:8px;padding:0 16px;background:#FEF3C7;color:#92400E;font-size:12px;border-bottom:1px solid #FDE68A}
+  .map-bg{position:absolute;inset:0;background:
+    linear-gradient(115deg,transparent 46%,#DDE5EE 46%,#DDE5EE 49%,transparent 49%) 0 0/390px 240px,
+    linear-gradient(25deg,transparent 60%,#E4EBF3 60%,#E4EBF3 63%,transparent 63%) 0 0/390px 260px,
+    #EDF2F7}
+  .map-bg::after{content:"";position:absolute;left:96px;top:210px;width:200px;height:200px;border-radius:50%;background:rgba(11,124,140,.08)}
+  .maptop{position:absolute;left:16px;right:16px;top:70px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px 12px;display:flex;flex-direction:column;gap:8px;box-shadow:var(--el-card);z-index:10}
+  .maptop .r{display:flex;gap:8px;align-items:center;overflow:hidden}
+  .maptop .q{font-size:13px;font-weight:600;color:var(--text-1)}
+  .maptop .c{font-size:11px;line-height:16px;color:var(--text-2);background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0 8px;height:24px;display:inline-flex;align-items:center}
+  .pin{position:absolute;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;border:2px solid #fff;box-shadow:var(--el-float);z-index:5}
+  .pin .glyph{width:20px;height:20px}
+  .pin.demand{background:var(--surface);color:var(--primary-dark)}
+  .pin.cluster{font-size:11px;font-weight:600;background:var(--primary-dark);border-color:#fff}
+  .legend{position:absolute;left:16px;bottom:64px;width:300px;background:var(--surface);border-radius:var(--r-md);box-shadow:var(--el-float);padding:12px;z-index:15}
+  .legend .hd{display:flex;align-items:center;justify-content:space-between}
+  .legend .hd b{font-size:13px;line-height:20px}
+  .legend .hd span{font-size:12px;color:var(--text-2)}
+  .cats{display:flex;justify-content:space-between;margin-top:8px}
+  .cat{width:52px;display:flex;flex-direction:column;align-items:center;gap:4px}
+  .cat .d{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+  .cat .d .glyph{width:14px;height:14px}
+  .cat .l{font-size:11px;line-height:16px;color:var(--text-2)}
+  .lgline{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+  .lgline .s{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);flex:none}
+  .lgline .s .glyph{width:14px;height:14px}
+  .lgline .tx{font-size:12px;line-height:18px;color:var(--text-2)}
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--surface);border-top:1px solid var(--border);display:flex;z-index:25}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:11px;color:var(--text-2)}
+  .tab.active{color:var(--primary)}
+  .anchor{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 8px 0 4px;border-radius:16px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--el-card)}
+  .anchor .a{width:24px;height:24px;border-radius:50%;background:var(--cat-house-deep);color:#fff;display:flex;align-items:center;justify-content:center}
+  .anchor .a .glyph{width:14px;height:14px}
+  .anchor .tx{font-size:12px;line-height:18px;font-weight:600;color:var(--text-1)}
+  .succ{flex:1;display:flex;flex-direction:column;padding:16px 24px 24px;overflow:hidden}
+  .succ .illocard{margin-top:8px}
+  .succ .anchorwrap{display:flex;justify-content:center;margin-top:8px}
+  .succ h2{font-size:22px;line-height:32px;font-weight:600;text-align:center;margin-top:8px}
+  .succ .sub{font-size:13px;line-height:20px;color:var(--text-2);text-align:center}
+  .ccard{margin-top:16px;background:var(--surface);border-radius:var(--r-lg);border:1px solid #22C55E;padding:12px 16px}
+  .ccard .h{font-size:15px;line-height:22px;font-weight:600;color:#15803D;display:flex;align-items:center;gap:8px}
+  .ccard .h .dot{width:10px;height:10px;border-radius:50%;background:#22C55E}
+  .ccard .m{font-size:12px;line-height:18px;color:var(--text-3);margin-top:4px}
+  .ccard .b{font-size:13px;line-height:20px;color:var(--text-1);margin-top:8px}
+  .vnote{margin-top:8px;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:8px 12px;font-size:12px;line-height:18px;color:var(--text-2)}
+  .succ .btnrow{margin-top:12px}
+  .succ .btn{flex:1;min-width:0}
+
+  .board2{width:100%;max-width:980px;background:#fff;border-radius:16px;padding:20px 24px;margin:24px auto 0;font-size:12px;line-height:1.75;color:#334155}
+  .board2 h2{font-size:15px;margin:0 0 8px}
+  .board2 h3{font-size:13px;margin:18px 0 8px}
+  .board2 table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}
+  .board2 th,.board2 td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+  .board2 th{background:var(--bg)}
+  .board2 td:first-child{white-space:nowrap}
+  .board2 code{background:var(--bg);padding:0 4px;border-radius:4px}
+  .ok{color:#0A6B4C;font-weight:600}
+  .bad{color:#B91C1C;font-weight:600}
+  .note{background:var(--bg);border-left:3px solid var(--primary);padding:8px 12px;border-radius:0 8px 8px 0;margin-top:10px}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px}
+  .sw{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+  .swatch{width:120px;border:1px solid var(--border);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:4px;align-items:center}
+  .swatch .cir{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff}
+  .swatch .cir .glyph{width:24px;height:24px}
+  .swatch .nm{font-size:11px;line-height:16px;color:var(--text-2)}
+</style>
+</head>
+<body>
+<!-- 类目字形与 I1 资产同源：内联 assets/icons/category/{1,2,3,4,5}.svg 的路径 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-work" viewBox="0 0 256 256"><path fill="currentColor" d="M224 64h-48v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H32a16 16 0 0 0-16 16v28a4 4 0 0 0 4 4h44V96.27A8.17 8.17 0 0 1 71.47 88A8 8 0 0 1 80 96v16h96V96.27a8.17 8.17 0 0 1 7.47-8.27a8 8 0 0 1 8.53 8v16h44a4 4 0 0 0 4-4V80a16 16 0 0 0-16-16m-64 0H96v-8a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8Zm80 68v60a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16v-60a4 4 0 0 1 4-4h44v16a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.27V128h96v16a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25V128h44a4 4 0 0 1 4 4"/></symbol>
+  <symbol id="g-house" viewBox="0 0 256 256"><path fill="currentColor" d="M224 120v96a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-52a4 4 0 0 0-4-4h-40a4 4 0 0 0-4 4v52a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-96a16 16 0 0 1 4.69-11.31l80-80a16 16 0 0 1 22.62 0l80 80A16 16 0 0 1 224 120"/></symbol>
+  <symbol id="g-car" viewBox="0 0 256 256"><path fill="currentColor" d="M240 112h-28.69L168 68.69A15.86 15.86 0 0 0 156.69 64H44.28A16 16 0 0 0 31 71.12L1.34 115.56A8.07 8.07 0 0 0 0 120v48a16 16 0 0 0 16 16h17a32 32 0 0 0 62 0h66a32 32 0 0 0 62 0h17a16 16 0 0 0 16-16v-40a16 16 0 0 0-16-16M44.28 80h112.41l32 32H23ZM64 192a16 16 0 1 1 16-16a16 16 0 0 1-16 16m128 0a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></symbol>
+  <symbol id="g-life" viewBox="0 0 256 256"><path fill="currentColor" d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-88 96a48.05 48.05 0 0 1-48-48a8 8 0 0 1 16 0a32 32 0 0 0 64 0a8 8 0 0 1 16 0a48.05 48.05 0 0 1-48 48"/></symbol>
+  <symbol id="g-service" viewBox="0 0 256 256"><path fill="currentColor" d="M16 176a8 8 0 0 1 8-8h8v-16a96.12 96.12 0 0 1 88-95.66V40h-16a8 8 0 0 1 0-16h48a8 8 0 0 1 0 16h-16v16.34A96.12 96.12 0 0 1 224 152v16h8a8 8 0 0 1 0 16H24a8 8 0 0 1-8-8m216 24H24a8 8 0 0 0 0 16h208a8 8 0 0 0 0-16"/></symbol>
+</svg>
+
+<h1>I5 · 图形进入信息层 · D1 设计稿</h1>
+<div class="lead">390×844 · 6 个空态 + 地图图例 + 发布成功卡 + 彩色锚点校准<br>插画改用 Storyset（Rafiki）并统一替换为品牌青；免费许可需在「关于」页署名 <span class="mono">Illustrations by Storyset</span></div>
+
+<div class="board">
+
+  <!-- ① 列表空 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">空态演示 · 非真实供给</div>
+      <div class="screen">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+        <div class="appbar"><span class="t">附近</span><span class="sub">5km · 0 条</span><span class="act">地图</span></div>
+        <div class="filters"><span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span><span class="chip">二手</span></div>
+        <div class="body">
+          <div class="illocard"><img alt="Storyset 空数据：列表为空" src="storyset/brand/empty-list.svg" width="242" height="242" style="object-fit:contain"></div>
+          <div class="etitle">这一带还没有信息</div>
+          <div class="esub">刚开城，等你发第一条。<br>也可以先扩大范围看看。</div>
+          <div class="btnrow"><span class="btn line">放宽到 5km</span><span class="btn solid">去发布</span></div>
+          <div class="ecap">当前圆心：合肥 · 蜀山区 · 5km</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>① 列表空 · Storyset no-data</b><br>空数据板 + 人物；品牌青替换原蓝<br>语义：附近还没有信息</div>
+  </div>
+
+  <!-- ② 零结果 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">空态演示 · 非真实供给</div>
+      <div class="screen">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+        <div class="appbar"><span class="t">附近</span><span class="sub">5km · 0 条</span><span class="act">地图</span></div>
+        <div class="filters"><span class="chip on">房屋 · 整租</span><span class="chip">5km</span><span class="chip">完整</span></div>
+        <div class="body">
+          <div class="illocard"><img alt="Storyset 搜索无结果" src="storyset/brand/zero-result.svg" width="242" height="242" style="object-fit:contain"></div>
+          <div class="etitle">这组条件没有结果</div>
+          <div class="esub">条件越窄越容易搜不到。<br>清掉一项或扩大范围试试。</div>
+          <div class="condline"><span class="cond">房屋 · 整租</span><span class="cond">5km</span><span class="cond">完整</span></div>
+          <div class="btnrow"><span class="btn ghost">清除筛选</span><span class="btn solid">扩大到全城</span></div>
+          <div class="ecap">与「列表空」分开：有筛选条件时优先给「清条件」</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>② 零结果 · Storyset search</b><br>搜索动作 + 空结果；与①共用 Rafiki 画风<br>语义：不是没内容，是这组条件没有</div>
+  </div>
+
+  <!-- ③ 收藏空 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">空态演示 · 非真实供给</div>
+      <div class="screen">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+        <div class="appbar"><span class="back">←</span><span class="t" style="font-size:15px">我的收藏</span></div>
+        <div class="seg"><span class="on">资源</span><span>需求</span><span>全部</span></div>
+        <div class="body">
+          <div class="illocard"><img alt="Storyset 空箱：收藏为空" src="storyset/brand/fav-empty.svg" width="242" height="242" style="object-fit:contain"></div>
+          <div class="etitle">还没有收藏</div>
+          <div class="esub">看到合适的，点星标存起来。<br>下次就不用再找一遍。</div>
+          <div class="btnrow"><span class="btn solid">去附近逛逛</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>③ 收藏空 · Storyset empty</b><br>空箱，最直白的「空」<br>语义：收藏夹里一条都没有</div>
+  </div>
+
+  <!-- ④ 消息空 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">空态演示 · 非真实供给</div>
+      <div class="screen">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+        <div class="appbar"><span class="t">消息</span></div>
+        <div class="srv">
+          <span class="ic">服</span>
+          <div><div class="tt">找丫找服务号</div><div class="ss">通知 · 审核结果 · 到期提醒</div></div>
+        </div>
+        <div class="body">
+          <div class="illocard"><img alt="Storyset 空信封：消息为空" src="storyset/brand/msg-empty.svg" width="242" height="242" style="object-fit:contain"></div>
+          <div class="etitle">还没有会话</div>
+          <div class="esub">在详情页点「联系 TA」，<br>聊天就会出现在这里。</div>
+          <div class="btnrow"><span class="btn solid">去附近看看</span></div>
+          <div class="ecap">服务号行固定保留（2026-11-28 真机修正）</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>④ 消息空 · Storyset envelope</b><br>空信封；不画「正在聊天」<br>语义：还没有消息</div>
+  </div>
+
+  <!-- ⑤ 无网络 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">空态演示 · 非真实供给</div>
+      <div class="screen">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+        <div class="appbar"><span class="t">附近</span><span class="sub">5km</span><span class="act">地图</span></div>
+        <div class="stale">⚠ 网络不给力，已保留上次结果</div>
+        <div class="body">
+          <div class="illocard"><img alt="Storyset 断开连接：无网络" src="storyset/brand/offline.svg" width="242" height="242" style="object-fit:contain"></div>
+          <div class="etitle">内容没加载出来</div>
+          <div class="esub">检查网络后重试。<br>已有结果不会丢，联网后自动刷新。</div>
+          <div class="btnrow"><span class="btn solid">重试</span></div>
+          <div class="ecap">首屏失败才整屏出图；有旧数据时只出顶部 44px 提示条</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>⑤ 无网络 · Storyset no-connection</b><br>断开的连接；错误态独立插画<br>语义：不是没有，是加载不出来</div>
+  </div>
+
+  <!-- ⑥ 定位权限 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">空态演示 · 非真实供给</div>
+      <div class="screen">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+        <div class="body" style="justify-content:flex-start;padding-top:24px">
+          <div class="illocard"><img alt="Storyset 盾牌：定位权限被禁用" src="storyset/brand/permission.svg" width="242" height="242" style="object-fit:contain"></div>
+          <div class="etitle">打开定位，看看附近</div>
+          <div class="esub">授权后自动按当前位置找。<br>不授权也能手动选城市。</div>
+          <div class="btnrow" style="flex-direction:column;align-items:stretch">
+            <span class="btn solid">去系统设置打开</span>
+            <span class="btn ghost">手动选择城市</span>
+          </div>
+          <div class="ecap">两态共用同一布局：A 从未授权 / B 已拒绝<br>只换文案与主按钮动作，不做硬门禁</div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>⑥ 权限 · Storyset security</b><br>盾牌表示授权/安全，比定位针更准确<br>语义：定位权限被禁用</div>
+  </div>
+
+  <!-- ⑦ 地图图例 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">图例演示 · 非真实供给</div>
+      <div class="map-bg"></div>
+      <div class="status" style="position:relative;z-index:10"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="maptop">
+        <div class="r"><span class="q">附近</span><span class="c">5km</span><span class="c">全部</span><span class="c">完整</span></div>
+      </div>
+      <span class="pin" style="left:56px;top:220px;background:var(--cat-house-deep)"><svg class="glyph"><use href="#g-house"/></svg></span>
+      <span class="pin" style="left:150px;top:270px;background:var(--cat-work-deep)"><svg class="glyph"><use href="#g-work"/></svg></span>
+      <span class="pin demand" style="left:246px;top:236px"><svg class="glyph"><use href="#g-house"/></svg></span>
+      <span class="pin cluster" style="left:286px;top:330px">12</span>
+      <span class="pin" style="left:86px;top:380px;background:var(--cat-vehicle-deep)"><svg class="glyph"><use href="#g-car"/></svg></span>
+      <span class="pin demand" style="left:190px;top:420px;background:var(--surface);color:var(--cat-service-deep)"><svg class="glyph"><use href="#g-service"/></svg></span>
+      <span class="pin" style="left:270px;top:470px;background:var(--cat-life-deep)"><svg class="glyph"><use href="#g-life"/></svg></span>
+      <div class="legend">
+        <div class="hd"><b>图例</b><span>收起</span></div>
+        <div class="cats">
+          <div class="cat"><span class="d" style="background:var(--cat-work-deep)"><svg class="glyph"><use href="#g-work"/></svg></span><span class="l">工作</span></div>
+          <div class="cat"><span class="d" style="background:var(--cat-house-deep)"><svg class="glyph"><use href="#g-house"/></svg></span><span class="l">房屋</span></div>
+          <div class="cat"><span class="d" style="background:var(--cat-vehicle-deep)"><svg class="glyph"><use href="#g-car"/></svg></span><span class="l">车辆</span></div>
+          <div class="cat"><span class="d" style="background:var(--cat-life-deep)"><svg class="glyph"><use href="#g-life"/></svg></span><span class="l">生活</span></div>
+          <div class="cat"><span class="d" style="background:var(--cat-service-deep)"><svg class="glyph"><use href="#g-service"/></svg></span><span class="l">服务</span></div>
+        </div>
+        <div class="lgline"><span class="s" style="background:var(--cat-house-deep);color:#fff;border-color:var(--cat-house-deep)"><svg class="glyph"><use href="#g-house"/></svg></span><span class="tx">实心 = 有资源</span></div>
+        <div class="lgline"><span class="s" style="background:#fff;color:var(--cat-house-deep)"><svg class="glyph"><use href="#g-house"/></svg></span><span class="tx">空心 + 类目色字形 = 有需求</span></div>
+      </div>
+      <div class="tabbar"><span class="tab active">附近</span><span class="tab">消息</span><span class="tab">发布</span><span class="tab">我的</span></div>
+    </div>
+    <div class="caption"><b>⑦ 地图图例 · 展开态</b><br>左下 300px 卡片，距底栏 8px；「收起」后为 44px「图例」胶囊<br>五类圆点取 <span class="mono">deepColor</span>，实心/空心语义与列表徽标一致</div>
+  </div>
+
+  <!-- ⑧ 发布成功 -->
+  <div class="col">
+    <div class="frame">
+      <div class="banner">结果页演示 · 非真实供给</div>
+      <div class="screen">
+        <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+        <div class="succ">
+          <div class="illocard"><img alt="Storyset 上传：发布成功" src="storyset/brand/publish-success.svg" width="242" height="242" style="object-fit:contain"></div>
+          <div class="anchorwrap"><span class="anchor"><span class="a"><svg class="glyph"><use href="#g-house"/></svg></span><span class="tx">房屋 · 整租</span></span></div>
+          <h2>发布成功</h2>
+          <div class="sub">附近的人已经能看到你的信息</div>
+          <div class="ccard">
+            <div class="h"><span class="dot"></span>当前完整度：完整</div>
+            <div class="m">三条件满足 3 / 3（依据 §9.8）</div>
+            <div class="b">已是最高档，推荐池权重 ×2，附近人 2 倍概率看到你</div>
+          </div>
+          <div class="vnote">有效期 7 天。到期我们会问你「这条还在吗」，点一下续 7 天。</div>
+          <div class="btnrow"><span class="btn ghost">去首页看效果</span><span class="btn solid">我的发布</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="caption"><b>⑧ 发布成功 · Storyset uploading</b><br>上传动作，信息正在发出<br>语义：你的信息已进入附近</div>
+  </div>
+
+</div>
+
+<!-- 规格板 -->
+<div class="board2">
+  <h2>1. G5 首屏面积（390×844 = 329,160 px²，非文字视觉块并集）</h2>
+  <table>
+    <thead><tr><th>帧</th><th>视觉块</th><th>面积 px²</th><th>占比</th><th>≥8%</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>① 列表空</td><td>插画带 342×242（Storyset 插画）</td><td>82,764</td><td>25.1%</td><td class="ok">是</td><td rowspan="6">7 屏同一 Rafiki 画风 + 品牌改色；插画带落在空态内部，不贴边</td></tr>
+      <tr><td>② 零结果</td><td>插画带 342×242</td><td>82,764</td><td>25.1%</td><td class="ok">是</td></tr>
+      <tr><td>③ 收藏空</td><td>插画带 342×242</td><td>82,764</td><td>25.1%</td><td class="ok">是</td></tr>
+      <tr><td>④ 消息空</td><td>插画带 342×242</td><td>82,764</td><td>25.1%</td><td class="ok">是</td></tr>
+      <tr><td>⑤ 无网络</td><td>插画带 342×242</td><td>82,764</td><td>25.1%</td><td class="ok">是</td></tr>
+      <tr><td>⑥ 权限</td><td>插画带 342×242</td><td>82,764</td><td>25.1%</td><td class="ok">是</td></tr>
+      <tr><td>⑧ 发布成功</td><td>插画带 342×242</td><td>82,764</td><td>25.1%</td><td class="ok">是</td><td>上传动作与人物同在图内</td></tr>
+      <tr><td>⑦ 地图图例</td><td>图例圆点 5×24 + 两条样本</td><td>≈3,164</td><td>1.0%</td><td class="bad">不单列</td><td>图例为覆盖件，不单列为一屏；地图屏面积基线见 I0 / I2，视觉语言由 I6 负责</td></tr>
+    </tbody>
+  </table>
+  <div class="note">G5 另两条：①「首屏至少一张真实内容图」——空态帧无真实供给，按 G5 允许的「无图用同骨架大字形」处理：插画带用 Storyset 状态插画，五类 Pin 与地图同源；②「插画 / IP / 分类字形同源同画风」——7 张全部来自 Storyset Rafiki 同一画风并统一改品牌色，字形来自 I1 的 152 枚资产。</div>
+
+  <h2>2. 空态规范（6 态）</h2>
+  <table>
+    <thead><tr><th>场景</th><th>图形 scene</th><th>标题</th><th>主动作</th><th>次动作</th><th>必须保留</th></tr></thead>
+    <tbody>
+      <tr><td>① 列表空</td><td>storyset/no-data</td><td>这一带还没有信息</td><td>去发布</td><td>放宽到 5km</td><td>当前圆心回显</td></tr>
+      <tr><td>② 零结果</td><td>storyset/search</td><td>这组条件没有结果</td><td>扩大到全城</td><td>清除筛选</td><td>条件回显</td></tr>
+      <tr><td>③ 收藏空</td><td>storyset/empty</td><td>还没有收藏</td><td>去附近逛逛</td><td>—</td><td>三段 Tab</td></tr>
+      <tr><td>④ 消息空</td><td>storyset/envelope</td><td>还没有消息</td><td>去附近看看</td><td>—</td><td>服务号行置顶</td></tr>
+      <tr><td>⑤ 无网络</td><td>storyset/no-connection</td><td>内容没加载出来</td><td>重试</td><td>—</td><td>有旧数据时只出 44px 提示条</td></tr>
+      <tr><td>⑥ 权限</td><td>storyset/security</td><td>打开定位，看看附近</td><td>去系统设置打开</td><td>手动选择城市</td><td>A/B 两态共用布局</td></tr>
+    </tbody>
+  </table>
+  <div class="note">空态组件统一为「插画带 + 标题 17/24 + 解释 13/20 + 动作 44」，不新增字段、不改筛选与发布口径。插画带底面取 <span class="mono">primaryLight</span>（342×242，占屏 25%，同时满足 J27 的 8% 色面与「图形落在空态内部」）；7 张 SVG 无背景矩形，直接落在浅青面上。</div>
+
+  <h3>2.1 Storyset 插画 + 品牌改色：用「空容器」讲清空态</h3>
+  <p>插画来自 Storyset Rafiki 系列，按状态选「空」的容器：空数据板 / 搜索无结果 / 空箱 / 空信封 / 断连 / 盾牌 / 上传。原蓝 <span class="mono">#407BFF</span> 统一替换为品牌青 <span class="mono">#0B7C8C</span>，珊瑚 <span class="mono">#FF8B7B</span> 替换为暖橙 <span class="mono">#DE9A5A</span>；肤色、深色与灰阶保持原样，不改构图。</p>
+  <table>
+    <thead><tr><th>状态</th><th>素材</th><th>空在哪</th><th>授权</th></tr></thead>
+    <tbody>
+      <tr><td>① 列表空</td><td>no-data</td><td>空数据板 + 人物，附近没有信息</td><td rowspan="7">Storyset 免费许可：可商用，需在「关于」页署名 <span class="mono">Illustrations by Storyset</span> 并链接 storyset.com</td></tr>
+      <tr><td>② 零结果</td><td>search</td><td>搜索动作 + 无结果</td></tr>
+      <tr><td>③ 收藏空</td><td>empty</td><td>空箱，收藏夹里没有东西</td></tr>
+      <tr><td>④ 消息空</td><td>envelope</td><td>空信封，没有消息</td></tr>
+      <tr><td>⑤ 无网络</td><td>no-connection</td><td>断开的连接</td></tr>
+      <tr><td>⑥ 权限</td><td>security</td><td>盾牌，授权/安全被阻断</td></tr>
+      <tr><td>⑧ 发布成功</td><td>uploading</td><td>上传动作，信息正在发出</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>为什么不用 iconfont</b>：iconfont 页脚明确「素材内容请勿直接商用；商业媒体/自媒体须事先联系」，商用需逐张确认作者或联系平台，不能直接上线；Storyset 许可清晰、成套空态、可改色，因此作为最终来源。<b>J40 已由用户裁定覆盖</b>：插画不再来自能力库骨架，改为「Storyset Rafiki + 品牌改色 + 署名」。</div>
+
+  <h2>3. 插画资产与复用</h2>
+  <table>
+    <thead><tr><th>项</th><th>值</th></tr></thead>
+    <tbody>
+      <tr><td>来源</td><td>Storyset（Rafiki 风格）：<span class="mono">no-data</span> / <span class="mono">search</span> / <span class="mono">empty</span> / <span class="mono">envelope</span> / <span class="mono">no-connection</span> / <span class="mono">security</span> / <span class="mono">uploading</span>，逐张详情页与来源 URL 记在 <span class="mono">storyset/brand/manifest.json</span></td></tr>
+      <tr><td>改色</td><td><span class="mono">#407BFF → #0B7C8C</span>（品牌青）、<span class="mono">#FF8B7B → #DE9A5A</span>（暖橙）、<span class="mono">#DE5753/#FF5652/#ED847E → #B4531A</span>（深暖）；肤色、<span class="mono">#263238</span> 深色与灰阶不动</td></tr>
+      <tr><td>许可</td><td>Storyset 免费可商用，但**必须署名**：在 App「关于/设置」页加一行 <span class="mono">Illustrations by Storyset</span> 并链接 <span class="mono">storyset.com</span>；若后续购买 Freepik Premium 可去掉</td></tr>
+      <tr><td>校验</td><td><span class="mono">manifest.json</span>：7 张 viewBox 500×500、无位图、SHA-256 已记录；品牌青残留检查通过；透明背景，无 500×500 白底矩形</td></tr>
+      <tr><td>落码方式</td><td>SVG 复制到 <span class="mono">assets/illustrations/storyset/</span>，沿用 I1 的 <span class="mono">flutter_svg</span> 通道；页面按 242×242 <span class="mono">object-fit:contain</span> 落在 <span class="mono">primaryLight</span> 插画带上</td></tr>
+      <tr><td>包体</td><td>单张 17–80KB，7 张合计约 219KB；接入前做 SVGO 压缩，保留矢量优先口径</td></tr>
+      <tr><td>尺寸</td><td>500×500 正方形；页面 242×242 等比缩放，插画带 342×242，四周留白由透明画布承担</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. 地图图例规范</h2>
+  <table>
+    <thead><tr><th>项</th><th>口径</th></tr></thead>
+    <tbody>
+      <tr><td>位置</td><td>地图左下，距底栏 <span class="mono">AppSpacing.sm</span>；展开宽 300，最大高度不超过底栏上方 260</td></tr>
+      <tr><td>两态</td><td>收起 = 44px「图例」胶囊（命中 ≥44）；展开 = 五类圆点 + 实心/空心两条样本</td></tr>
+      <tr><td>颜色</td><td>圆点与样本一律取 <span class="mono">deepColor</span>（白字对比 4.81–4.87:1）；不使用原色承载白字（2.54–4.23:1 不达 AA）</td></tr>
+      <tr><td>语义</td><td>实心 = 有资源；空心 + 类目色字形 = 有需求。与 <span class="mono">_CategoryBadge</span> / Pin 完全一致，不新增第三套语义</td></tr>
+      <tr><td>不遮挡</td><td>图例不覆盖右下 FAB 与顶部条件带；展开时若选中详情卡，图例自动收起（避免两层浮层叠压）</td></tr>
+    </tbody>
+  </table>
+
+  <h2>5. 彩色锚点（U-26，B 方案）校准</h2>
+  <div class="sw">
+    <div class="swatch"><span class="cir" style="background:var(--cat-work-deep)"><svg class="glyph"><use href="#g-work"/></svg></span><span class="nm">工作 #326FD1 · 4.85:1</span></div>
+    <div class="swatch"><span class="cir" style="background:var(--cat-house-deep)"><svg class="glyph"><use href="#g-house"/></svg></span><span class="nm">房屋 #8055E2 · 4.87:1</span></div>
+    <div class="swatch"><span class="cir" style="background:var(--cat-vehicle-deep)"><svg class="glyph"><use href="#g-car"/></svg></span><span class="nm">车辆 #B85510 · 4.83:1</span></div>
+    <div class="swatch"><span class="cir" style="background:var(--cat-life-deep)"><svg class="glyph"><use href="#g-life"/></svg></span><span class="nm">生活 #0B825A · 4.82:1</span></div>
+    <div class="swatch"><span class="cir" style="background:var(--cat-service-deep)"><svg class="glyph"><use href="#g-service"/></svg></span><span class="nm">服务 #C63C81 · 4.81:1</span></div>
+  </div>
+  <table>
+    <thead><tr><th>态</th><th>底色</th><th>字形色</th><th>用在哪</th><th>对比度</th></tr></thead>
+    <tbody>
+      <tr><td>资源（实心）</td><td><span class="mono">deepColor</span></td><td>白</td><td>列表徽标 / 地图 Pin / 图例实心样本 / 发布成功锚点</td><td class="ok">4.81–4.87:1</td></tr>
+      <tr><td>需求（空心）</td><td>白 / 透明</td><td><span class="mono">deepColor</span></td><td>列表徽标 / 地图 Pin / 图例空心样本</td><td class="ok">4.81–4.87:1</td></tr>
+      <tr><td>需求浅底</td><td><span class="mono">primaryLight</span></td><td><span class="mono">deepColor</span></td><td class="bad">不使用</td><td>4.33–4.38:1，不达 AA</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>只校准不改语义</b>：资源=实心、需求=空心保持 PRD §6.4.1 原义；本次只统一「承载白字必须用 deepColor」「需求态浅底只允许白底」两条，并把五类锚点带进图例与发布成功卡。<b>不加首页彩色入口行</b>（A 方案不做），C1 仍为 0 —— 验收表写「策略性不适用」，不写「通过」。</div>
+
+  <h2>6. 能力库证据（D1）</h2>
+  <table>
+    <thead><tr><th>命令</th><th>退出码</th><th>结论</th><th>产物</th></tr></thead>
+    <tbody>
+      <tr><td><span class="mono">ds.js doctor</span></td><td>0</td><td>库路径 / 判据 / Token / Node / Playwright 全 ✓</td><td>终端输出</td></tr>
+      <tr><td><span class="mono">ds.js scan-dart</span></td><td>1（有命中）</td><td>161 处（font 14 / color 100 / spacing 47），与基线持平</td><td>终端输出</td></tr>
+      <tr><td><span class="mono">node .tmp/storyset_recolor.js</span></td><td>0</td><td>7 张品牌色 SVG + <span class="mono">manifest.json</span>；viewBox 500×500；来源 URL 与 SHA-256 已记录；品牌青残留 0</td><td><span class="mono">docs/design/i5/storyset/brand/</span></td></tr>
+      <tr><td><span class="mono">ds.js check --project .</span></td><td>0</td><td>15/15（J27 债 19/6、J32 债 46/196 为跨页既有）</td><td>终端输出</td></tr>
+      <tr><td><span class="mono">ds.js visual audit</span></td><td>1（V8 低分）</td><td>V10 5/5（对比度失败 0）、V2 5/5、C1 = 0；V8「首屏卡片 0 条」是空态设计结果</td><td><span class="mono">reports/audit/</span></td></tr>
+      <tr><td><span class="mono">ds.js visual illustrate / hero + verify</span></td><td>0</td><td><b>仅作配色与尺寸参照</b>：84 / 72 张通过、fixtures 全拦住；交付不使用其人物插画（用户裁定改用 Storyset）</td><td><span class="mono">generated/</span></td></tr>
+      <tr><td>署名检查</td><td>待 D3</td><td>「关于/设置」页需出现 <span class="mono">Illustrations by Storyset</span> 且链接可点；未加署名不得发布</td><td>验收表</td></tr>
+    </tbody>
+  </table>
+  <div class="note">评审时另跑 <span class="mono">ds.js check</span>（硬违规 0 才进入 D2）与 <span class="mono">visual audit</span> 的 C1 / C2；<span class="mono">state-check</span> / <span class="mono">a11y-audit</span> 依赖 Flutter 桥接，编码阶段标「未运行」，不得写「通过」。</div>
+
+  <h2>7. 边界与回滚</h2>
+  <table>
+    <thead><tr><th>项</th><th>口径</th></tr></thead>
+    <tbody>
+      <tr><td>不做</td><td>首页彩色入口行（A 方案）；不做分享卡外发（U-17 条件项未开闸）；不改分类树、筛选、发布与卡片槽位</td></tr>
+      <tr><td>C1</td><td>彩色入口 0 个，属策略性不适用；验收表不得写「通过」</td></tr>
+      <tr><td>回滚</td><td>插画按场景独立资产，删除或替换 <span class="mono">assets/illustrations/</span> 对应文件即可单屏回退；空态组件保留文字降级</td></tr>
+      <tr><td>未运行</td><td><span class="mono">state-check</span> / <span class="mono">a11y-audit</span> / <span class="mono">visual audit</span> 的 Flutter 侧项；真机读屏与 8% 实测归 D4</td></tr>
+    </tbody>
+  </table>
+
+  <h2>8. 人工判据逐条结论（对应 I5 评审门禁）</h2>
+  <table>
+    <thead><tr><th>判据</th><th>结论</th><th>可观察证据</th></tr></thead>
+    <tbody>
+      <tr><td>J7 辨识度由资产层提供</td><td>部分成立</td><td>插画是 Storyset 通用素材，本身不构成独有签名；独有性由「品牌青改色 + I1 五类字形 + Pin 体系」承担，插画只负责状态语气。如实登记，不写「完全成立」</td></tr>
+      <tr><td>J11 签名面积 × 一致性</td><td class="ok">成立</td><td>插画带 342×242 = 整屏 25%（≥8%）；7 屏同一 Rafiki 画风 + 同一品牌改色，不是只出现在小元素里</td></tr>
+      <tr><td>J25 母题管底 / 分隔 / 图形 / 插画</td><td class="ok">成立</td><td>底 = <span class="mono">primaryLight</span> 插画带；分隔 = 卡边与 Token 1px 边框；图形 = I1 五类字形；插画 = Storyset Rafiki 同一画风 + 品牌改色，四项同源</td></tr>
+      <tr><td>J26 装饰必须由母题派生</td><td class="ok">成立</td><td>不新增纯装饰纹理；插画只承担状态语义（空 / 错 / 权限 / 成功），暖橙仅用于焦点</td></tr>
+      <tr><td>J40 插画来自骨架与动作库</td><td>已覆盖</td><td><b>用户 2026-12-01 裁定覆盖</b>：改用 Storyset（Rafiki）+ 品牌改色；许可为「免费可商用 + 必须署名」，D3 在「关于」页加 <span class="mono">Illustrations by Storyset</span>；<span class="mono">manifest.json</span> 记录 7 张来源与哈希</td></tr>
+      <tr><td>J2 二元属性双通道</td><td class="ok">成立</td><td>资源 / 需求同时用「实心 vs 空心 + 类目字形 + 图例文案」三个通道，灰度下仍可辨，颜色只做辅助</td></tr>
+      <tr><td>J27 每屏 ≥8% 非文字色面</td><td class="ok">通过</td><td><span class="mono">ds.js check</span> 15/15；插画带 25%，本页未新增低于 8% 的帧（J27 债 19/6 为跨页既有）</td></tr>
+      <tr><td>C2 内容真实性</td><td>策略性不适用</td><td>空态页无内容卡，不存在卖家身份 / 价格 / 距离 / 时间字段；发布成功卡只回显本次提交的类目与完整度，未伪造封面、价格或身份。库内 <span class="mono">content-audit</span> 只审计消费级模板、不接收 <span class="mono">--url</span>，故不虚报「已运行」</td></tr>
+      <tr><td>visual audit（C1 / C2 口径）</td><td>已运行</td><td>客观分：V2 2 / V3 5 / V9 5 / V10 5 / V4 3 / V7 3 / V1 1 / V8 1；C1 = 0（策略性不适用）；V10 对比度失败 0 条（修复前 1 条为 2.43:1，已改为 <span class="mono">textSecondary</span>）。V8「首屏卡片 0 条」是空态的设计结果，V7 17.8% 因图片按 1:1（J38）放在 342×242 带内，均不作缺陷。报告见 <span class="mono">reports/audit/</span></td></tr>
+      <tr><td>未运行</td><td>如实登记</td><td><span class="mono">state-check</span> / <span class="mono">a11y-audit</span> / 真机读屏依赖 Flutter 桥接，D4 前不得写「通过」；真机 8% 实测与逐屏对比归 D4</td></tr>
+    </tbody>
+  </table>
+  <div class="note"><b>一句话结论</b>：本设计稿在签名面积（J11）、母题一致（J25 / J26）与机器判据（check 15/15）上成立；J7 如实记为「部分成立」（插画为通用素材）；对比度已清零；C1 / C2 对空态策略性不适用，不写「通过」。</div>
+</div>
+</body>
+</html>

@@ -18,8 +18,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/cache/grid_id.dart';
+import '../../core/network/api_error_code.dart';
+import '../../core/network/api_exception.dart';
 import '../../core/text/distance_label.dart';
 import '../../core/time_format.dart';
+import '../../core/ui/empty_state_view.dart';
 import '../../design_tokens.dart';
 import '../../domain/category_tree.dart';
 import '../../domain/listing.dart';
@@ -202,6 +205,7 @@ class ListScreen extends ConsumerWidget {
     // 只在顶部加一条可点击重试的提示条 —— 把已看到的卡片清掉是更糟的体验。
     if (async.hasError && !async.isLoading && page == null) {
       return _LoadFailedState(
+        error: asApiException(async.error!),
         onRetry: () => ref.invalidate(searchPagerProvider(query)),
       );
     }
@@ -1151,21 +1155,32 @@ class _StaleBanner extends StatelessWidget {
 
 /// 列表加载失败态（与空态分开：失败要能重试，空结果要能放宽条件）。
 class _LoadFailedState extends StatelessWidget {
-  const _LoadFailedState({required this.onRetry});
+  const _LoadFailedState({required this.error, required this.onRetry});
+
+  /// 归一后的 API 异常，用于区分「没网」与业务错误。
+  final ApiException error;
 
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    // 网络失败用离线插画；其余错误保持中性图标，避免把业务错误画成「没网」。
+    final bool offline = error.code == ApiErrorCode.networkFailure;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.cloud_off,
-            size: 48,
-            color: Color(AppColors.textPlaceholder),
-          ),
+          if (offline)
+            const EmptyIllustration(
+              asset: 'assets/illustrations/storyset/offline.svg',
+              maxWidth: 220,
+            )
+          else
+            Icon(
+              Icons.cloud_off,
+              size: 48,
+              color: Color(AppColors.textPlaceholder),
+            ),
           const SizedBox(height: AppSpacing.md),
           Text(
             '信息加载失败',
@@ -1274,12 +1289,13 @@ class _EmptyState extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.search_off,
-              size: 48,
-              color: Color(AppColors.textPlaceholder),
+            EmptyIllustration(
+              // 有筛选条件时是「这组条件没有」，否则是「这一带还没有信息」。
+              asset: summary.isNotEmpty
+                  ? 'assets/illustrations/storyset/zero-result.svg'
+                  : 'assets/illustrations/storyset/empty-list.svg',
             ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.lg),
             Text(
               title,
               style: TextStyle(

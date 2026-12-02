@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>I5 · 信息共享图形语言 · 第三批（2026-12-01）</title>
+<style>
+  :root{
+    --primary:#0B7C8C; --primary-dark:#075E6B; --primary-mid:#7FBFC7; --primary-light:#E6F6F8;
+    --accent:#B4531A; --warm:#DE9A5A;
+    --work:#3B82F6; --house:#8B5CF6; --vehicle:#F97316; --life:#10B981; --service:#EC4899;
+    --work-d:#326FD1; --house-d:#8055E2; --vehicle-d:#B85510; --life-d:#0B825A; --service-d:#C63C81;
+    --text-1:#1F2937; --text-2:#6B7280; --border:#E5E7EB; --surface:#fff; --bg:#F8FAFC;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E2E8F0;font-family:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text-1);padding:24px}
+  h1{font-size:17px;font-weight:600;text-align:center;margin-bottom:4px}
+  .lead{font-size:12px;color:#475569;text-align:center;margin-bottom:20px;line-height:1.7}
+  .board{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .col{width:342px;background:#fff;border-radius:16px;padding:16px;box-shadow:0 8px 24px rgba(31,41,55,.10)}
+  .col h2{font-size:15px;line-height:22px;font-weight:600}
+  .col .tagline{font-size:12px;line-height:18px;color:var(--text-2);margin-top:4px}
+  .stage{background:var(--primary-light);border:1px solid #CDE9EC;border-radius:12px;margin-top:12px;padding:8px;display:flex;align-items:center;justify-content:center}
+  .art{display:block;width:280px;height:210px}
+  .pair{display:flex;gap:8px;margin-top:8px}
+  .pair .cell{flex:1;background:var(--primary-light);border:1px solid #CDE9EC;border-radius:8px;padding:4px;display:flex;flex-direction:column;align-items:center}
+  .pair .cell svg{width:140px;height:105px}
+  .pair .cell span{font-size:11px;line-height:16px;color:var(--text-2);margin-top:2px}
+  .pros{font-size:12px;line-height:20px;color:var(--text-1);margin-top:12px}
+  .pros b{color:var(--primary-dark)}
+  .pros .bad{color:#B91C1C}
+  .note{max-width:1100px;margin:24px auto 0;background:#fff;border-radius:16px;padding:16px 24px;font-size:12px;line-height:1.8;color:#334155}
+  .note h3{font-size:13px;margin-bottom:8px}
+  .note table{border-collapse:collapse;width:100%;font-size:12px;margin-top:8px}
+  .note th,.note td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+  .note th{background:var(--bg)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g1" viewBox="0 0 256 256"><path fill="currentColor" d="M224 64h-48v-8a24 24 0 0 0-24-24h-48a24 24 0 0 0-24 24v8H32a16 16 0 0 0-16 16v28a4 4 0 0 0 4 4h44V96.27A8.17 8.17 0 0 1 71.47 88A8 8 0 0 1 80 96v16h96V96.27a8.17 8.17 0 0 1 7.47-8.27a8 8 0 0 1 8.53 8v16h44a4 4 0 0 0 4-4V80a16 16 0 0 0-16-16m-64 0H96v-8a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8Zm80 68v60a16 16 0 0 1-16 16H32a16 16 0 0 1-16-16v-60a4 4 0 0 1 4-4h44v16a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25V128h96v16a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25V128h44a4 4 0 0 1 4 4"/></symbol>
+  <symbol id="g2" viewBox="0 0 256 256"><path fill="currentColor" d="M224 120v96a8 8 0 0 1-8 8h-56a8 8 0 0 1-8-8v-52a4 4 0 0 0-4-4h-40a4 4 0 0 0-4 4v52a8 8 0 0 1-8 8H40a8 8 0 0 1-8-8v-96a16 16 0 0 1 4.69-11.31l80-80a16 16 0 0 1 22.62 0l80 80A16 16 0 0 1 224 120"/></symbol>
+  <symbol id="g3" viewBox="0 0 256 256"><path fill="currentColor" d="M240 112h-28.69L168 68.69A15.86 15.86 0 0 0 156.69 64H44.28A16 16 0 0 0 31 71.12L1.34 115.56A8.07 8.07 0 0 0 0 120v48a16 16 0 0 0 16 16h17a32 32 0 0 0 62 0h66a32 32 0 0 0 62 0h17a16 16 0 0 0 16-16v-40a16 16 0 0 0-16-16M44.28 80h112.41l32 32H23ZM64 192a16 16 0 1 1 16-16a16 16 0 0 1-16 16m128 0a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></symbol>
+  <symbol id="g4" viewBox="0 0 256 256"><path fill="currentColor" d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-88 96a48.05 48.05 0 0 1-48-48a8 8 0 0 1 16 0a32 32 0 0 0 64 0a8 8 0 0 1 16 0a48.05 48.05 0 0 1-48 48"/></symbol>
+  <symbol id="g5" viewBox="0 0 256 256"><path fill="currentColor" d="M16 176a8 8 0 0 1 8-8h8v-16a96.12 96.12 0 0 1 88-95.66V40h-16a8 8 0 0 1 0-16h48a8 8 0 0 1 0 16h-16v16.34A96.12 96.12 0 0 1 224 152v16h8a8 8 0 0 1 0 16H24a8 8 0 0 1-8-8m216 24H24a8 8 0 0 0 0 16h208a8 8 0 0 0 0-16"/></symbol>
+
+  <!-- A 全：一张信息卡 → 五个 Pin（信息被共享到附近五类） -->
+  <symbol id="aFull" viewBox="0 0 240 180">
+    <g stroke="#7FBFC7" stroke-width="2" stroke-linecap="round">
+      <line x1="96" y1="82" x2="62" y2="60"/><line x1="144" y1="82" x2="178" y2="60"/>
+      <line x1="92" y1="104" x2="54" y2="124"/><line x1="148" y1="104" x2="186" y2="124"/>
+      <line x1="120" y1="72" x2="120" y2="36"/>
+    </g>
+    <g transform="translate(120,96)">
+      <rect x="-36" y="-28" width="72" height="56" rx="10" fill="#FFFFFF" stroke="#075E6B" stroke-width="2.4"/>
+      <rect x="-36" y="-28" width="72" height="14" rx="7" fill="#0B7C8C"/>
+      <g transform="translate(-10,0) scale(0.078)"><use href="#g2" color="#8055E2"/></g>
+      <path d="M18 -18 l4 4 7 -8" fill="none" stroke="#DE9A5A" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(56,54)"><circle r="14" fill="#326FD1" stroke="#FFFFFF" stroke-width="2.4"/><g transform="translate(-7,-7) scale(0.055)"><use href="#g1" color="#FFFFFF"/></g></g>
+    <g transform="translate(184,54)"><circle r="14" fill="#8055E2" stroke="#FFFFFF" stroke-width="2.4"/><g transform="translate(-7,-7) scale(0.055)"><use href="#g2" color="#FFFFFF"/></g></g>
+    <g transform="translate(48,130)"><circle r="14" fill="#B85510" stroke="#FFFFFF" stroke-width="2.4"/><g transform="translate(-7,-7) scale(0.055)"><use href="#g3" color="#FFFFFF"/></g></g>
+    <g transform="translate(192,130)"><circle r="14" fill="#0B825A" stroke="#FFFFFF" stroke-width="2.4"/><g transform="translate(-7,-7) scale(0.055)"><use href="#g4" color="#FFFFFF"/></g></g>
+    <g transform="translate(120,30)"><circle r="14" fill="#C63C81" stroke="#FFFFFF" stroke-width="2.4"/><g transform="translate(-7,-7) scale(0.055)"><use href="#g5" color="#FFFFFF"/></g></g>
+    <circle cx="66" cy="96" r="2.4" fill="#DE9A5A"/><circle cx="176" cy="96" r="2.4" fill="#DE9A5A"/>
+  </symbol>
+  <!-- A 空：卡片空、连线虚、Pin 空 -->
+  <symbol id="aEmpty" viewBox="0 0 240 180">
+    <g stroke="#7FBFC7" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6" opacity=".8">
+      <line x1="96" y1="82" x2="62" y2="60"/><line x1="144" y1="82" x2="178" y2="60"/>
+      <line x1="92" y1="104" x2="54" y2="124"/><line x1="148" y1="104" x2="186" y2="124"/>
+      <line x1="120" y1="72" x2="120" y2="36"/>
+    </g>
+    <g transform="translate(120,96)">
+      <rect x="-36" y="-28" width="72" height="56" rx="10" fill="#FFFFFF" stroke="#075E6B" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M-8 0 h16 M0 -8 v16" stroke="#DE9A5A" stroke-width="3" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(56,54)"><circle r="14" fill="#FFFFFF" stroke="#326FD1" stroke-width="2.4"/></g>
+    <g transform="translate(184,54)"><circle r="14" fill="#FFFFFF" stroke="#8055E2" stroke-width="2.4"/></g>
+    <g transform="translate(48,130)"><circle r="14" fill="#FFFFFF" stroke="#B85510" stroke-width="2.4"/></g>
+    <g transform="translate(192,130)"><circle r="14" fill="#FFFFFF" stroke="#0B825A" stroke-width="2.4"/></g>
+    <g transform="translate(120,30)"><circle r="14" fill="#FFFFFF" stroke="#C63C81" stroke-width="2.4"/></g>
+  </symbol>
+
+  <!-- B 全：社区共享栏，五类信息卡钉在板上 -->
+  <symbol id="bFull" viewBox="0 0 240 180">
+    <path d="M86 40 L60 22 M154 40 L180 22" stroke="#075E6B" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="60" cy="20" r="3" fill="#075E6B"/><circle cx="180" cy="20" r="3" fill="#075E6B"/>
+    <rect x="46" y="38" width="148" height="112" rx="12" fill="#FFFFFF" stroke="#075E6B" stroke-width="2.4"/>
+    <rect x="46" y="38" width="148" height="20" rx="10" fill="#0B7C8C"/>
+    <text x="120" y="52" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#FFFFFF">邻里共享栏</text>
+    <g>
+      <rect x="58" y="66" width="40" height="30" rx="4" fill="#326FD1"/><g transform="translate(71,74) scale(0.055)"><use href="#g1" color="#FFFFFF"/></g>
+      <rect x="100" y="66" width="40" height="30" rx="4" fill="#8055E2"/><g transform="translate(113,74) scale(0.055)"><use href="#g2" color="#FFFFFF"/></g>
+      <rect x="142" y="66" width="40" height="30" rx="4" fill="#B85510"/><g transform="translate(155,74) scale(0.055)"><use href="#g3" color="#FFFFFF"/></g>
+      <rect x="58" y="104" width="40" height="30" rx="4" fill="#0B825A"/><g transform="translate(71,112) scale(0.055)"><use href="#g4" color="#FFFFFF"/></g>
+      <rect x="100" y="104" width="40" height="30" rx="4" fill="#C63C81"/><g transform="translate(113,112) scale(0.055)"><use href="#g5" color="#FFFFFF"/></g>
+      <rect x="142" y="104" width="40" height="30" rx="4" fill="#FFFFFF" stroke="#075E6B" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <path d="M158 119 h8 M162 115 v8" stroke="#DE9A5A" stroke-width="2.4" stroke-linecap="round"/>
+    </g>
+    <circle cx="66" cy="62" r="2" fill="#DE9A5A"/>
+  </symbol>
+  <!-- B 空：栏还在，格子空 -->
+  <symbol id="bEmpty" viewBox="0 0 240 180">
+    <path d="M86 40 L60 22 M154 40 L180 22" stroke="#075E6B" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="60" cy="20" r="3" fill="#075E6B"/><circle cx="180" cy="20" r="3" fill="#075E6B"/>
+    <rect x="46" y="38" width="148" height="112" rx="12" fill="#FFFFFF" stroke="#075E6B" stroke-width="2.4"/>
+    <rect x="46" y="38" width="148" height="20" rx="10" fill="#0B7C8C"/>
+    <text x="120" y="52" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#FFFFFF">邻里共享栏</text>
+    <g fill="none" stroke="#7FBFC7" stroke-width="1.8" stroke-dasharray="5 4">
+      <rect x="58" y="66" width="40" height="30" rx="4"/><rect x="100" y="66" width="40" height="30" rx="4"/>
+      <rect x="142" y="66" width="40" height="30" rx="4"/><rect x="58" y="104" width="40" height="30" rx="4"/>
+      <rect x="100" y="104" width="40" height="30" rx="4"/><rect x="142" y="104" width="40" height="30" rx="4"/>
+    </g>
+    <path d="M114 81 h12 M120 75 v12" stroke="#DE9A5A" stroke-width="2.8" stroke-linecap="round"/>
+  </symbol>
+
+  <!-- C 全：信息波，一张卡向四周扩散，波纹上落着五类 Pin -->
+  <symbol id="cFull" viewBox="0 0 240 180">
+    <g fill="none" stroke="#7FBFC7" stroke-width="2.4" stroke-linecap="round">
+      <path d="M74 118 A46 46 0 0 1 166 118"/>
+      <path d="M56 118 A64 64 0 0 1 184 118" opacity=".8"/>
+      <path d="M38 118 A82 82 0 0 1 202 118" opacity=".55"/>
+    </g>
+    <g transform="translate(120,132)">
+      <rect x="-30" y="-22" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#075E6B" stroke-width="2.2"/>
+      <g transform="translate(-9,-9) scale(0.07)"><use href="#g2" color="#8055E2"/></g>
+      <path d="M12 -12 l3 3 6 -7" fill="none" stroke="#DE9A5A" stroke-width="2.6" stroke-linecap="round"/>
+    </g>
+    <g transform="translate(78,112)"><circle r="12" fill="#326FD1" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g1" color="#FFFFFF"/></g></g>
+    <g transform="translate(162,112)"><circle r="12" fill="#C63C81" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g5" color="#FFFFFF"/></g></g>
+    <g transform="translate(72,78)"><circle r="12" fill="#8055E2" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g2" color="#FFFFFF"/></g></g>
+    <g transform="translate(168,78)"><circle r="12" fill="#0B825A" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g4" color="#FFFFFF"/></g></g>
+    <g transform="translate(120,58)"><circle r="12" fill="#B85510" stroke="#FFFFFF" stroke-width="2.2"/><g transform="translate(-6,-6) scale(0.047)"><use href="#g3" color="#FFFFFF"/></g></g>
+  </symbol>
+  <!-- C 空：波很弱、卡是空的、没有 Pin -->
+  <symbol id="cEmpty" viewBox="0 0 240 180">
+    <g fill="none" stroke="#7FBFC7" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 8" opacity=".7">
+      <path d="M74 118 A46 46 0 0 1 166 118"/>
+      <path d="M56 118 A64 64 0 0 1 184 118" opacity=".7"/>
+      <path d="M38 118 A82 82 0 0 1 202 118" opacity=".5"/>
+    </g>
+    <g transform="translate(120,132)">
+      <rect x="-30" y="-22" width="60" height="44" rx="8" fill="#FFFFFF" stroke="#075E6B" stroke-width="2" stroke-dasharray="6 5"/>
+      <path d="M-7 0 h14 M0 -7 v14" stroke="#DE9A5A" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+  </symbol>
+</svg>
+
+<h1>I5 · 信息共享图形语言 · 第三批</h1>
+<div class="lead">不画角色，直接画「信息怎么被共享」：一张信息卡 → 多个 Pin / 一块共享栏 / 一圈信息波<br>每个方向同时给「发布成功」与「空态」，看语言在两个状态间是否成立</div>
+
+<div class="board">
+  <div class="col">
+    <h2>A · 一张卡，连到附近</h2>
+    <div class="tagline">信息卡居中，虚线连到五类 Pin：共享 = 一条信息被附近看见</div>
+    <div class="stage"><svg class="art" role="img" aria-label="信息卡连接到五类 Pin"><use href="#aFull"/></svg></div>
+    <div class="pair">
+      <div class="cell"><svg role="img" aria-label="A 发布成功"><use href="#aFull"/></svg><span>发布成功：卡实、线实、Pin 实</span></div>
+      <div class="cell"><svg role="img" aria-label="A 空态"><use href="#aEmpty"/></svg><span>空态：卡空、线虚、Pin 空</span></div>
+    </div>
+    <div class="pros"><b>为什么能讲共享</b>：结构就是产品本身（一条信息 → 五类 Pin）；空态与成功态只差「实/虚」，语义连续。<br><span class="bad">代价</span>：偏信息图，情绪弱；适合空态/结果页，不适合引导页。</div>
+  </div>
+
+  <div class="col">
+    <h2>B · 邻里共享栏</h2>
+    <div class="tagline">一块挂在社区里的共享栏，五类信息各占一格</div>
+    <div class="stage"><svg class="art" role="img" aria-label="邻里共享栏"><use href="#bFull"/></svg></div>
+    <div class="pair">
+      <div class="cell"><svg role="img" aria-label="B 发布成功"><use href="#bFull"/></svg><span>发布成功：格子被信息填满</span></div>
+      <div class="cell"><svg role="img" aria-label="B 空态"><use href="#bEmpty"/></svg><span>空态：栏还在，格子空</span></div>
+    </div>
+    <div class="pros"><b>为什么能讲共享</b>：「共享栏」是邻里场景里真实存在的物件，五类并列一格，天然表达「大家把信息放在一起」。<br><span class="bad">代价</span>：公告栏隐喻偏线下，和地图 Pin 的线上语言需要一句话解释。</div>
+  </div>
+
+  <div class="col">
+    <h2>C · 信息波</h2>
+    <div class="tagline">一张卡向外扩散，波纹上落着五类 Pin</div>
+    <div class="stage"><svg class="art" role="img" aria-label="信息波扩散到五类 Pin"><use href="#cFull"/></svg></div>
+    <div class="pair">
+      <div class="cell"><svg role="img" aria-label="C 发布成功"><use href="#cFull"/></svg><span>发布成功：波强、Pin 落在波上</span></div>
+      <div class="cell"><svg role="img" aria-label="C 空态"><use href="#cEmpty"/></svg><span>空态：波弱、卡空、无 Pin</span></div>
+    </div>
+    <div class="pros"><b>为什么能讲共享</b>：「发布 = 把信息扩散到附近」一条动线讲完；和地图半径/距离口径同源。<br><span class="bad">代价</span>：波纹是常见表达，品牌独有性弱于 A；静态空态时波容易显得空。</div>
+  </div>
+</div>
+
+<div class="note">
+  <h3>三个方向都遵守的规则</h3>
+  <table>
+    <tr><th>项</th><th>规则</th></tr>
+    <tr><td>主体</td><td>不出现完整人物；信息卡、Pin、共享栏、波纹承担叙事</td></tr>
+    <tr><td>品牌符号</td><td>Pin 圆盘（白环 + 类目深色）与五类字形，直接复用现有资产</td></tr>
+    <tr><td>暖橙</td><td>每个画面恰 1 处（加号 / 对勾 / 小点），只做「新信息」的焦点</td></tr>
+    <tr><td>状态连续性</td><td>空态与成功态只改「实 / 虚」与暖橙位置，不改构图，保证同一套语言</td></tr>
+    <tr><td>尺寸</td><td>240×180，可缩到 160 / 120；Pin 与卡在 48px 仍保留轮廓</td></tr>
+  </table>
+  <p style="margin-top:8px">选定后我会：① 在 I5 卡登记「插画改为信息共享图形语言，不使用角色，J40 覆盖」；② 写图形规范（卡片 / 连线 / Pin / 波纹的线宽与圆角）；③ 画 6 个空态 + 发布成功 + 图例；④ 回填评审 HTML 并重跑 check / audit。</p>
+</div>
+</body>
+</html>

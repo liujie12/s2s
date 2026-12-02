@@ -11,6 +11,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/ui/empty_state_view.dart';
 import '../../design_tokens.dart';
 import '../city/city_selector_sheet.dart';
 import 'location_center.dart';
@@ -102,10 +103,11 @@ class _LocationGuideState extends ConsumerState<LocationGuide>
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: AppSpacing.xxl),
-              Icon(
-                Icons.location_on,
-                size: 64,
-                color: const Color(AppColors.primary),
+              Center(
+                child: EmptyIllustration(
+                  asset: 'assets/illustrations/storyset/permission.svg',
+                  maxWidth: 220,
+                ),
               ),
               const SizedBox(height: AppSpacing.lg),
               Text(
