@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I7 · 我的与详情收口 · D1 设计稿（390×844）</title>
+<style>
+  :root{
+    --primary:#0B7C8C; --primary-dark:#075E6B; --primary-light:#E6F6F8;
+    --accent:#B4531A; --danger:#DC2626; --danger-text:#B91C1C;
+    --success:#22C55E; --success-text:#15803D;
+    --text-1:#1F2937; --text-2:#6B7280; --text-3:#9CA3AF;
+    --border:#E5E7EB; --surface:#FFFFFF; --bg:#F8FAFC;
+    --cat-house:#8B5CF6; --cat-house-deep:#8055E2;
+    --el-card:0 2px 8px rgba(31,41,55,.04);
+    --el-float:0 2px 8px rgba(31,41,55,.12);
+    --r-md:8px; --r-lg:12px; --r-xl:16px; --r-full:999px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#E2E8F0;font-family:Inter,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--text-1);padding:24px}
+  h1{font-size:17px;font-weight:600;text-align:center;margin-bottom:4px}
+  .lead{font-size:12px;color:#475569;text-align:center;margin-bottom:24px;line-height:1.7}
+  .board{display:flex;gap:24px;flex-wrap:wrap;justify-content:center;align-items:flex-start}
+  .col{width:390px}
+  .frame{position:relative;width:390px;height:844px;background:var(--bg);border-radius:28px;overflow:hidden;box-shadow:0 8px 24px rgba(31,41,55,.12)}
+  .caption{font-size:12px;color:#334155;text-align:center;margin-top:8px;line-height:1.6}
+  .caption b{color:var(--text-1)}
+  .status{height:54px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 16px 8px;font-size:11px;color:var(--text-2)}
+  .appbar{height:48px;display:flex;align-items:center;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--border);gap:8px}
+  .appbar.center{justify-content:center}
+  .appbar .t{font-size:15px;font-weight:600}
+  .appbar .back,.appbar .act{width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--text-1);font-size:12px;font-weight:600;cursor:pointer}
+  .appbar .act{width:auto;min-width:84px;margin-left:auto;gap:4px;color:var(--text-1)}
+
+  /* ── 卡片语言（I2 起统一：白底 + 16 圆角 + 轻阴影）── */
+  .blk{margin:12px 16px 0;background:var(--surface);border-radius:var(--r-xl);box-shadow:var(--el-card)}
+  .blk.pad{padding:16px}
+  .blk.first{margin-top:12px}
+
+  /* ── 我的：头部卡 ── */
+  .hero{display:flex;align-items:center;gap:12px;padding:16px}
+  .avatar{position:relative;width:56px;height:56px;border-radius:50%;background:var(--primary-light);color:var(--primary-dark);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;flex:none}
+  .avatar .cam{position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--primary);border:2px solid var(--surface);display:flex;align-items:center;justify-content:center;color:#fff}
+  .who{flex:1;min-width:0}
+  .name{font-size:15px;font-weight:600;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{font-size:12px;color:var(--text-2);line-height:1.67;margin-top:4px}
+  .sub .ok{color:var(--success-text);font-weight:600}
+
+  /* ── 我的：入口卡 ── */
+  .entry{display:flex;align-items:center;gap:8px;min-height:52px;padding:0 16px;border-bottom:1px solid var(--border);font-size:13px}
+  .entry:last-child{border-bottom:0}
+  .entry .label{flex:1;color:var(--text-1)}
+  .entry .val{font-size:13px;color:var(--text-2)}
+  .entry .val.warn{color:var(--accent);font-weight:600}
+  .entry .chev{color:var(--text-3);font-size:17px;line-height:1}
+  .batch{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 8px;border-radius:9px;background:var(--danger);color:#fff;font-size:11px;font-weight:600;line-height:1}
+
+  /* ── 退出：语义弱化（文字按钮，44 高）── */
+  .signout-wrap{padding:24px 16px 8px;text-align:center}
+  .signout{min-height:44px;padding:0 24px;border:0;background:transparent;color:var(--danger-text);font-size:13px;font-weight:600;cursor:pointer;border-radius:var(--r-md)}
+  .signout:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+
+  /* ── 未登录 ── */
+  .btn-primary{min-height:44px;padding:0 16px;border:0;border-radius:var(--r-md);background:var(--primary);color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+  .btn-primary:focus-visible{outline:2px solid var(--primary-dark);outline-offset:2px}
+
+  /* ── 详情 ── */
+  .media{position:relative;margin:12px 16px 0;height:201px;border-radius:var(--r-xl);overflow:hidden;background:linear-gradient(135deg,var(--cat-house),var(--cat-house-deep))}
+  .media .glyph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:rgba(255,255,255,.92);font-size:11px}
+  .media .glyph svg{width:56px;height:56px;fill:currentColor;opacity:.92}
+  .media .count{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;padding:4px 8px;border-radius:var(--r-full)}
+  .photo{position:absolute;inset:0;background:
+    radial-gradient(circle at 28% 30%,rgba(255,255,255,.55),transparent 42%),
+    linear-gradient(160deg,#C7D2FE 0%,#A5B4FC 38%,#8B5CF6 100%)}
+  .photo::after{content:"示例图";position:absolute;left:12px;bottom:12px;background:rgba(31,41,55,.62);color:#fff;font-size:11px;padding:4px 8px;border-radius:4px;letter-spacing:.3px}
+
+  .tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tag{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:var(--r-sm,4px);font-size:11px;font-weight:600}
+  .tag.supply{background:var(--cat-house-deep);color:#fff}
+  .tag.verified{background:var(--primary-light);color:var(--primary-dark)}
+  .crumb{font-size:11px;color:var(--text-2);margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px}
+  .title{font-size:17px;font-weight:700;line-height:1.42;margin-top:12px}
+  .price{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+  .price .num{font-size:17px;font-weight:700;color:var(--accent)}
+  .price .neg{font-size:12px;color:var(--text-2)}
+  .hr{height:1px;background:var(--border);margin:12px 0}
+  .meta{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-2);line-height:1.67}
+  .meta+.meta{margin-top:4px}
+  .meta .ico{width:16px;height:16px;flex:none;color:var(--text-2)}
+  .meta.warn{color:#B45309}
+
+  .sec-title{font-size:13px;font-weight:600;color:var(--text-1);line-height:1.54}
+  .kv{display:flex;gap:8px;font-size:12px;color:var(--text-1);line-height:1.67;margin-top:8px}
+  .kv .k{width:84px;flex:none;color:var(--text-2)}
+  .desc{font-size:13px;line-height:1.75;color:var(--text-1);margin-top:8px}
+  .ai{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text-2);margin-top:8px}
+
+  .publisher{display:flex;gap:12px}
+  .publisher .avatar{width:48px;height:48px;font-size:15px}
+  .pub-main{flex:1;min-width:0}
+  .pub-name{font-size:13px;font-weight:600;line-height:1.54}
+  .trust{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--text-1);margin-top:8px}
+  .trust svg{width:16px;height:16px;color:var(--success-text)}
+  .completeness{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--success-text);margin-top:4px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--success)}
+  .cred{border-top:1px solid var(--border);margin-top:12px;padding-top:12px}
+  .cred-row{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-1);min-height:32px}
+  .cred-row+.cred-row{margin-top:8px}
+  .cred-ico{width:16px;height:16px;color:var(--text-2)}
+  .cred-note{font-size:11px;color:var(--text-2);margin-top:8px;line-height:1.45}
+
+  .bottombar{position:absolute;left:0;right:0;bottom:0;background:var(--surface);box-shadow:0 -2px 12px rgba(31,41,55,.08);padding:12px 16px 16px;display:flex;gap:8px}
+  .btn-ghost,.btn-cta{flex:1;min-height:48px;border-radius:var(--r-full);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+  .btn-ghost{border:1px solid var(--primary);background:var(--surface);color:var(--primary)}
+  .btn-cta{border:0;background:var(--primary);color:#fff}
+
+  /* ── 底部导航（仅我的页展示，实际由外壳承载）── */
+  .tabbar{position:absolute;left:0;right:0;bottom:0;height:56px;background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;font-size:11px;color:var(--text-2)}
+  .tab{display:flex;flex-direction:column;align-items:center;gap:4px;width:25%;height:56px;justify-content:center}
+  .tab.active{color:var(--primary)}
+  .tab svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+  .tab .dot-badge{position:absolute;margin-left:14px;margin-top:-14px;width:7px;height:7px;border-radius:50%;background:var(--danger)}
+
+  /* ── 规格板 ── */
+  .board2{width:100%;max-width:1000px;background:#fff;border-radius:16px;padding:24px;margin:24px auto 0;font-size:12px;line-height:1.75;color:#334155}
+  .board2 h2{font-size:15px;margin:0 0 8px}
+  .board2 h3{font-size:13px;margin:16px 0 8px}
+  .board2 table{border-collapse:collapse;width:100%;margin-top:8px;font-size:12px}
+  .board2 th,.board2 td{border:1px solid var(--border);padding:8px;text-align:left;vertical-align:top}
+  .board2 th{background:var(--bg)}
+  .board2 td:first-child{white-space:nowrap}
+  .board2 code{background:var(--bg);padding:0 4px;border-radius:4px}
+  .ok{color:#0A6B4C;font-weight:600}
+  .bad{color:#B91C1C;font-weight:600}
+  .note{background:var(--bg);border-left:3px solid var(--primary);padding:8px 12px;border-radius:0 8px 8px 0;margin-top:12px}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<!-- 与 I1 分类图标同源：内联路径，避免评审页依赖外部资源 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="g-house" viewBox="0 0 256 256"><path fill="currentColor" d="M64.12 147.8a4 4 0 0 1-4 4.2H16a8 8 0 0 1-7.8-6.17a8.35 8.35 0 0 1 1.62-6.93A67.8 67.8 0 0 1 37 117.51a40 40 0 1 1 66.46-35.8a3.94 3.94 0 0 1-2.27 4.18A64.08 64.08 0 0 0 64 144c0 1.28 0 2.54.12 3.8m182-8.91A67.76 67.76 0 0 0 219 117.51a40 40 0 1 0-66.46-35.8a3.94 3.94 0 0 0 2.27 4.18A64.08 64.08 0 0 1 192 144c0 1.28 0 2.54-.12 3.8a4 4 0 0 0 4 4.2H240a8 8 0 0 0 7.8-6.17a8.33 8.33 0 0 0-1.63-6.94Zm-89 43.18a48 48 0 1 0-58.37 0A72.13 72.13 0 0 0 65.07 212A8 8 0 0 0 72 224h112a8 8 0 0 0 6.93-12a72.15 72.15 0 0 0-33.74-29.93Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path fill="currentColor" d="M9 3h6l1.5 2H20a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h3.5L9 3Zm3 5.5A5 5 0 1 0 12 18.5a5 5 0 0 0 0-10Z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3Z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-verified" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.4 1.8 3-.1 1 2.8 2.6 1.5-.7 2.9.7 2.9-2.6 1.5-1 2.8-3-.1L12 22l-2.4-1.8-3 .1-1-2.8L3 16l.7-2.9L3 10.2l2.6-1.5 1-2.8 3 .1L12 2Z"/><path fill="#fff" d="m10.8 15.5-2.6-2.6 1.2-1.2 1.4 1.4 3.4-3.4 1.2 1.2-4.6 4.6Z"/></symbol>
+  <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M8.5 13.5 7 21l5-2 5 2-1.5-7.5"/></symbol>
+  <symbol id="i-ai" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l1.6 4.4L18 8l-4.4 1.6L12 14l-1.6-4.4L6 8l4.4-1.6L12 2Zm6 10 1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1 1-2.6Z"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M4 5h16v11H9l-5 4V5Z"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 3h4l2 5-2.5 1.5a12 12 0 0 0 5 5L16 12l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 4 5a2 2 0 0 1 2-2Z"/></symbol>
+</svg>
+
+<h1>I7 · 我的与详情收口 · D1 设计稿</h1>
+<p class="lead">
+  范围：U-21 局部（我的页头部 / 退出按钮 / 详情分区 / 发布者卡）｜只改版式层，不动业务字段<br>
+  视口 390×844｜Token 与 I2a～I6 同源｜2026-12-03
+</p>
+
+<div class="board">
+
+  <!-- ① 我的：已登录（无在架） -->
+  <div class="col">
+    <div class="frame">
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar center"><span class="t">我的</span></div>
+
+      <section class="blk first pad" aria-label="账号信息">
+        <div class="hero">
+          <div class="avatar" role="img" aria-label="头像占位">王
+            <span class="cam" aria-hidden="true"><svg width="10" height="10"><use href="#i-cam"/></svg></span>
+          </div>
+          <div class="who">
+            <div class="name">王小明</div>
+            <div class="sub"><span class="ok">已实名</span> · 资质认证待完成</div>
+          </div>
+        </div>
+      </section>
+
+      <nav class="blk" aria-label="我的入口">
+        <div class="entry"><span class="label">我的发布</span><span class="val">0 在架</span><span class="chev" aria-hidden="true">›</span></div>
+        <div class="entry"><span class="label">我的收藏</span><span class="val">2</span><span class="chev" aria-hidden="true">›</span></div>
+        <div class="entry"><span class="label">通知中心</span><span class="val">0 未读</span><span class="chev" aria-hidden="true">›</span></div>
+        <div class="entry"><span class="label">信任与认证</span><span class="val">去完善</span><span class="chev" aria-hidden="true">›</span></div>
+        <div class="entry"><span class="label">设置</span><span class="chev" aria-hidden="true">›</span></div>
+      </nav>
+
+      <div class="signout-wrap">
+        <button class="signout" type="button">退出登录</button>
+      </div>
+
+      <nav class="tabbar" aria-label="底部导航">
+        <div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>丫圈</span></div>
+        <div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15" rx="6" ry="5"/><circle cx="7" cy="8" r="2"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="17" cy="8" r="2"/></svg><span>发布</span></div>
+        <div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4V6z"/></svg><span>消息</span></div>
+        <div class="tab active"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-4 4-5.5 7-5.5s5.5 1.5 7 5.5"/></svg><span>我的</span></div>
+      </nav>
+    </div>
+    <div class="caption">① 我的 · <b>已登录（无在架）</b>｜头部成卡片，退出为文字按钮</div>
+  </div>
+
+  <!-- ② 我的：有在架 -->
+  <div class="col">
+    <div class="frame">
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar center"><span class="t">我的</span></div>
+
+      <section class="blk first pad" aria-label="账号信息">
+        <div class="hero">
+          <div class="avatar" role="img" aria-label="头像占位">王
+            <span class="cam" aria-hidden="true"><svg width="10" height="10"><use href="#i-cam"/></svg></span>
+          </div>
+          <div class="who">
+            <div class="name">王小明</div>
+            <div class="sub"><span class="ok">已实名</span> · 资质认证待完成</div>
+          </div>
+        </div>
+      </section>
+
+      <nav class="blk" aria-label="我的入口">
+        <div class="entry"><span class="label">我的发布</span><span class="val">3 在架</span><span class="chev" aria-hidden="true">›</span></div>
+        <div class="entry"><span class="label">我的收藏</span><span class="val">2</span><span class="chev" aria-hidden="true">›</span></div>
+        <div class="entry"><span class="label">通知中心</span><span class="val warn">1 未读</span><span class="chev" aria-hidden="true">›</span></div>
+        <div class="entry"><span class="label">信任与认证</span><span class="val warn">去完善</span><span class="chev" aria-hidden="true">›</span></div>
+        <div class="entry"><span class="label">设置</span><span class="chev" aria-hidden="true">›</span></div>
+      </nav>
+
+      <div class="signout-wrap">
+        <button class="signout" type="button">退出登录</button>
+      </div>
+
+      <nav class="tabbar" aria-label="底部导航">
+        <div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>丫圈</span></div>
+        <div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15" rx="6" ry="5"/><circle cx="7" cy="8" r="2"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="17" cy="8" r="2"/></svg><span>发布</span></div>
+        <div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4V6z"/></svg><span>消息</span></div>
+        <div class="tab active"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-4 4-5.5 7-5.5s5.5 1.5 7 5.5"/></svg><span>我的</span></div>
+      </nav>
+    </div>
+    <div class="caption">② 我的 · <b>有在架</b>｜角标右值保留，提醒色只给「未读 / 去完善」</div>
+  </div>
+
+  <!-- ③ 我的：未登录 -->
+  <div class="col">
+    <div class="frame">
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar center"><span class="t">我的</span></div>
+
+      <section class="blk first pad" aria-label="未登录">
+        <div class="hero">
+          <div class="avatar" role="img" aria-label="默认头像"></div>
+          <div class="who">
+            <div class="name">未登录</div>
+            <div class="sub">登录后可发布、收藏与联系</div>
+          </div>
+          <button class="btn-primary" type="button">登录 / 注册</button>
+        </div>
+      </section>
+
+      <nav class="tabbar" aria-label="底部导航">
+        <div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span>丫圈</span></div>
+        <div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="15" rx="6" ry="5"/><circle cx="7" cy="8" r="2"/><circle cx="12" cy="5.5" r="1.8"/><circle cx="17" cy="8" r="2"/></svg><span>发布</span></div>
+        <div class="tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 4V6z"/></svg><span>消息</span></div>
+        <div class="tab active"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c1.5-4 4-5.5 7-5.5s5.5 1.5 7 5.5"/></svg><span>我的</span></div>
+      </nav>
+    </div>
+    <div class="caption">③ 我的 · <b>未登录</b>｜只留登录入口，不渲染账号数据与条目</div>
+  </div>
+
+  <!-- ④ 详情：有图 -->
+  <div class="col">
+    <div class="frame">
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar">
+        <button class="back" type="button" aria-label="返回"><svg width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="t">详情</span>
+        <button class="act" type="button" aria-label="收藏"><svg width="18" height="18" aria-hidden="true"><use href="#i-star"/></svg>收藏</button>
+      </div>
+
+      <div class="media" role="img" aria-label="房源示例图，共 3 张">
+        <div class="photo" aria-hidden="true"></div>
+        <span class="count">1 / 3</span>
+      </div>
+
+      <section class="blk pad" aria-label="基本信息">
+        <div class="tags">
+          <span class="tag supply">资源</span>
+          <span class="tag verified">已认证</span>
+          <span class="crumb">房屋 &gt; 整租</span>
+        </div>
+        <h2 class="title">整租两居 拎包入住</h2>
+        <div class="price"><span class="num">3200 元/月</span><span class="neg">可议价</span></div>
+        <div class="hr"></div>
+        <div class="meta"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>桥东区 · 距你 1.2 km</div>
+        <div class="meta warn"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>5 天后下架</div>
+      </section>
+
+      <section class="blk pad" aria-label="详细信息">
+        <div class="sec-title">详细信息</div>
+        <div class="kv"><span class="k">户型</span><span>两室一厅</span></div>
+        <div class="kv"><span class="k">面积</span><span>78㎡</span></div>
+        <div class="kv"><span class="k">楼层</span><span>3/6 层</span></div>
+        <div class="kv"><span class="k">付款方式</span><span>押一付三</span></div>
+      </section>
+
+      <div class="bottombar">
+        <button class="btn-ghost" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-msg"/></svg>发消息</button>
+        <button class="btn-cta" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>联系 TA</button>
+      </div>
+    </div>
+    <div class="caption">④ 详情 · <b>有图</b>｜媒体卡与信息卡同圆角，分区靠 12px 间距与卡片边界</div>
+  </div>
+
+  <!-- ⑤ 详情：无图 -->
+  <div class="col">
+    <div class="frame">
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar">
+        <button class="back" type="button" aria-label="返回"><svg width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="t">详情</span>
+        <button class="act" type="button" aria-label="收藏"><svg width="18" height="18" aria-hidden="true"><use href="#i-star"/></svg>收藏</button>
+      </div>
+
+      <div class="media" role="img" aria-label="无图片占位：该信息未上传图片">
+        <div class="glyph"><svg aria-hidden="true"><use href="#g-house"/></svg><span>该信息未上传图片</span></div>
+      </div>
+
+      <section class="blk pad" aria-label="基本信息">
+        <div class="tags">
+          <span class="tag supply">资源</span>
+          <span class="tag verified">已认证</span>
+          <span class="crumb">房屋 &gt; 整租</span>
+        </div>
+        <h2 class="title">整租两居 拎包入住</h2>
+        <div class="price"><span class="num">3200 元/月</span><span class="neg">可议价</span></div>
+        <div class="hr"></div>
+        <div class="meta"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>桥东区 · 距你 1.2 km</div>
+        <div class="meta"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>常驻有效</div>
+      </section>
+
+      <section class="blk pad" aria-label="描述">
+        <div class="sec-title">描述</div>
+        <p class="desc">南北通透，家电齐全，可随时看房。</p>
+      </section>
+
+      <div class="bottombar">
+        <button class="btn-ghost" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-msg"/></svg>发消息</button>
+        <button class="btn-cta" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>联系 TA</button>
+      </div>
+    </div>
+    <div class="caption">⑤ 详情 · <b>无图</b>｜占位块与有图同高，下方内容不因无图位移</div>
+  </div>
+
+  <!-- ⑥ 详情：长文 -->
+  <div class="col">
+    <div class="frame">
+      <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
+      <div class="appbar">
+        <button class="back" type="button" aria-label="返回"><svg width="20" height="20" aria-hidden="true"><use href="#i-back"/></svg></button>
+        <span class="t">详情</span>
+        <button class="act" type="button" aria-label="收藏"><svg width="18" height="18" aria-hidden="true"><use href="#i-star"/></svg>收藏</button>
+      </div>
+
+      <section class="blk pad" aria-label="基本信息">
+        <div class="tags">
+          <span class="tag supply">资源</span>
+          <span class="tag verified">已认证</span>
+          <span class="crumb">房屋 &gt; 整租</span>
+        </div>
+        <h2 class="title">整租两居 拎包入住，近地铁与菜市场</h2>
+        <div class="price"><span class="num">3200 元/月</span><span class="neg">可议价</span></div>
+        <div class="hr"></div>
+        <div class="meta"><svg class="ico" aria-hidden="true"><use href="#i-pin"/></svg>桥东区 · 距你 1.2 km</div>
+        <div class="meta"><svg class="ico" aria-hidden="true"><use href="#i-clock"/></svg>5 天后下架</div>
+      </section>
+
+      <section class="blk pad" aria-label="描述">
+        <div class="sec-title">描述</div>
+        <p class="desc">房子在小区中间位置，不临主路，白天晚上都安静。两间卧室都朝南，主卧带飘窗，次卧放了书桌和一米五的床。客厅和餐厅连通，冰箱、洗衣机、空调、热水器齐全，拎包即可入住。<br><br>小区门口就是菜市场，步行 6 分钟到地铁 2 号线，周边有便利店、药店和两家早餐店。房东本人出租，没有中介费；希望租客爱干净、作息正常，长租优先。<br><br>看房时间工作日晚上七点后、周末全天都可以，提前半天联系即可。</p>
+        <div class="ai"><svg width="14" height="14" aria-hidden="true"><use href="#i-ai"/></svg>AI 辅助生成</div>
+      </section>
+
+      <section class="blk pad" aria-label="发布者">
+        <div class="sec-title">发布者</div>
+        <div class="publisher" style="margin-top:12px">
+          <div class="avatar" role="img" aria-label="发布者头像占位">王</div>
+          <div class="pub-main">
+            <div class="pub-name">王小明</div>
+            <div class="trust"><svg aria-hidden="true"><use href="#i-verified"/></svg>个人实名</div>
+            <div class="completeness"><span class="dot" aria-hidden="true"></span>信息完整度：高</div>
+            <div class="cred">
+              <div class="cred-row"><svg class="cred-ico" aria-hidden="true"><use href="#i-medal"/></svg>不动产权证（发布者提供）</div>
+              <div class="cred-note">资质由发布者提供，平台未核验；点击可查看证照图</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="bottombar">
+        <button class="btn-ghost" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-msg"/></svg>发消息</button>
+        <button class="btn-cta" type="button"><svg width="18" height="18" aria-hidden="true"><use href="#i-phone"/></svg>联系 TA</button>
+      </div>
+    </div>
+    <div class="caption">⑥ 详情 · <b>长文</b>｜描述独立成卡；发布者卡加「发布者」标题与资质分区</div>
+  </div>
+
+</div>
+
+<!-- 规格板 -->
+<div class="board2">
+  <h2>规格板 · I7 我的与详情收口</h2>
+
+  <h3>1. 变更范围（只改版式层）</h3>
+  <table>
+    <tr><th>文件</th><th>改动</th><th>不动的部分</th></tr>
+    <tr><td><code>profile_screen.dart</code></td><td>头部由通栏白底改为 <b>16 圆角卡片</b>；入口组收进同一卡片语言；退出按钮由整宽高饱和红 <code>ElevatedButton</code> 改为 <b>44 高文字按钮</b>（<code>errorText</code>，无填充）</td><td>登录态分流、资料 / 角标 Provider、二次确认、导航回调、所有业务字段</td></tr>
+    <tr><td><code>detail_screen.dart</code></td><td><code>_Section</code> 由通栏白块改为 <b>左右 16、上 12、16 圆角卡片</b>；信息区加分隔线；发布者卡加「发布者」标题与资质分区</td><td>详情请求 / 收藏 / 会话入口 / 41001 / 40301 / 浏览上报 / 所有业务字段</td></tr>
+    <tr><td><code>gates.config.json</code></td><td>登记本评审页</td><td>—</td></tr>
+  </table>
+
+  <h3>2. 状态清单（3 + 3）</h3>
+  <table>
+    <tr><th>屏</th><th>状态</th><th>触发条件</th><th>界面表达</th><th>出路</th></tr>
+    <tr><td rowspan="3">我的</td><td>已登录（无在架）</td><td>有会话，<code>activePosts=0</code></td><td>头部卡 + 五个入口，右值「0 在架 / 2 / 0 未读」</td><td>点头部进编辑资料；点入口进对应页</td></tr>
+    <tr><td>有在架</td><td><code>activePosts&gt;0</code> 或有未读 / 待完善</td><td>右值「3 在架 / 1 未读 / 去完善」，提醒色只给未读与去完善</td><td>同上；退出仍需二次确认</td></tr>
+    <tr><td>未登录</td><td>无会话</td><td>只渲染「未登录 + 登录入口」，不渲染条目与退出</td><td>「登录 / 注册」→ <code>/login</code></td></tr>
+    <tr><td rowspan="3">详情</td><td>有图</td><td><code>mediaUrls</code> 非空</td><td>16:9 媒体卡 + 页码胶囊；信息 / 详细 / 描述 / 发布者分区</td><td>发消息 / 联系 TA</td></tr>
+    <tr><td>无图</td><td><code>mediaUrls</code> 为空</td><td>同高分类色占位块 + 「该信息未上传图片」</td><td>同上</td></tr>
+    <tr><td>长文</td><td>描述多段、标题两行</td><td>描述独立成卡，行高 1.75；标题最多两行不挤压价格</td><td>同上</td></tr>
+  </table>
+
+  <h3>3. Token 与几何</h3>
+  <table>
+    <tr><th>项</th><th>取值</th><th>来源</th></tr>
+    <tr><td>卡片圆角</td><td>16</td><td><code>AppRadius.xl</code></td></tr>
+    <tr><td>页面左右留白</td><td>16</td><td><code>AppSpacing.lg</code></td></tr>
+    <tr><td>卡片间距</td><td>12</td><td><code>AppSpacing.md</code></td></tr>
+    <tr><td>卡片内边距</td><td>16</td><td><code>AppSpacing.lg</code></td></tr>
+    <tr><td>卡片阴影</td><td>0 2 8 rgba(31,41,55,.04)</td><td><code>AppElevation.card</code></td></tr>
+    <tr><td>入口行高 / 点击区</td><td>≥52 / ≥44</td><td>触屏最小命中区</td></tr>
+    <tr><td>媒体块</td><td>358×201（16:9）</td><td><code>kDetailMediaBlockHeight</code> + I3 冻结比例</td></tr>
+    <tr><td>标题 / 价格</td><td>17 SemiBold / 17 Bold</td><td><code>AppTypeScale.h2</code></td></tr>
+    <tr><td>正文 / 描述</td><td>13 / 行高 1.6–1.75</td><td><code>AppTypeScale.body</code></td></tr>
+  </table>
+
+  <h3>4. 门禁判定</h3>
+  <table>
+    <tr><th>判据</th><th>结论</th><th>证据</th></tr>
+    <tr><td>J13 强调色预算 ≤10%，只买可操作</td><td class="ok">达标</td><td>退出按钮去掉整宽红底，红色仅剩 13px 文字（&lt;1% 屏占）；详情主色只用于底部主 CTA；价格用语义 <code>accent</code> 文本，不是可操作色</td></tr>
+    <tr><td>J14 一屏一个响亮时刻</td><td class="ok">达标</td><td>我的：无高饱和大面积元素，头部卡与入口行同权；详情：唯一响亮时刻是价格（17 Bold accent），标题 17 不加粗到 700 以外的面积</td></tr>
+    <tr><td>J16 通用信息不占差异位</td><td class="ok">达标</td><td>「已实名 / 资质认证待完成」降为 12px 次级；详情地址 / 有效期在分隔线以下，主位留给标题与价格；发布者卡的「信息完整度」不进标题行</td></tr>
+  </table>
+
+  <div class="note">
+    <b>与既有迭代的一致性</b>：卡片圆角 / 阴影复用 I2 的卡片语言；图标为 I1 同源字形；颜色全部来自 I2a Token，无游离色值；本迭代不新增动效。
+  </div>
+
+  <h3>5. 回滚与边界</h3>
+  <table>
+    <tr><th>项</th><th>说明</th></tr>
+    <tr><td>回滚边界</td><td>页面级：<code>profile_screen.dart</code> / <code>detail_screen.dart</code> 各自回退到 I6 版本即可，不影响其他页</td></tr>
+    <tr><td>不做</td><td>不改业务字段、不加新入口、不做暗色模式、不做详情小地图 / 分享</td></tr>
+    <tr><td>Golden</td><td>核心屏 golden 基线在 D3 后补：我的（已登录 / 未登录）、详情（无图 / 长文）四态，使用合成数据，不含真实昵称与头像</td></tr>
+  </table>
+</div>
+</body>
+</html>

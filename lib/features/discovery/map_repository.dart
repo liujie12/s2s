@@ -59,25 +59,26 @@ class MapRepository {
     String? communityId,
     String? interactionId,
   }) async {
+    final query = <String, Object?>{
+      // 契约 style=form + explode=false：数组序列化为**单个逗号连接参数**
+      // （`category_ids=10101,10102`），不是重复同名参数。dio 对 List 的默认
+      // 序列化是后者，故此处显式 join，交由 URL 编码即可。
+      'category_ids': categoryIds.join(','),
+      'post_type': postType,
+      'radius': radius,
+      'grid_id': gridId,
+      'category_version': categoryVersion,
+      'lng': lng,
+      'lat': lat,
+      'zoom': zoom,
+      // 缺省即不传：传空串会被服务端判非法值。
+      'price_min': ?priceMin,
+      'price_max': ?priceMax,
+      'community_id': ?communityId,
+    };
     final response = await _dio.get<Object?>(
       '/map/pins',
-      queryParameters: <String, Object?>{
-        // 契约 style=form + explode=false：数组序列化为**单个逗号连接参数**
-        // （`category_ids=10101,10102`），不是重复同名参数。dio 对 List 的默认
-        // 序列化是后者，故此处显式 join，交由 URL 编码即可。
-        'category_ids': categoryIds.join(','),
-        'post_type': postType,
-        'radius': radius,
-        'grid_id': gridId,
-        'category_version': categoryVersion,
-        'lng': lng,
-        'lat': lat,
-        'zoom': zoom,
-        // 缺省即不传：传空串会被服务端判非法值。
-        'price_min': ?priceMin,
-        'price_max': ?priceMax,
-        'community_id': ?communityId,
-      },
+      queryParameters: query,
       options: _pinsOptions(interactionId),
     );
     return PinsCompactDto.fromJson(response.data);

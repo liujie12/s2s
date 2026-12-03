@@ -57,10 +57,10 @@ class PinsCompactDto {
       // mode=cluster 时 pins 缺失；不造空数组以外的默认（缺失即无点）。
       pins: pinsRaw == null
           ? const []
-          : [
-              for (final row in requireList(map, 'pins', 'PinsCompactResponse'))
-                MapPinDto.fromCompactRow(row, schema),
-            ],
+          : _parsePins(
+              schema,
+              requireList(map, 'pins', 'PinsCompactResponse'),
+            ),
       clusters: clustersRaw == null
           ? const []
           : [
@@ -115,22 +115,28 @@ class MapPinDto {
   /// 返回：[MapPinDto]。
   /// 抛出：[ApiException.parse] 行非数组、列数不足、schema 缺必需列、或单元格类型不符时。
   factory MapPinDto.fromCompactRow(Object? row, List<String> schema) {
+    return MapPinDto._fromRow(row, _schemaIndexOf(schema), schema.length);
+  }
+
+  /// 由紧凑行 + **已构建的列索引**构造（批量解析路径内部使用）。
+  ///
+  /// 参数：
+  ///   [row]          紧凑行（JSON 数组）；
+  ///   [index]        schema 列名 → 列下标（每响应只建一次）；
+  ///   [schemaLength] schema 列数（行长度下限）。
+  /// 返回：[MapPinDto]。
+  /// 抛出：[ApiException.parse] 行非数组或列数不足时。
+  factory MapPinDto._fromRow(
+    Object? row,
+    Map<String, int> index,
+    int schemaLength,
+  ) {
     if (row is! List) {
       throw ApiException.parse('PinsCompactResponse.pins 行应为数组，实际: $row');
     }
-    final index = <String, int>{
-      for (var i = 0; i < schema.length; i++) schema[i]: i,
-    };
-    for (final key in kPinsSchemaDefault) {
-      if (!index.containsKey(key)) {
-        throw ApiException.parse(
-          'PinsCompactResponse.schema 缺少必需列 $key，实际: $schema',
-        );
-      }
-    }
-    if (row.length < schema.length) {
+    if (row.length < schemaLength) {
       throw ApiException.parse(
-        'PinsCompactResponse.pins 行列数(${row.length})少于 schema(${schema.length})，行: $row',
+        'PinsCompactResponse.pins 行列数(${row.length})少于 schema($schemaLength)，行: $row',
       );
     }
     return MapPinDto(
@@ -346,6 +352,43 @@ class PostCardDto {
 
   /// 发布时间；可为空（契约非 required）。
   final DateTime? publishAt;
+}
+
+/// 批量解析紧凑行（[PinsCompactDto.fromJson] 的 pins 列）。
+///
+/// 参数：
+///   [schema] 列序声明（服务端下发或 [kPinsSchemaDefault]）；
+///   [rows]   紧凑行数组（每行按 [schema] 排列）。
+/// 返回：按行序解析出的 [MapPinDto] 列表。
+/// 抛出：[ApiException.parse] schema 缺必需列、某行非数组/列数不足/单元格类型不符时。
+List<MapPinDto> _parsePins(List<String> schema, List<Object?> rows) {
+  final index = _schemaIndexOf(schema);
+  return [
+    for (final row in rows) MapPinDto._fromRow(row, index, schema.length),
+  ];
+}
+
+/// 构建并校验「列名 → 下标」索引。
+///
+/// 为什么单独提到批量路径：早期实现把建索引放在 [MapPinDto.fromCompactRow]
+/// 内，5 万行会各建一次 Map。I6 压测实测 25k 行解析 19–44ms，其中索引重建
+/// 是纯重复开销；外提后每响应只建一次（契约必需列校验也随之只做一次）。
+///
+/// 参数：[schema] 列序声明。
+/// 返回：列名到下标的有序索引。
+/// 抛出：[ApiException.parse] 缺少 [kPinsSchemaDefault] 任一必需列时。
+Map<String, int> _schemaIndexOf(List<String> schema) {
+  final index = <String, int>{
+    for (var i = 0; i < schema.length; i++) schema[i]: i,
+  };
+  for (final key in kPinsSchemaDefault) {
+    if (!index.containsKey(key)) {
+      throw ApiException.parse(
+        'PinsCompactResponse.schema 缺少必需列 $key，实际: $schema',
+      );
+    }
+  }
+  return index;
 }
 
 /// 读取紧凑行中的整数值单元格。

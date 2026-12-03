@@ -14,6 +14,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 
+import '../../app_motion.dart';
 import '../../design_tokens.dart';
 import '../../domain/listing_category.dart';
 import '../../domain/listing_category_style.dart';
@@ -86,15 +87,13 @@ class MarkerLayer extends StatefulWidget {
       final m = markers[i];
       // 叠点堆外圈还露着叠影，命中半径要按「最远一层叠影」算，否则点叠影
       // 那一侧会被判成未命中，用户感觉「明明点在图上却没反应」。
-      final double visualRadius = _radiusOf(m, selectedListingId) +
+      final double visualRadius =
+          _radiusOf(m, selectedListingId) +
           (_stackGhostReach(m) * _kStackGhostStepPx);
       // 视觉直径 34 已低于 44 的触控下限（2026-11-30 I4-1 整体下调一档），
       // 故命中半径取「视觉半径」与 [kMarkerMinTouchDiameter]/2 的较大者：
       // 只扩大热区、不放大图形，密集处点叠影/边缘也不会「点了没反应」。
-      final double radius = math.max(
-        visualRadius,
-        kMarkerMinTouchDiameter / 2,
-      );
+      final double radius = math.max(visualRadius, kMarkerMinTouchDiameter / 2);
       final double dx = position.dx - m.x;
       final double dy = position.dy - m.y;
       if (dx * dx + dy * dy <= radius * radius) return m;
@@ -106,8 +105,45 @@ class MarkerLayer extends StatefulWidget {
   State<MarkerLayer> createState() => _MarkerLayerState();
 }
 
-/// [MarkerLayer] 的状态：只持有「判定点击」所需的指针账本，不参与绘制。
-class _MarkerLayerState extends State<MarkerLayer> {
+/// 计算首屏进场的分批索引。
+///
+/// 规则：按与 [center] 的距离由近到远排序，每 [batchMax] 条切一批；同一批共享
+/// 延迟，批间隔由调用方取 `motion/press`。先排序再切批，既满足「近处先出现」，
+/// 又用单批上限避免一批过大仍然像整屏同时闪现。
+///
+/// 参数：[markers] 待分批的 Marker；[center] 分批中心（通常为屏幕中心）；
+/// [batchMax] 单批上限，默认取 [NfrPerf.enterStaggerBatchMax]。
+/// 返回：与 [markers] 等长的批索引列表，近处为 0。
+@visibleForTesting
+List<int> computeMarkerEntryBatches(
+  List<MapMarker> markers,
+  Offset center, {
+  int batchMax = NfrPerf.enterStaggerBatchMax,
+}) {
+  final int maxPerBatch = batchMax <= 0 ? 1 : batchMax;
+  final List<int> order = List<int>.generate(markers.length, (int i) => i);
+  order.sort((int a, int b) {
+    final double da =
+        (Offset(markers[a].x, markers[a].y) - center).distanceSquared;
+    final double db =
+        (Offset(markers[b].x, markers[b].y) - center).distanceSquared;
+    return da.compareTo(db);
+  });
+  final List<int> batches = List<int>.filled(markers.length, 0);
+  for (int k = 0; k < order.length; k++) {
+    batches[order[k]] = k ~/ maxPerBatch;
+  }
+  return batches;
+}
+
+/// [MarkerLayer] 的状态：指针账本 + 三个动效控制器。
+///
+/// 三个控制器互不替代：
+/// - [_selectionController]：U-11 选中回弹（0.97 → 1.02 → 1，两段 `motion/press`）；
+/// - [_layerController]：U-12 新旧点集整层淡出 / 淡入（`motion/layer`，默认关）；
+/// - [_entryController]：U-13 首屏按距离分批上浮（仅首帧）。
+class _MarkerLayerState extends State<MarkerLayer>
+    with TickerProviderStateMixin {
   /// 本次手势的按下位置；多指期间为 null（见 [Listener.onPointerDown]）。
   Offset? _downPosition;
 
@@ -117,16 +153,206 @@ class _MarkerLayerState extends State<MarkerLayer> {
   /// 但第二根手指抬起时若按单指判点击，会在地图缩放收尾处误报一次选中。
   int _activePointers = 0;
 
+  /// 选中回弹控制器（0..1 映射为 0.97 → 1.02 → 1）。
+  late final AnimationController _selectionController;
+
+  /// 图层过渡控制器（0..0.5 旧点集淡出，0.5..1 新点集淡入）。
+  late final AnimationController _layerController;
+
+  /// 首屏进场控制器（0..1 覆盖全部批次）。
+  late final AnimationController _entryController;
+
+  /// 图层过渡中的旧点集；null 表示不在过渡中。
+  List<MapMarker>? _outgoingMarkers;
+
+  /// 图层过渡中的新点集。
+  List<MapMarker>? _incomingMarkers;
+
+  /// 快速连续切换时只做「从当前不透明度淡入最新点集」，不排队播过期点集。
+  bool _layerFadeInOnly = false;
+
+  /// 快速连续切换时接续的起始不透明度。
+  double _layerFadeInStart = 0;
+
+  /// 首屏进场绑定的点集；用引用相等判断，筛选后的新点集不会重播。
+  List<MapMarker>? _entryMarkers;
+
+  /// 与点集等长的批索引；空表示当前没有进场动画。
+  List<int> _entryBatchByMarker = const <int>[];
+
+  /// 进场动画总时长（ms）：单批 fade + (批数 - 1) × 批间隔。
+  int _entryTotalMs = 0;
+
+  /// 是否已播过首屏进场，保证「仅首帧」。
+  bool _entryPlayed = false;
+
   @override
   void initState() {
     super.initState();
+    _selectionController = AnimationController(
+      vsync: this,
+      duration: AppMotion.pressDuration * 2,
+      value: 1,
+    );
+    _layerController = AnimationController(
+      vsync: this,
+      duration: AppMotion.layerDuration,
+    );
+    _entryController = AnimationController(
+      vsync: this,
+      duration: AppMotion.fadeDuration,
+    );
     _warmCategoryIcons();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 首次挂载时点集已在入参里（地图首帧）也能播进场。
+    _maybeStartEntry();
   }
 
   @override
   void didUpdateWidget(MarkerLayer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.markers, widget.markers)) _warmCategoryIcons();
+    if (!identical(oldWidget.markers, widget.markers)) {
+      _warmCategoryIcons();
+      _cancelEntry();
+      _handleLayerChange(oldWidget.markers);
+      _maybeStartEntry();
+    }
+    if (oldWidget.selectedListingId != widget.selectedListingId) {
+      if (widget.selectedListingId == null) {
+        _selectionController.value = 1;
+      } else {
+        _playSelectionBounce();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _selectionController.dispose();
+    _layerController.dispose();
+    _entryController.dispose();
+    super.dispose();
+  }
+
+  /// 选中态缩放比例：前半段 0.97 → 1.02（spring），后半段 1.02 → 1（ease-out）。
+  ///
+  /// 返回：当前帧应乘在选中 Pin 直径上的比例；未播放时为 1。
+  double get _selectionScale {
+    if (!_selectionController.isAnimating) return 1;
+    final double t = _selectionController.value;
+    if (t < 0.5) {
+      final double p = AppMotion.spring.transform((t * 2).clamp(0.0, 1.0));
+      return kSelectedMarkerPressScale +
+          (kSelectedMarkerOvershootScale - kSelectedMarkerPressScale) * p;
+    }
+    final double p = Curves.easeOut.transform(((t - 0.5) * 2).clamp(0.0, 1.0));
+    return kSelectedMarkerOvershootScale +
+        (1 - kSelectedMarkerOvershootScale) * p;
+  }
+
+  /// 图层整体不透明度：前半段 1 → 0，后半段 0 → 1；快速切换时从当前值续淡。
+  ///
+  /// 返回：0..1 的不透明度；未过渡时为 1。
+  double get _layerOpacity {
+    if (!_layerController.isAnimating) return 1;
+    final double t = _layerController.value;
+    if (_layerFadeInOnly) {
+      return (_layerFadeInStart + (1 - _layerFadeInStart) * t).clamp(0.0, 1.0);
+    }
+    return t < 0.5 ? 1 - t * 2 : (t - 0.5) * 2;
+  }
+
+  /// 当前帧要画的点集：过渡前半段画旧点集、后半段画新点集。
+  ///
+  /// 返回：本帧的 Marker 列表。
+  List<MapMarker> get _shownMarkers {
+    if (!_layerController.isAnimating || _layerFadeInOnly) {
+      return widget.markers;
+    }
+    return _layerController.value < 0.5
+        ? (_outgoingMarkers ?? widget.markers)
+        : (_incomingMarkers ?? widget.markers);
+  }
+
+  /// 播放选中回弹；减弱动态或全局关闭时直接落终态。
+  void _playSelectionBounce() {
+    if (!AppMotion.shouldAnimate(context)) {
+      _selectionController.value = 1;
+      return;
+    }
+    _selectionController.forward(from: 0);
+  }
+
+  /// 处理图层切换：默认关或减弱动态时立即换点集；否则整层淡出再淡入。
+  ///
+  /// 过渡中又收到新选择时，按 U-12 取消旧过渡：从当前不透明度直接切到最新点集，
+  /// 不排队播放过期点集。
+  ///
+  /// 参数：[previous] 本次更新前的点集。
+  void _handleLayerChange(List<MapMarker> previous) {
+    if (!AppMotion.layerEnabled || !AppMotion.shouldAnimate(context)) {
+      _layerController.stop();
+      _outgoingMarkers = null;
+      _incomingMarkers = null;
+      _layerFadeInOnly = false;
+      _layerController.value = 1;
+      return;
+    }
+    if (_layerController.isAnimating) {
+      final double current = _layerOpacity;
+      _layerController.stop();
+      _layerFadeInOnly = true;
+      _layerFadeInStart = current;
+      _outgoingMarkers = null;
+      _incomingMarkers = widget.markers;
+      _layerController.duration = AppMotion.layerDuration ~/ 2;
+      _layerController.forward(from: 0);
+      return;
+    }
+    _layerFadeInOnly = false;
+    _outgoingMarkers = previous;
+    _incomingMarkers = widget.markers;
+    _layerController.duration = AppMotion.layerDuration;
+    _layerController.forward(from: 0);
+  }
+
+  /// 首屏进场：仅在第一次拿到非空点集时播一次。
+  ///
+  /// 批次按与屏幕中心的距离由近到远切分，单批上限取
+  /// [NfrPerf.enterStaggerBatchMax]，批间隔复用 `motion/press`。
+  void _maybeStartEntry() {
+    if (_entryPlayed || widget.markers.isEmpty || !mounted) return;
+    if (!AppMotion.shouldAnimate(context)) {
+      _entryPlayed = true;
+      return;
+    }
+    final Size size = MediaQuery.sizeOf(context);
+    final List<int> batches = computeMarkerEntryBatches(
+      widget.markers,
+      Offset(size.width / 2, size.height / 2),
+    );
+    final int batchCount = batches.isEmpty ? 1 : batches.reduce(math.max) + 1;
+    final int totalMs =
+        AppMotionDuration.fade + (batchCount - 1) * AppMotionDuration.press;
+    _entryMarkers = widget.markers;
+    _entryBatchByMarker = batches;
+    _entryTotalMs = totalMs;
+    _entryController.duration = Duration(milliseconds: totalMs);
+    _entryController.forward(from: 0);
+    _entryPlayed = true;
+  }
+
+  /// 取消未播完的首屏进场（点集被替换时调用），不重播。
+  void _cancelEntry() {
+    if (!_entryController.isAnimating) return;
+    _entryController.stop();
+    _entryMarkers = null;
+    _entryBatchByMarker = const <int>[];
+    _entryTotalMs = 0;
   }
 
   /// 预热本帧 Marker 会用到的类目矢量图（白色＝资源态、分类色＝需求态）。
@@ -191,15 +417,40 @@ class _MarkerLayerState extends State<MarkerLayer> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            CustomPaint(
-              painter: _MarkerPainter(
-                markers: widget.markers,
-                labels: widget.labels,
-                supplyDemandById: widget.supplyDemandById,
-                selectedListingId: widget.selectedListingId,
-              ),
-              // 铺满父级：CustomPaint 无 child 时默认尺寸为零，画不出任何东西。
-              size: Size.infinite,
+            AnimatedBuilder(
+              animation: Listenable.merge(<Listenable>[
+                _selectionController,
+                _layerController,
+                _entryController,
+              ]),
+              builder: (BuildContext context, Widget? child) {
+                final bool entryActive =
+                    _entryBatchByMarker.isNotEmpty &&
+                    identical(widget.markers, _entryMarkers) &&
+                    _entryController.isAnimating;
+                // Opacity 只包绘制层：语义节点不参与淡出，避免读屏焦点随动画跳动。
+                return Opacity(
+                  opacity: _layerOpacity,
+                  child: CustomPaint(
+                    painter: _MarkerPainter(
+                      markers: _shownMarkers,
+                      labels: widget.labels,
+                      supplyDemandById: widget.supplyDemandById,
+                      selectedListingId: widget.selectedListingId,
+                      selectionScale: _selectionScale,
+                      entryElapsedMs: entryActive
+                          ? _entryController.value * _entryTotalMs
+                          : _entryTotalMs.toDouble(),
+                      entryTotalMs: _entryTotalMs,
+                      entryBatchByMarker: entryActive
+                          ? _entryBatchByMarker
+                          : null,
+                    ),
+                    // 铺满父级：CustomPaint 无 child 时默认尺寸为零，画不出任何东西。
+                    size: Size.infinite,
+                  ),
+                );
+              },
             ),
             // 读屏语义节点：画布上的文字对无障碍不可见，逐个标签补一个语义节点，
             // 播报「类目名」。图层整体在 IgnorePointer 内，不影响命中与手势。
@@ -350,6 +601,10 @@ class _MarkerPainter extends CustomPainter {
     required this.labels,
     required this.supplyDemandById,
     required this.selectedListingId,
+    this.selectionScale = 1,
+    this.entryElapsedMs = 0,
+    this.entryTotalMs = 0,
+    this.entryBatchByMarker,
     // 类目矢量图是异步解析的：就绪后自增版本号，直接驱动本层重绘，
     // 不必让外层 setState 重建整棵 Marker 树。
   }) : super(repaint: CategoryIconPictures.revision);
@@ -359,8 +614,62 @@ class _MarkerPainter extends CustomPainter {
   final Map<String, SupplyDemand> supplyDemandById;
   final String? selectedListingId;
 
+  /// 选中 Pin 的缩放比例（回弹用）；非选中帧为 1。
+  final double selectionScale;
+
+  /// 首屏进场已播放的毫秒数。
+  final double entryElapsedMs;
+
+  /// 首屏进场总时长（ms）；0 表示不启用分批。
+  final int entryTotalMs;
+
+  /// 与 [markers] 等长的批索引；null 表示当前不启用分批。
+  final List<int>? entryBatchByMarker;
+
   @override
   void paint(Canvas canvas, Size size) {
+    final List<int>? batches = entryBatchByMarker;
+    final bool staggering =
+        batches != null &&
+        entryTotalMs > 0 &&
+        entryElapsedMs < entryTotalMs &&
+        batches.length == markers.length;
+    if (staggering) {
+      _paintStagger(canvas, size, batches);
+    } else {
+      _paintSteady(canvas);
+    }
+    // 标签最后画：它带实底胶囊，必须压住底图 POI 名称与任何 Pin（R6）。
+    if (staggering) {
+      final double labelAlpha = Curves.easeOut.transform(
+        (entryElapsedMs / entryTotalMs).clamp(0.0, 1.0),
+      );
+      if (labelAlpha > 0 && labels.isNotEmpty) {
+        canvas.saveLayer(
+          Offset.zero & size,
+          // 只借 alpha 合成整层；RGB 取 Token 深色，避免新增颜色字面量。
+          Paint()
+            ..color = Color(
+              AppColors.textPrimary,
+            ).withValues(alpha: labelAlpha),
+        );
+        for (final label in labels) {
+          _paintLabel(canvas, label);
+        }
+        canvas.restore();
+      }
+    } else {
+      for (final label in labels) {
+        _paintLabel(canvas, label);
+      }
+    }
+  }
+
+  /// 稳态绘制：先聚合、再单点、最后叠点。
+  ///
+  /// 参数：[canvas] 画布。
+  /// 返回：无。
+  void _paintSteady(Canvas canvas) {
     // 先画聚合圆再画单点：PRD §6.4.2 要求「用 zIndex 让聚合圆压在单点之下」。
     // 单层画布没有 zIndex，绘制顺序即层级。
     for (final m in markers) {
@@ -374,10 +683,57 @@ class _MarkerPainter extends CustomPainter {
     for (final m in markers) {
       if (m is StackMarker) _paintStack(canvas, m);
     }
-    // 标签最后画：它带实底胶囊，必须压住底图 POI 名称与任何 Pin（R6）。
-    for (final label in labels) {
-      _paintLabel(canvas, label);
+  }
+
+  /// 首屏分批绘制：每批一个 saveLayer（统一不透明度）+ 上浮位移。
+  ///
+  /// 为什么按批 saveLayer 而不是逐 Marker 调色：逐 Marker 改 alpha 会让
+  /// `CategoryIconPictures` 与 `_cachedPainter` 的 (id,color) 缓存按帧膨胀；
+  /// 按批合成只需「3 个 z 序 × 批数」个图层，且稳态不付这个成本。
+  ///
+  /// 参数：[canvas] 画布；[size] 画布尺寸；[batches] 与 [markers] 等长的批索引。
+  /// 返回：无。
+  void _paintStagger(Canvas canvas, Size size, List<int> batches) {
+    final int batchCount = batches.reduce(math.max) + 1;
+    for (int pass = 0; pass < 3; pass++) {
+      for (int batch = 0; batch < batchCount; batch++) {
+        final ({double alpha, double dy}) entry = _entryForBatch(batch);
+        if (entry.alpha <= 0) continue;
+        canvas.saveLayer(
+          Offset.zero & size,
+          // 只借 alpha 合成整批；RGB 取 Token 深色，避免新增颜色字面量。
+          Paint()
+            ..color = Color(
+              AppColors.textPrimary,
+            ).withValues(alpha: entry.alpha),
+        );
+        if (entry.dy != 0) canvas.translate(0, entry.dy);
+        for (int i = 0; i < markers.length; i++) {
+          if (batches[i] != batch) continue;
+          final MapMarker marker = markers[i];
+          if (pass == 0 && marker is ClusterMarker) {
+            _paintCluster(canvas, marker);
+          } else if (pass == 1 && marker is SinglePointMarker) {
+            _paintSinglePoint(canvas, marker);
+          } else if (pass == 2 && marker is StackMarker) {
+            _paintStack(canvas, marker);
+          }
+        }
+        canvas.restore();
+      }
     }
+  }
+
+  /// 某一批在进场过程中的不透明度与上浮位移。
+  ///
+  /// 参数：[batch] 批索引（0 为最近一批）。
+  /// 返回：`alpha` 为 0..1，`dy` 为起始下移量（绘制时 translate，归零即落位）。
+  ({double alpha, double dy}) _entryForBatch(int batch) {
+    final double delay = batch * AppMotionDuration.press.toDouble();
+    final double local = ((entryElapsedMs - delay) / AppMotionDuration.fade)
+        .clamp(0.0, 1.0);
+    final double eased = Curves.easeOut.transform(local);
+    return (alpha: eased, dy: (1 - eased) * kMarkerEntryRisePx);
   }
 
   /// 画一枚类目名标签：实底胶囊 → 色点 → 文字。
@@ -483,9 +839,10 @@ class _MarkerPainter extends CustomPainter {
       topCategory: category,
     );
     final isSelected = marker.listingId == selectedListingId;
-    final double diameter = isSelected
-        ? kSelectedMarkerDiameter
-        : kSinglePointMarkerDiameter;
+    // 选中回弹只缩放视觉直径；命中半径仍按 42 / 44 计算，不随动画变小。
+    final double diameter =
+        (isSelected ? kSelectedMarkerDiameter : kSinglePointMarkerDiameter) *
+        (isSelected ? selectionScale : 1);
     final center = Offset(marker.x, marker.y);
     // 查不到按资源处理：Marker 的 listingId 来自同一批 listings，缺失说明
     // 两个入参不配套，是编码错误而非数据情况，故用 assert 暴露而不静默兜底。
@@ -516,9 +873,10 @@ class _MarkerPainter extends CustomPainter {
   void _paintStack(Canvas canvas, StackMarker marker) {
     final String? selectedId = selectedListingId;
     final bool isSelected = selectedId != null && marker.contains(selectedId);
-    final double diameter = isSelected
-        ? kSelectedMarkerDiameter
-        : kSinglePointMarkerDiameter;
+    // 选中回弹只缩放视觉直径；命中半径仍按 42 / 44 计算，不随动画变小。
+    final double diameter =
+        (isSelected ? kSelectedMarkerDiameter : kSinglePointMarkerDiameter) *
+        (isSelected ? selectionScale : 1);
     final double radius = diameter / 2;
     final center = Offset(marker.x, marker.y);
 
@@ -589,7 +947,7 @@ class _MarkerPainter extends CustomPainter {
   /// - [iconId] 类目图标资产 id（I1 定稿字形）；
   /// - [icon] 资产未就绪 / 未登记时的 Material 兜底字形；
   /// - [isSupply] 资源＝实心 / 需求＝空心；
-  /// - [isSelected] 是否选中（画阴影）。
+  /// - [isSelected] 是否选中（画 halo + 阴影）。
   void _paintPinBody(
     Canvas canvas,
     Offset center, {
@@ -602,7 +960,25 @@ class _MarkerPainter extends CustomPainter {
   }) {
     final double radius = diameter / 2;
     if (isSelected) {
-      // 选中态阴影：单靠放大 8px 在密集区域看不出来，须有阴影把它从同色邻居中拔出。
+      // 选中 halo（U-11）：约 64 外径的分类色光环。单靠放大 8px 在密集区域
+      // 仍可能被同色邻居吞掉，halo 把选中项从整片 Pin 里拔出来。
+      // 半径随回弹比例缩放，保证 halo 与 Pin 一起呼吸。
+      final double haloRadius =
+          radius * (kSelectedMarkerHaloDiameter / kSelectedMarkerDiameter);
+      canvas.drawCircle(
+        center,
+        haloRadius,
+        Paint()..color = color.withValues(alpha: 0.12),
+      );
+      canvas.drawCircle(
+        center,
+        haloRadius,
+        Paint()
+          ..color = color.withValues(alpha: 0.34)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+      // 选中态阴影：进一步压出层次，避免 halo 边缘与底图路网糊在一起。
       canvas.drawCircle(
         center.translate(0, 2),
         radius,
@@ -615,7 +991,11 @@ class _MarkerPainter extends CustomPainter {
     if (isSupply) {
       canvas.drawCircle(center, radius, Paint()..color = color);
     } else {
-      canvas.drawCircle(center, radius, Paint()..color = Color(AppColors.surface));
+      canvas.drawCircle(
+        center,
+        radius,
+        Paint()..color = Color(AppColors.surface),
+      );
       canvas.drawCircle(
         center,
         radius - 1,
@@ -647,7 +1027,13 @@ class _MarkerPainter extends CustomPainter {
       glyphSize,
       glyphColor,
     )) {
-      _paintIcon(canvas, center, icon: icon, size: glyphSize, color: glyphColor);
+      _paintIcon(
+        canvas,
+        center,
+        icon: icon,
+        size: glyphSize,
+        color: glyphColor,
+      );
     }
   }
 
@@ -690,7 +1076,12 @@ class _MarkerPainter extends CustomPainter {
   /// - [center] Pin 圆心；
   /// - [radius] Pin 半径（角标贴在圆外 0.72R 处）；
   /// - [count] 组内条数，超过 `NfrOverlap.badgeMaxCount` 显示「N+」。
-  void _paintCountBadge(Canvas canvas, Offset center, double radius, int count) {
+  void _paintCountBadge(
+    Canvas canvas,
+    Offset center,
+    double radius,
+    int count,
+  ) {
     final String text = count > NfrOverlap.badgeMaxCount
         ? '${NfrOverlap.badgeMaxCount}+'
         : '$count';
@@ -708,8 +1099,14 @@ class _MarkerPainter extends CustomPainter {
       width: width,
       height: height,
     );
-    final RRect rrect = RRect.fromRectAndRadius(rect, const Radius.circular(9.5));
-    canvas.drawRRect(rrect, Paint()..color = const Color(AppColors.textPrimary));
+    final RRect rrect = RRect.fromRectAndRadius(
+      rect,
+      const Radius.circular(9.5),
+    );
+    canvas.drawRRect(
+      rrect,
+      Paint()..color = const Color(AppColors.textPrimary),
+    );
     canvas.drawRRect(
       rrect,
       Paint()
@@ -773,5 +1170,9 @@ class _MarkerPainter extends CustomPainter {
       // 反而比重绘更贵。标签布局同理由引用比较 —— 布局只在装配段重算。
       !identical(oldDelegate.markers, markers) ||
       !identical(oldDelegate.labels, labels) ||
-      oldDelegate.selectedListingId != selectedListingId;
+      oldDelegate.selectedListingId != selectedListingId ||
+      oldDelegate.selectionScale != selectionScale ||
+      oldDelegate.entryElapsedMs != entryElapsedMs ||
+      oldDelegate.entryTotalMs != entryTotalMs ||
+      !identical(oldDelegate.entryBatchByMarker, entryBatchByMarker);
 }

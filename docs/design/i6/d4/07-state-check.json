@@ -1,0 +1,277 @@
+{
+  "date": "2026-12-02",
+  "threshold": {
+    "skeletonFillMin": 0.9
+  },
+  "pages": [
+    {
+      "page": "waterfall.html",
+      "state": "loading",
+      "ok": true,
+      "shot": "same",
+      "metrics": {
+        "role": "status",
+        "fill": 0.922,
+        "action": null,
+        "text": "",
+        "art": null
+      },
+      "issues": []
+    },
+    {
+      "page": "waterfall.html",
+      "state": "empty",
+      "ok": false,
+      "shot": "changed",
+      "metrics": {
+        "role": "status",
+        "fill": 0,
+        "action": {
+          "name": "扩大范围",
+          "w": 84,
+          "h": 44,
+          "focusable": true
+        },
+        "text": "附近暂无服务\n      换个范围或稍后再试\n ",
+        "art": {
+          "alt": "附近暂无服务的插画",
+          "w": 160,
+          "h": 120
+        }
+      },
+      "issues": [
+        {
+          "check": "shot",
+          "message": "截图与基线不一致（waterfall-empty）"
+        }
+      ]
+    },
+    {
+      "page": "waterfall.html",
+      "state": "error",
+      "ok": true,
+      "shot": "same",
+      "metrics": {
+        "role": "alert",
+        "fill": 0,
+        "action": {
+          "name": "重新加载",
+          "w": 84,
+          "h": 44,
+          "focusable": true
+        },
+        "text": "加载失败\n      网络请求超时，请稍后重试\n",
+        "art": {
+          "alt": "网络异常插画",
+          "w": 160,
+          "h": 120
+        }
+      },
+      "issues": []
+    },
+    {
+      "page": "waterfall.html",
+      "state": "offline",
+      "ok": false,
+      "shot": "changed",
+      "metrics": {
+        "role": "status",
+        "fill": 0,
+        "action": {
+          "name": "重新连接",
+          "w": 84,
+          "h": 44,
+          "focusable": true
+        },
+        "text": "当前离线\n      已缓存最近浏览的内容，联网",
+        "art": {
+          "alt": "离线状态插画",
+          "w": 160,
+          "h": 120
+        }
+      },
+      "issues": [
+        {
+          "check": "shot",
+          "message": "截图与基线不一致（waterfall-offline）"
+        }
+      ]
+    },
+    {
+      "page": "map-first.html",
+      "state": "loading",
+      "ok": true,
+      "shot": "same",
+      "metrics": {
+        "role": "status",
+        "fill": 1,
+        "action": null,
+        "text": "",
+        "art": null
+      },
+      "issues": []
+    },
+    {
+      "page": "map-first.html",
+      "state": "empty",
+      "ok": true,
+      "shot": "same",
+      "metrics": {
+        "role": "status",
+        "fill": 0,
+        "action": {
+          "name": "扩大范围",
+          "w": 84,
+          "h": 44,
+          "focusable": true
+        },
+        "text": "附近暂无服务\n      换个范围或稍后再试\n ",
+        "art": {
+          "alt": "附近暂无服务的插画",
+          "w": 160,
+          "h": 120
+        }
+      },
+      "issues": []
+    },
+    {
+      "page": "map-first.html",
+      "state": "error",
+      "ok": true,
+      "shot": "same",
+      "metrics": {
+        "role": "alert",
+        "fill": 0,
+        "action": {
+          "name": "重新加载",
+          "w": 84,
+          "h": 44,
+          "focusable": true
+        },
+        "text": "加载失败\n      网络请求超时，请稍后重试\n",
+        "art": {
+          "alt": "网络异常插画",
+          "w": 160,
+          "h": 120
+        }
+      },
+      "issues": []
+    },
+    {
+      "page": "map-first.html",
+      "state": "offline",
+      "ok": true,
+      "shot": "same",
+      "metrics": {
+        "role": "status",
+        "fill": 0,
+        "action": {
+          "name": "重新连接",
+          "w": 84,
+          "h": 44,
+          "focusable": true
+        },
+        "text": "当前离线\n      已缓存最近浏览的内容，联网",
+        "art": {
+          "alt": "离线状态插画",
+          "w": 160,
+          "h": 120
+        }
+      },
+      "issues": []
+    },
+    {
+      "page": "service-grid.html",
+      "state": "loading",
+      "ok": true,
+      "shot": "same",
+      "metrics": {
+        "role": "status",
+        "fill": 1,
+        "action": null,
+        "text": "",
+        "art": null
+      },
+      "issues": []
+    },
+    {
+      "page": "service-grid.html",
+      "state": "empty",
+      "ok": false,
+      "shot": "changed",
+      "metrics": {
+        "role": "status",
+        "fill": 0,
+        "action": {
+          "name": "扩大范围",
+          "w": 84,
+          "h": 44,
+          "focusable": true
+        },
+        "text": "附近暂无服务\n      换个范围或稍后再试\n ",
+        "art": {
+          "alt": "附近暂无服务的插画",
+          "w": 160,
+          "h": 120
+        }
+      },
+      "issues": [
+        {
+          "check": "shot",
+          "message": "截图与基线不一致（service-grid-empty）"
+        }
+      ]
+    },
+    {
+      "page": "service-grid.html",
+      "state": "error",
+      "ok": true,
+      "shot": "same",
+      "metrics": {
+        "role": "alert",
+        "fill": 0,
+        "action": {
+          "name": "重新加载",
+          "w": 84,
+          "h": 44,
+          "focusable": true
+        },
+        "text": "加载失败\n      网络请求超时，请稍后重试\n",
+        "art": {
+          "alt": "网络异常插画",
+          "w": 160,
+          "h": 120
+        }
+      },
+      "issues": []
+    },
+    {
+      "page": "service-grid.html",
+      "state": "offline",
+      "ok": false,
+      "shot": "changed",
+      "metrics": {
+        "role": "status",
+        "fill": 0,
+        "action": {
+          "name": "重新连接",
+          "w": 84,
+          "h": 44,
+          "focusable": true
+        },
+        "text": "当前离线\n      已缓存最近浏览的内容，联网",
+        "art": {
+          "alt": "离线状态插画",
+          "w": 160,
+          "h": 120
+        }
+      },
+      "issues": [
+        {
+          "check": "shot",
+          "message": "截图与基线不一致（service-grid-offline）"
+        }
+      ]
+    }
+  ]
+}

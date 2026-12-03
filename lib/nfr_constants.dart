@@ -156,6 +156,13 @@ class NfrPerf {
   ///   `RepaintBoundary` 省的是「重录」（Dart 侧重调 paint），**不省「重放」**。
   ///   故定回 1.0：再缩小只换来更多重算，不换光栅。要降光栅只能改「画什么」。
   static const double pinDragMarginViewports = 1.0;
+
+  /// 首屏进场分批的单批数量上限（条）。
+  ///
+  /// I6 定稿：按距离由近到远排序后按本值切批，批间隔复用 `motion/press`。
+  /// 取 200 使最大渲染集（[renderMaxPins]）恰好落在 3 批内 —— 既避免整屏
+  /// 同时闪现，又不让进场拖长到用户以为卡住。改值须同步 I6 设计稿与测试。
+  static const int enterStaggerBatchMax = 200;
 }
 
 /// 重叠标点（叠点堆）的判定与图面上限。
@@ -794,4 +801,3 @@ class NfrRealtime {
   /// 服务端关闭码：实例连接数已满（退避后重连，可能落到其它实例）。
   static const int closeInstanceFull = 4001;
 }
-

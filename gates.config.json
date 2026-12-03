@@ -8,7 +8,9 @@
     "docs/design/i2/I2-卡片与首屏-2026-11-29.html",
     "docs/design/i3/I3-封面链路-2026-11-29.html",
     "docs/design/i4/I4-动效与反馈-2026-11-30.html",
-    "docs/design/i5/I5-图形与空态-2026-12-01.html"
+    "docs/design/i5/I5-图形与空态-2026-12-01.html",
+    "docs/design/i6/I6-地图叠层-2026-12-02.html",
+    "docs/design/i7/I7-我的与详情-2026-12-03.html"
   ],
   "frames": ".phone,.frame,.ph",
   "boardPages": [

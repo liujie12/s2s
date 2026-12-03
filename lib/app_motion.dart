@@ -83,6 +83,13 @@ class AppMotion {
   static const Duration fadeDuration = Duration(
     milliseconds: AppMotionDuration.fade,
   );
+
+  /// 图层切换总时长（Token 名：motion/layer）。
+  ///
+  /// 只用于 U-12 的新旧点集整体淡出 / 淡入；默认关，压测通过后才启用。
+  static const Duration layerDuration = Duration(
+    milliseconds: AppMotionDuration.layer,
+  );
 }
 
 /// 页面转场：前进右侧滑入 / 返回左侧滑出，只动 transform。

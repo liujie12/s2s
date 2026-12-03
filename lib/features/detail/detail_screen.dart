@@ -268,9 +268,13 @@ class _DetailScreenState extends ConsumerState<DetailScreen> {
       // 且用户无法察觉下面还有东西。
       padding: const EdgeInsets.only(bottom: 96),
       children: [
-        MediaCarousel(
-          mediaUrls: detail.mediaUrls,
-          category: detail.listing.category,
+        // 媒体卡与下方信息卡统一几何：顶部留 12，左右 16（媒体组件内自带）。
+        Padding(
+          padding: const EdgeInsets.only(top: AppSpacing.md),
+          child: MediaCarousel(
+            mediaUrls: detail.mediaUrls,
+            category: detail.listing.category,
+          ),
         ),
         _InfoSection(detail: detail),
         if (detail.templateFields.isNotEmpty)
@@ -498,6 +502,10 @@ class _InfoSection extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.md),
+          // 分隔线把「标题 / 价格」（差异位）与「位置 / 有效期」（通用信息）分开，
+          // 避免两类信息挤在同一视觉层（J16）。
+          Divider(height: 1, color: Color(AppColors.border)),
+          const SizedBox(height: AppSpacing.md),
           _MetaRow(icon: Icons.place_outlined, text: detail.address ?? '位置未填写'),
           const SizedBox(height: AppSpacing.xs),
           _MetaRow(
@@ -616,52 +624,59 @@ class _PublisherCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _Section(
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: Color(AppColors.primaryLight),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.person,
-              size: 26,
-              color: Color(AppColors.primary),
-            ),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  publisher.nickname,
-                  style: TextStyle(
-                    fontSize: AppTypeScale.body.size,
-                    fontWeight: FontWeight.w600,
-                    color: Color(AppColors.textPrimary),
-                  ),
+          const _SectionTitle('发布者'),
+          const SizedBox(height: AppSpacing.md),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: Color(AppColors.primaryLight),
+                  shape: BoxShape.circle,
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                // 未实名不显示灰色的「未实名」标 —— 那是在替发布者做负面背书。
-                // PRD §9.8 的设计是「有认证才展示」，无认证靠完整度档位说话。
-                if (publisher.realNameVerified)
-                  const _TrustLine(icon: Icons.verified_user, text: '个人实名'),
-                // 说明（原型说明 §4）：原通用「资质认证」标签由帖级资质行取代，
-                // 不再展示 `publisher.qualificationLabel`，避免同一语义两处重复。
-                const SizedBox(height: AppSpacing.xs),
-                _CompletenessLine(level: completeness),
-                if (credentials.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.sm),
-                  Divider(height: 1, color: Color(AppColors.border)),
-                  const SizedBox(height: AppSpacing.sm),
-                  _CredentialBlock(credentials: credentials),
-                ],
-              ],
-            ),
+                child: Icon(
+                  Icons.person,
+                  size: 26,
+                  color: Color(AppColors.primary),
+                ),
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      publisher.nickname,
+                      style: TextStyle(
+                        fontSize: AppTypeScale.body.size,
+                        fontWeight: FontWeight.w600,
+                        color: Color(AppColors.textPrimary),
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    // 未实名不显示灰色的「未实名」标 —— 那是在替发布者做负面背书。
+                    // PRD §9.8 的设计是「有认证才展示」，无认证靠完整度档位说话。
+                    if (publisher.realNameVerified)
+                      const _TrustLine(icon: Icons.verified_user, text: '个人实名'),
+                    // 说明（原型说明 §4）：原通用「资质认证」标签由帖级资质行取代，
+                    // 不再展示 `publisher.qualificationLabel`，避免同一语义两处重复。
+                    const SizedBox(height: AppSpacing.xs),
+                    _CompletenessLine(level: completeness),
+                    if (credentials.isNotEmpty) ...[
+                      const SizedBox(height: AppSpacing.sm),
+                      Divider(height: 1, color: Color(AppColors.border)),
+                      const SizedBox(height: AppSpacing.sm),
+                      _CredentialBlock(credentials: credentials),
+                    ],
+                  ],
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -1174,7 +1189,11 @@ class _NotFoundBody extends StatelessWidget {
 
 // ── 通用小部件 ──────────────────────────────────────────────
 
-/// 白底分段容器。详情页由多个内容块纵向堆叠，块间用背景色缝隙分隔。
+/// 白底分段卡片。详情页由多个内容块纵向堆叠，块间用页面底色缝隙区分。
+///
+/// I7 起与顶部媒体卡统一几何：左右 16、上 12、16 圆角、`AppElevation.card`
+/// 轻阴影，使「信息 / 详细 / 描述 / 发布者」成为可指认的分区，而不是一条
+/// 连续的白底长页。
 class _Section extends StatelessWidget {
   const _Section({required this.child});
 
@@ -1182,11 +1201,29 @@ class _Section extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.xl);
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(top: AppSpacing.sm),
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        0,
+      ),
       padding: const EdgeInsets.all(AppSpacing.lg),
-      color: Color(AppColors.surface),
+      decoration: BoxDecoration(
+        color: Color(AppColors.surface),
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Color(
+              AppElevation.card.argb,
+            ).withValues(alpha: AppElevation.card.opacity),
+            offset: Offset(AppElevation.card.dx, AppElevation.card.dy),
+            blurRadius: AppElevation.card.blur,
+          ),
+        ],
+      ),
       child: child,
     );
   }

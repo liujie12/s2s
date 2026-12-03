@@ -1,0 +1,43 @@
+{
+  "generated": "2026-12-03T00:55:44.675Z",
+  "tool": "57-可及性审计/a11y-audit.js",
+  "thresholds": {
+    "contrast": 4.5,
+    "contrastLarge": 3,
+    "tap": 44,
+    "reducedMotionMax": 0.12,
+    "textZoom": 2,
+    "focusTabs": 20
+  },
+  "totals": {
+    "pages": 1,
+    "critical": 0,
+    "serious": 0,
+    "advisory": 1
+  },
+  "passed": true,
+  "pages": [
+    {
+      "page": "../../../code/aicoding/s2s/docs/design/i6/I6-地图叠层-2026-12-02.html",
+      "critical": 0,
+      "serious": 0,
+      "advisory": 1,
+      "metrics": {
+        "interactive": 3,
+        "taps": 0,
+        "contrastChecked": 77,
+        "focusTabs": 15,
+        "motionMax": 0,
+        "zoomClipped": 0,
+        "zoomOverlaps": 0
+      },
+      "issues": [
+        {
+          "level": "advisory",
+          "check": "textZoom",
+          "message": "200% 字号后内容横向溢出 15px"
+        }
+      ]
+    }
+  ]
+}

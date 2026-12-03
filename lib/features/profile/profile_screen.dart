@@ -80,7 +80,6 @@ class ProfileScreen extends ConsumerWidget {
                     onTapTrust: () => context.push(AppRoutes.trust),
                     onTapSettings: () => context.push(AppRoutes.settings),
                   ),
-                  const SizedBox(height: AppSpacing.xl),
                   _SignOutButton(
                     onPressed: () => _confirmSignOut(context, ref),
                   ),
@@ -145,8 +144,7 @@ class _HeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Color(AppColors.surface),
+    return _CardShell(
       child: profileAsync.when(
         loading: () => const Padding(
           padding: EdgeInsets.all(AppSpacing.lg),
@@ -237,8 +235,7 @@ class _SignedOutHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      color: Color(AppColors.surface),
+    return _CardShell(
       padding: const EdgeInsets.all(AppSpacing.lg),
       child: Row(
         children: [
@@ -464,30 +461,40 @@ class _EntryGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final badge = badges;
-    return Column(
-      children: [
-        _EntryRow(
-          label: '我的发布',
-          value: badge == null ? null : '${badge.activePosts} 在架',
-          onTap: onTapMyPublish,
-        ),
-        _EntryRow(
-          label: '我的收藏',
-          value: badge == null ? null : '${badge.favorites}',
-          onTap: onTapFavorites,
-        ),
-        _EntryRow(
-          label: '通知中心',
-          value: badge == null ? null : '${badge.unread} 未读',
-          onTap: onTapNotifications,
-        ),
-        _EntryRow(
-          label: '信任与认证',
-          value: realnamePassed ? null : '去完善',
-          onTap: onTapTrust,
-        ),
-        _EntryRow(label: '设置', value: null, onTap: onTapSettings),
-      ],
+    return _CardShell(
+      child: Column(
+        children: [
+          _EntryRow(
+            label: '我的发布',
+            value: badge == null ? null : '${badge.activePosts} 在架',
+            onTap: onTapMyPublish,
+          ),
+          _EntryRow(
+            label: '我的收藏',
+            value: badge == null ? null : '${badge.favorites}',
+            onTap: onTapFavorites,
+          ),
+          _EntryRow(
+            label: '通知中心',
+            value: badge == null ? null : '${badge.unread} 未读',
+            // 设计稿 ②：提醒色只给「未读 / 去完善」，其余右值保持次级灰。
+            emphasize: (badge?.unread ?? 0) > 0,
+            onTap: onTapNotifications,
+          ),
+          _EntryRow(
+            label: '信任与认证',
+            value: realnamePassed ? null : '去完善',
+            emphasize: !realnamePassed,
+            onTap: onTapTrust,
+          ),
+          _EntryRow(
+            label: '设置',
+            value: null,
+            onTap: onTapSettings,
+            showDivider: false,
+          ),
+        ],
+      ),
     );
   }
 }
@@ -497,8 +504,15 @@ class _EntryRow extends StatelessWidget {
   /// 构造入口行。
   ///
   /// 参数：[label] 左标签；[value] 右值（null＝不建文本节点，chevron 仍渲染）；
-  ///   [onTap] 点击回调。
-  const _EntryRow({required this.label, required this.value, required this.onTap});
+  ///   [onTap] 点击回调；[showDivider] 是否显示行底分隔线（末行不显示）；
+  ///   [emphasize] 右值是否用提醒色（仅未读 / 去完善，设计稿 ②）。
+  const _EntryRow({
+    required this.label,
+    required this.value,
+    required this.onTap,
+    this.showDivider = true,
+    this.emphasize = false,
+  });
 
   /// 左标签。
   final String label;
@@ -509,14 +523,21 @@ class _EntryRow extends StatelessWidget {
   /// 点击回调。
   final VoidCallback onTap;
 
+  /// 是否显示行底分隔线。
+  final bool showDivider;
+
+  /// 右值是否使用提醒色（设计稿 ②：只给未读/去完善）。
+  final bool emphasize;
+
   @override
   Widget build(BuildContext context) {
     return InkWell(
       onTap: onTap,
       child: Container(
         decoration: BoxDecoration(
-          color: Color(AppColors.surface),
-          border: Border(bottom: BorderSide(color: Color(AppColors.border))),
+          border: showDivider
+              ? Border(bottom: BorderSide(color: Color(AppColors.border)))
+              : null,
         ),
         padding: const EdgeInsets.symmetric(
           horizontal: AppSpacing.lg,
@@ -538,7 +559,10 @@ class _EntryRow extends StatelessWidget {
                 value!,
                 style: TextStyle(
                   fontSize: AppTypeScale.body.size,
-                  color: Color(AppColors.textSecondary),
+                  color: Color(
+                    emphasize ? AppColors.accent : AppColors.textSecondary,
+                  ),
+                  fontWeight: emphasize ? FontWeight.w600 : FontWeight.w400,
                 ),
               ),
             const SizedBox(width: AppSpacing.xs),
@@ -562,20 +586,23 @@ class _SignOutButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 语义弱化（J13）：退出是低频破坏性动作，不再用整宽高饱和红底抢强调位，
+    // 改为文字按钮 —— 仍保留 errorText 语义色与 44 高点击区，危险属性不丢。
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-      child: SizedBox(
-        width: double.infinity,
-        child: ElevatedButton(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.xl,
+        AppSpacing.lg,
+        AppSpacing.lg,
+      ),
+      child: Center(
+        child: TextButton(
           onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Color(AppColors.errorText),
-            foregroundColor: Colors.white,
-            elevation: 0,
-            padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
+          style: TextButton.styleFrom(
+            foregroundColor: Color(AppColors.errorText),
+            minimumSize: const Size(0, 44),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
           ),
           child: Text(
             '退出登录',
@@ -585,6 +612,54 @@ class _SignOutButton extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// 卡片外壳（I7）：白底 + 16 圆角 + `AppElevation.card` 轻阴影。
+///
+/// 只承载版式，不读任何业务状态；头像卡与入口组共用同一几何，
+/// 避免「头部是卡片、入口还是通栏白块」的两种卡片语言并存。
+class _CardShell extends StatelessWidget {
+  /// 构造卡片外壳。
+  ///
+  /// 参数：[child] 卡片内容；[padding] 内容内边距（默认 0，入口行组自行撑满）。
+  const _CardShell({required this.child, this.padding = EdgeInsets.zero});
+
+  /// 卡片内容。
+  final Widget child;
+
+  /// 内容内边距。
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(AppRadius.xl);
+    return Container(
+      margin: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        0,
+      ),
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: Color(
+              AppElevation.card.argb,
+            ).withValues(alpha: AppElevation.card.opacity),
+            offset: Offset(AppElevation.card.dx, AppElevation.card.dy),
+            blurRadius: AppElevation.card.blur,
+          ),
+        ],
+      ),
+      child: Material(
+        color: Color(AppColors.surface),
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: Padding(padding: padding, child: child),
       ),
     );
   }

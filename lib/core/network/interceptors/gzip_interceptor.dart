@@ -8,6 +8,8 @@
 ///     条件的实际观察值与裁定见 §11.5「实测结论（2026-09-10）」；
 ///   - **只统计、不压缩请求体**：本拦截器是「压缩前后响应体积」的唯一
 ///     统计处，数据供 §17 埋点的网络辅助指标使用，不参与任何请求改写；
+///   - **解压后字节数按需测**：需对整包重编码（1.1MB 响应实测 30–56ms，
+///     I6 D4 2026-12-03），故仅当传入 [onStats] 才计算，否则记 null；
 ///   - 统计永不阻断响应：缺 `Content-Length`（如 chunked 传输）时压缩后
 ///     字节数降级为 null，不抛异常。
 ///
@@ -32,7 +34,7 @@ class GzipResponseStats {
   ///   [compressedBytes]    线上（压缩后）字节数，取 `Content-Length`；
   ///                        头缺失（chunked 等）时为 null（降级，不猜值）；
   ///   [uncompressedBytes]  解压后 JSON 明文字节数（utf8 重新编码实测，
-  ///                        不依赖响应头，故恒可测）；
+  ///                        不依赖响应头；仅 onStats 路径计算）；
   ///   [contentEncoding]    `Content-Encoding` 头原值（如 `gzip`），
   ///                        无头时为 null；只登记头值，不登记其他响应头。
   const GzipResponseStats({
@@ -83,7 +85,10 @@ class GzipInterceptor extends Interceptor {
   /// 的分子；缺 Content-Length 时为 null（降级）。
   static const String compressedBytesExtraKey = 'gzip_compressed_bytes';
 
-  /// `response.extra` 键：解压后明文字节数，int 形态（恒可测）。
+  /// `response.extra` 键：解压后明文字节数，int? 形态。
+  ///
+  /// **仅当构造时传了 [onStats] 才测量**，否则写 null：整包 `jsonEncode+utf8`
+  /// 重编码在 1.1MB 响应上实测 30–56ms（I6 D4，2026-12-03），无消费者时不付。
   static const String uncompressedBytesExtraKey = 'gzip_uncompressed_bytes';
 
   /// `response.extra` 键：Content-Encoding 头原值，String? 形态。
@@ -96,7 +101,8 @@ class GzipInterceptor extends Interceptor {
   /// 响应头名：Content-Encoding。
   static const String _contentEncodingHeader = 'content-encoding';
 
-  /// 结构化统计回调；null 时只写 extra。
+  /// 结构化统计回调；null 时只写轻量字段（压缩后字节数/编码），
+  /// **不重编码响应体**（解压后字节数记 null）。
   final void Function(GzipResponseStats stats)? onStats;
 
   /// 发出方向：默认无动作（不写 Accept-Encoding，R13 / §11.5 实测裁定）。
@@ -132,7 +138,12 @@ class GzipInterceptor extends Interceptor {
     final compressedBytes = _readContentLength(response);
     final contentEncoding =
         response.headers.value(_contentEncodingHeader)?.toLowerCase();
-    final uncompressedBytes = _measureUncompressedBytes(response.data);
+    // 解压后字节数需对整包 `jsonEncode + utf8` 重编码，1.1MB 响应实测
+    // 30–56ms（I6 D4 量化，2026-12-03）。该值仅服务于体积统计埋点：
+    // 生产装配 `const GzipInterceptor()` 的 onStats 为 null、extra 键也无人读，
+    // 故默认跳过；只有接入了统计回调（或显式读 extra）才付这笔开销。
+    final int? uncompressedBytes =
+        onStats == null ? null : _measureUncompressedBytes(response.data);
 
     response.extra[compressedBytesExtraKey] = compressedBytes;
     response.extra[uncompressedBytesExtraKey] = uncompressedBytes;
@@ -145,7 +156,8 @@ class GzipInterceptor extends Interceptor {
           path: response.requestOptions.path,
           statusCode: response.statusCode,
           compressedBytes: compressedBytes,
-          uncompressedBytes: uncompressedBytes,
+          // callback 非空即已测量（上面同一条件），此处必非 null。
+          uncompressedBytes: uncompressedBytes!,
           contentEncoding: contentEncoding,
         ),
       );

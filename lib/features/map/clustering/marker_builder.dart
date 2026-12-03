@@ -148,6 +148,23 @@ const double kSelectedMarkerDiameter = 42;
 /// 命中判定取「视觉半径」与「本值的一半」中的较大者：**只扩大热区、不放大图形**。
 const double kMarkerMinTouchDiameter = 44;
 
+/// 选中态 halo 的外径（逻辑像素）。
+///
+/// 选中图形 42 向外扩 11 得到 64 的光环；halo 只做视觉提示，**不参与命中半径**
+/// （命中仍取 [kMarkerMinTouchDiameter]），也不压暗底图。
+const double kSelectedMarkerHaloDiameter = 64;
+
+/// 选中回弹的按下比例（0.97）。
+const double kSelectedMarkerPressScale = 0.97;
+
+/// 选中回弹的过冲比例（1.02）。
+const double kSelectedMarkerOvershootScale = 1.02;
+
+/// 首屏进场单批的上浮位移（逻辑像素）。
+///
+/// 只动 transform、不动布局；减弱动态开启时归零。
+const double kMarkerEntryRisePx = 8;
+
 /// 按分类阈值决定每个网格簇是聚合还是散开。
 ///
 /// [points] 是聚合前的原始点集，[clusters] 是 [clusterByGrid] 对它的聚合结果。
@@ -257,7 +274,9 @@ List<MapMarker> buildMarkersWithOverlap(
     // （否则清单首行会在两次拖动之间跳动）。
     final List<ClusterPoint> members = [...group]
       ..sort((a, b) {
-        final int byLevel = completenessOf(b.id).compareTo(completenessOf(a.id));
+        final int byLevel = completenessOf(
+          b.id,
+        ).compareTo(completenessOf(a.id));
         return byLevel != 0 ? byLevel : a.id.compareTo(b.id);
       });
     final ClusterPoint rep = members.first;
@@ -283,8 +302,5 @@ List<MapMarker> buildMarkersWithOverlap(
     gridSize: gridSize,
     bucketByMidCategory: bucketByMidCategory,
   );
-  return [
-    ...buildMarkers(rest, clusters, thresholdOf: thresholdOf),
-    ...stacks,
-  ];
+  return [...buildMarkers(rest, clusters, thresholdOf: thresholdOf), ...stacks];
 }

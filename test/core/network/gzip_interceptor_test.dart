@@ -195,7 +195,20 @@ void main() {
         return MockResponse.gzip(200, gzip.encode(plainBytes));
       });
 
-      final response = await harness.dio.get<Object?>('/size-gzip');
+      // 解压后字节数只在接入统计回调时计算（I6 D4：整包重编码 30–56ms/1MB，
+      // 生产默认无消费者，故默认跳过）。本用例专测统计产物，显式接回调。
+      final dio = Dio(
+        BaseOptions(
+          baseUrl: await harness.serverBaseUrl(),
+          validateStatus: (_) => true,
+          responseType: ResponseType.json,
+        ),
+      );
+      dio.interceptors.add(GzipInterceptor(onStats: (_) {}));
+      dio.interceptors.add(const EnvelopeInterceptor());
+      addTearDown(dio.close);
+
+      final response = await dio.get<Object?>('/size-gzip');
 
       final compressed = response.extra[GzipInterceptor.compressedBytesExtraKey];
       final uncompressed =
@@ -228,7 +241,19 @@ void main() {
         return MockResponse(status: 200, body: envelope);
       });
 
-      final response = await harness.dio.get<Object?>('/size-plain');
+      // 同上一用例：解压后字节数仅在 onStats 存在时测量。
+      final dio = Dio(
+        BaseOptions(
+          baseUrl: await harness.serverBaseUrl(),
+          validateStatus: (_) => true,
+          responseType: ResponseType.json,
+        ),
+      );
+      dio.interceptors.add(GzipInterceptor(onStats: (_) {}));
+      dio.interceptors.add(const EnvelopeInterceptor());
+      addTearDown(dio.close);
+
+      final response = await dio.get<Object?>('/size-plain');
 
       expect(response.extra[GzipInterceptor.uncompressedBytesExtraKey],
           plainBytes.length);
@@ -261,9 +286,9 @@ void main() {
       expect(response.data, isNotNull, reason: '统计降级不得影响正常拆包');
       expect(response.extra[GzipInterceptor.compressedBytesExtraKey], isNull,
           reason: '缺 Content-Length 时压缩后字节数记 null（降级，不抛异常）');
-      expect(response.extra[GzipInterceptor.uncompressedBytesExtraKey],
-          isA<int>(),
-          reason: '解压后长度不依赖 Content-Length，仍可测');
+      // 生产默认装配（onStats=null）：不重编码，解压后字节数显式记 null。
+      expect(response.extra[GzipInterceptor.uncompressedBytesExtraKey], isNull,
+          reason: '无统计消费者时跳过整包重编码（I6 D4 优化），记 null 而非猜值');
     });
   });
 
