@@ -87,13 +87,15 @@ public class ChatController {
     }
 
     /**
-     * 在会话内发送文本消息（{@code POST /conversations/{conversation_id}/messages}）。
+     * 在会话内发送消息（{@code POST /conversations/{conversation_id}/messages}）。
      *
-     * <p>必带 {@code Idempotency-Key}：网络重试沿用同一键时原样返回首次结果，
-     * 不会产生第二条消息、也不会让会话 {@code last_seq} 多走一格（R7）。</p>
+     * <p>请求体三选一：文本 {@code content} / 图片 {@code media_id} / 位置
+     * {@code location}；消息类型由服务端派生。必带 {@code Idempotency-Key}：网络重试
+     * 沿用同一键时原样返回首次结果，不会产生第二条消息、也不会让会话 {@code last_seq}
+     * 多走一格（R7 / R8）。</p>
      *
      * @param conversationId 会话 ID（路径参数）
-     * @param request        发送入参（只含正文）
+     * @param request        发送入参（三选一）
      * @param httpRequest    当前请求（取登录态）
      * @return {@link MessageSendResponse}（消息 ID + 会话 ID + 序号 + 发送时刻）
      */
@@ -104,7 +106,7 @@ public class ChatController {
             @Valid @RequestBody MessageSendRequest request,
             HttpServletRequest httpRequest) {
         Long userId = requireUserId(httpRequest);
-        return chatMessageService.sendText(userId, conversationId, request);
+        return chatMessageService.sendMessage(userId, conversationId, request);
     }
 
     /**

@@ -24,6 +24,7 @@ import com.s2s.server.common.moderation.SensitiveWordChecker;
 import com.s2s.server.contact.ContactChannel;
 import com.s2s.server.contact.entity.ContactEventEntity;
 import com.s2s.server.contact.mapper.ContactEventMapper;
+import com.s2s.server.post.MediaService;
 import com.s2s.server.realtime.RealtimePublisher;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -60,6 +61,7 @@ class ChatMessageServiceTest {
     private final ConversationMapper conversationMapper = mock(ConversationMapper.class);
     private final ConversationMemberMapper memberMapper = mock(ConversationMemberMapper.class);
     private final MessageMapper messageMapper = mock(MessageMapper.class);
+    private final MediaService mediaService = mock(MediaService.class);
     private final ContactEventMapper contactEventMapper = mock(ContactEventMapper.class);
     private final SensitiveWordChecker sensitiveWordChecker = mock(SensitiveWordChecker.class);
     private final ChatMessageWriter messageWriter =
@@ -75,7 +77,7 @@ class ChatMessageServiceTest {
     @BeforeEach
     void setUp() {
         messageService = new ChatMessageService(chatService, conversationMapper, memberMapper,
-                messageMapper, sensitiveWordChecker, messageWriter, chatPushService,
+                messageMapper, mediaService, sensitiveWordChecker, messageWriter, chatPushService,
                 realtimePublisher);
         when(memberMapper.selectMember(CONVERSATION_ID, USER_ID))
                 .thenReturn(new ConversationMemberEntity());
@@ -286,6 +288,52 @@ class ChatMessageServiceTest {
                 .as("计数只统计 text，申请卡与联系方式卡不计入未回复额度（R26）")
                 .contains("AND type = 'text'")
                 .contains("countUnrepliedText");
+    }
+
+    /**
+     * 三字段全空：{@code 40001}，且不触达任何门禁与写入。
+     *
+     * @return void；断言失败即空请求会写入一条空消息
+     */
+    @Test
+    void sendMessageRejectsEmptyPayload() {
+        assertThatThrownBy(() -> messageService.sendMessage(USER_ID, CONVERSATION_ID,
+                new MessageSendRequest(null, null, null)))
+                .isInstanceOf(BizException.class)
+                .extracting(thrown -> ((BizException) thrown).getErrorCode())
+                .isEqualTo(ErrorCode.PARAM_INVALID);
+        verify(chatService, never()).requireMessageEnabled();
+        verify(messageMapper, never()).insert(any(MessageEntity.class));
+    }
+
+    /**
+     * 同时传正文与媒体：{@code 40001}，不猜测用户意图。
+     *
+     * @return void；断言失败即服务端会静默丢弃其中一项
+     */
+    @Test
+    void sendMessageRejectsMultiplePayloads() {
+        assertThatThrownBy(() -> messageService.sendMessage(USER_ID, CONVERSATION_ID,
+                new MessageSendRequest("你好", "555", null)))
+                .isInstanceOf(BizException.class)
+                .extracting(thrown -> ((BizException) thrown).getErrorCode())
+                .isEqualTo(ErrorCode.PARAM_INVALID);
+        verify(messageMapper, never()).insert(any(MessageEntity.class));
+    }
+
+    /**
+     * 只传正文：统一入口按文本分支路由。
+     *
+     * @return void；断言失败即文本发送被路由逻辑挡掉
+     */
+    @Test
+    void sendMessageRoutesTextPayload() {
+        givenConversation(1);
+
+        MessageSendResponse response = messageService.sendMessage(USER_ID, CONVERSATION_ID,
+                new MessageSendRequest("你好", null, null));
+
+        assertThat(response.seq()).isEqualTo(2);
     }
 
     /**

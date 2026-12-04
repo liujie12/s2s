@@ -9,10 +9,15 @@ import com.s2s.server.chat.mapper.ConversationMapper;
 import com.s2s.server.chat.mapper.ConversationMemberMapper;
 import com.s2s.server.chat.mapper.MessageMapper;
 import com.s2s.server.common.constants.ChatLimits;
+import com.s2s.server.common.constants.RateLimitThresholds;
 import com.s2s.server.common.error.BizException;
 import com.s2s.server.common.error.ErrorCode;
 import com.s2s.server.common.moderation.SensitiveWordChecker;
+import com.s2s.server.post.MediaService;
 import com.s2s.server.realtime.RealtimePublisher;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +43,7 @@ public class ChatMessageService {
     private final ConversationMapper conversationMapper;
     private final ConversationMemberMapper memberMapper;
     private final MessageMapper messageMapper;
+    private final MediaService mediaService;
     private final SensitiveWordChecker sensitiveWordChecker;
     private final ChatMessageWriter messageWriter;
     private final ChatPushService chatPushService;
@@ -49,7 +55,8 @@ public class ChatMessageService {
      * @param chatService          会话主链服务（复用维护开关判定，保证两处口径一致）
      * @param conversationMapper   会话持久层（行锁取号）
      * @param memberMapper         会话成员持久层（成员校验）
-     * @param messageMapper        消息持久层（未回复额度计数）
+     * @param messageMapper        消息持久层（未回复额度与图片日额度计数）
+     * @param mediaService         媒体服务（图片归属 / commit 态校验）
      * @param sensitiveWordChecker 敏感词检测抽象（命中抛 {@code 40901}）
      * @param messageWriter        消息写入唯一落点（取号、摘要、首条联系事件）
      * @param chatPushService      新消息推送（未读期间只推首条，只推不落通知）
@@ -59,6 +66,7 @@ public class ChatMessageService {
             ConversationMapper conversationMapper,
             ConversationMemberMapper memberMapper,
             MessageMapper messageMapper,
+            MediaService mediaService,
             SensitiveWordChecker sensitiveWordChecker,
             ChatMessageWriter messageWriter,
             ChatPushService chatPushService,
@@ -67,6 +75,7 @@ public class ChatMessageService {
         this.conversationMapper = conversationMapper;
         this.memberMapper = memberMapper;
         this.messageMapper = messageMapper;
+        this.mediaService = mediaService;
         this.sensitiveWordChecker = sensitiveWordChecker;
         this.messageWriter = messageWriter;
         this.chatPushService = chatPushService;
@@ -74,7 +83,41 @@ public class ChatMessageService {
     }
 
     /**
-     * 在会话内发送一条文本消息（{@code POST /conversations/{id}/messages}）。
+     * 统一发送入口（{@code POST /conversations/{id}/messages}）。
+     *
+     * <p>按载荷三选一路由：{@code content} → 文本、{@code media_id} → 图片、
+     * {@code location} → 位置（U8 接入）。恰好一项非空；全空或同时传多项回
+     * {@code 40001}，避免客户端误以为「两个都发了」。</p>
+     *
+     * @param userId         当前登录用户 ID（控制器已保证非 null）
+     * @param conversationId 会话 ID
+     * @param request        发送入参（三选一）
+     * @return {@link MessageSendResponse}（消息 ID + 会话 ID + 序号 + 发送时刻）
+     * @throws BizException {@code 40001} 载荷不是恰好一项；
+     *         {@code 40305} 维护中 / 非成员 / 额度用尽；{@code 40901} 命中敏感词
+     */
+    @Transactional
+    public MessageSendResponse sendMessage(Long userId, Long conversationId,
+            MessageSendRequest request) {
+        boolean hasContent = request.content() != null && !request.content().isBlank();
+        boolean hasMedia = request.mediaId() != null && !request.mediaId().isBlank();
+        boolean hasLocation = request.location() != null;
+        int present = (hasContent ? 1 : 0) + (hasMedia ? 1 : 0) + (hasLocation ? 1 : 0);
+        if (present != 1) {
+            throw BizException.of(ErrorCode.PARAM_INVALID);
+        }
+        if (hasContent) {
+            return sendText(userId, conversationId, request);
+        }
+        if (hasMedia) {
+            return sendImage(userId, conversationId, request.mediaId());
+        }
+        // 位置分支在 U8 接入；在此之前按载荷非法拒绝，避免静默丢弃
+        throw BizException.of(ErrorCode.PARAM_INVALID);
+    }
+
+    /**
+     * 在会话内发送一条文本消息。
      *
      * <p>发送成功的副作用由 {@link ChatMessageWriter} 统一完成：消息行写入（{@code seq}
      * 由会话行锁内自增）、会话最后消息时间 / 类型 / 摘要更新、会话首条消息写一条渠道为
@@ -83,7 +126,7 @@ public class ChatMessageService {
      *
      * @param userId         当前登录用户 ID（控制器已保证非 null）
      * @param conversationId 会话 ID
-     * @param request        发送入参（只含正文）
+     * @param request        发送入参（正文）
      * @return {@link MessageSendResponse}（消息 ID + 会话 ID + 序号 + 发送时刻）
      * @throws BizException {@code 40305} 维护中 / 非成员 / 未回复额度用尽；
      *         {@code 40901} 命中敏感词
@@ -95,6 +138,9 @@ public class ChatMessageService {
         requireMember(conversationId, userId);
 
         String content = request.content();
+        if (content == null || content.isBlank()) {
+            throw BizException.of(ErrorCode.PARAM_INVALID);
+        }
         sensitiveWordChecker.check(content);
 
         // 行锁之后再做额度判定：同一会话的并发发送在此排队，三条额度不会被同时突破
@@ -102,24 +148,65 @@ public class ChatMessageService {
         requireUnrepliedQuota(conversationId, userId);
 
         MessageEntity message = messageWriter.appendLocked(conversation, userId,
-                MessageType.TEXT, content, null);
+                MessageType.TEXT, content, null, ChatMessageWriter.previewOf(content), null);
+        return afterAppend(conversation, userId, message);
+    }
 
+    /**
+     * 在会话内发送一条图片消息（R1 / R4 / R7 / R8）。
+     *
+     * <p>门禁次序固定：维护开关 → 成员 → 媒体归属 / commit 校验 → 会话行锁 →
+     * 图片日额度 → 写入。媒体校验在行锁之前，避免为非本人媒体白占会话锁；
+     * 日额度必须在行锁之后，使同一会话的并发发图串行计数。</p>
+     *
+     * @param userId         当前登录用户 ID
+     * @param conversationId 会话 ID
+     * @param mediaId        图片媒体 ID（须为本人已 commit 的图片）
+     * @return {@link MessageSendResponse}（消息 ID + 会话 ID + 序号 + 发送时刻）
+     * @throws BizException {@code 40001} 媒体非本人 / 未 commit / 非图片；
+     *         {@code 40305} 维护中 / 非成员 / 图片日额度用尽
+     */
+    @Transactional
+    public MessageSendResponse sendImage(Long userId, Long conversationId, String mediaId) {
+        chatService.requireMessageEnabled();
+        requireMember(conversationId, userId);
+        mediaService.ensureOwnedCommittedImage(userId, mediaId);
+
+        ConversationEntity conversation = lockConversation(conversationId);
+        requireImageDailyQuota(conversationId, userId);
+
+        MessageEntity message = messageWriter.appendLocked(conversation, userId,
+                MessageType.IMAGE, null, Long.valueOf(mediaId), null, null);
+        return afterAppend(conversation, userId, message);
+    }
+
+    /**
+     * 消息落库后的统一副作用：恢复会话可见性、推送首条未读、发布实时事件。
+     *
+     * @param conversation 已加锁的会话
+     * @param userId       发送者 user_id
+     * @param message      已落库的消息
+     * @return {@link MessageSendResponse} 发送结果
+     */
+    private MessageSendResponse afterAppend(ConversationEntity conversation, Long userId,
+            MessageEntity message) {
         // V33：新消息唤醒被任一方删除的会话——清空双方成员行的 deleted_at，
         // 使会话重新出现在已删除方的列表并产生未读（删除是「仅自己、可恢复」的口径）。
-        memberMapper.restoreVisibilityForMembers(conversationId);
+        memberMapper.restoreVisibilityForMembers(conversation.getId());
 
         // 推送只在本会话未读期间推首条（KTD7），且只推不落站内通知（KTD6）；
         // 配额/通道不可用时静默降级，不影响已落库的消息。
         Long receiverId = userId.equals(conversation.getInitiatorId())
                 ? conversation.getOwnerId()
                 : conversation.getInitiatorId();
-        chatPushService.notifyNewMessage(receiverId, conversationId);
+        chatPushService.notifyNewMessage(receiverId, conversation.getId());
 
         // 实时通道：事务内只登记事件，提交后才写 Redis 总线（回滚不会误推）。
         // 载荷只含会话 ID 与序号，正文由客户端按 seq 增量拉取。
-        realtimePublisher.publishMessageNew(receiverId, conversationId, message.getSeq(), userId);
+        realtimePublisher.publishMessageNew(receiverId, conversation.getId(),
+                message.getSeq(), userId);
 
-        return new MessageSendResponse(message.getId(), conversationId, message.getSeq(),
+        return new MessageSendResponse(message.getId(), conversation.getId(), message.getSeq(),
                 message.getCreatedAt().toInstant(ZoneOffset.UTC));
     }
 
@@ -163,6 +250,28 @@ public class ChatMessageService {
         int unreplied = messageMapper.countUnrepliedText(conversationId, userId);
         if (unreplied >= ChatLimits.UNREPLIED_TEXT_LIMIT) {
             throw BizException.of(ErrorCode.NO_PERMISSION, ChatCopy.UNREPLIED_LIMIT);
+        }
+    }
+
+    /**
+     * 断言当日图片发送未达上限（R7 / KTD4）。
+     *
+     * <p>时间窗按 {@code Asia/Shanghai} 自然日计算，起含止不含；本方法必须在会话行锁
+     * 之后调用，同一会话的并发发图才能串行计数。</p>
+     *
+     * @param conversationId 会话 ID
+     * @param userId         当前发送者
+     * @throws BizException {@code 40305}，文案为「今日图片发送已达上限」
+     */
+    private void requireImageDailyQuota(Long conversationId, Long userId) {
+        ZoneId zone = RateLimitThresholds.ZONE;
+        LocalDate today = LocalDate.now(zone);
+        LocalDateTime startInclusive = today.atStartOfDay();
+        LocalDateTime endExclusive = today.plusDays(1).atStartOfDay();
+        int sent = messageMapper.countImageToday(conversationId, userId,
+                startInclusive, endExclusive);
+        if (sent >= ChatLimits.IMAGE_DAILY_LIMIT) {
+            throw BizException.of(ErrorCode.NO_PERMISSION, ChatCopy.IMAGE_DAILY_LIMIT);
         }
     }
 }

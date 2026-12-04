@@ -47,15 +47,21 @@ public class ChatMessageWriter {
     /**
      * 在已加锁的会话内追加一条消息。
      *
+     * <p><b>摘要显式传入</b>：文本由调用方用 {@link #previewOf(String)} 计算截断摘要；
+     * 图片、位置与卡片传 {@code null}。位置正文是 JSON，若走通用截断会把半截 JSON
+     * 写进列表摘要——KTD6 明确禁止。</p>
+     *
      * @param conversation 已加行锁的会话（必须非空）
      * @param senderId     发送者 user_id
      * @param type         消息类型
-     * @param content      文本正文；卡片类传 {@code null}
+     * @param content      文本正文；卡片类、图片与位置传 {@code null}
+     * @param mediaId      图片媒体 ID；非图片传 {@code null}
+     * @param preview      列表摘要；非文本传 {@code null}
      * @param visibleTo    可见范围；仅联系方式卡传申请人 user_id，其余传 {@code null}
      * @return {@link MessageEntity} 已落库的消息（含 ID、seq、发送时刻）
      */
     public MessageEntity appendLocked(ConversationEntity conversation, Long senderId,
-            MessageType type, String content, Long visibleTo) {
+            MessageType type, String content, Long mediaId, String preview, Long visibleTo) {
         int previousSeq = conversation.getLastSeq() == null ? 0 : conversation.getLastSeq();
         int seq = previousSeq + 1;
         LocalDateTime now = LocalDateTime.now();
@@ -66,6 +72,7 @@ public class ChatMessageWriter {
         message.setSenderId(senderId);
         message.setType(type.dbValue());
         message.setContent(content);
+        message.setMediaId(mediaId);
         message.setVisibleTo(visibleTo);
         message.setCreatedAt(now);
         messageMapper.insert(message);
@@ -75,7 +82,7 @@ public class ChatMessageWriter {
         patch.setLastSeq(seq);
         patch.setLastMessageAt(now);
         patch.setLastMessageType(type.dbValue());
-        patch.setLastMessagePreview(preview(content));
+        patch.setLastMessagePreview(preview);
         conversationMapper.updateById(patch);
 
         if (previousSeq == 0) {
@@ -105,13 +112,12 @@ public class ChatMessageWriter {
     }
 
     /**
-     * 生成列表摘要：超过上限即截断，不改正文真源；卡片消息（正文为 null）摘要也为 null，
-     * 由客户端按 {@code last_message_type} 选文案。
+     * 生成文本消息的列表摘要：超过上限即截断，不改正文真源。
      *
      * @param content 消息正文（可空）
      * @return {@link String} 不超过 {@link ChatLimits#LIST_PREVIEW_MAX_LENGTH} 个字符的摘要
      */
-    private String preview(String content) {
+    public static String previewOf(String content) {
         if (content == null || content.length() <= ChatLimits.LIST_PREVIEW_MAX_LENGTH) {
             return content;
         }

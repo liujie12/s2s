@@ -129,7 +129,7 @@ public class ContactApplyService {
                 conversation.setApplyStatus(ApplyStatus.PENDING.dbValue());
                 conversation.setApplyAt(now);
                 MessageEntity card = messageWriter.appendLocked(
-                        conversation, userId, MessageType.APPLY, null, null);
+                        conversation, userId, MessageType.APPLY, null, null, null, null);
                 // 申请卡也是一条消息：推给接收方（未读期间只推首条，KTD7），
                 // 并发布实时事件——否则对方停在会话里也要等下一次轮询才看得到卡片
                 chatPushService.notifyNewMessage(conversation.getOwnerId(), conversationId);
@@ -174,7 +174,7 @@ public class ContactApplyService {
 
         if (target == ApplyStatus.APPROVED) {
             MessageEntity card = messageWriter.appendLocked(conversation, userId, MessageType.CONTACT, null,
-                    conversation.getInitiatorId());
+                    null, null, conversation.getInitiatorId());
             upgradeContactEventChannel(conversationId);
             // 联系方式卡仅申请人可见，推送与实时事件也只发给申请人
             chatPushService.notifyNewMessage(conversation.getInitiatorId(), conversationId);

@@ -33,6 +33,24 @@
     </select>
 
     <!--
+      图片日额度计数（R7 / KTD4）：会话 + 发送者 + type='image' + 当日时间窗。
+
+      EXPLAIN 结论：conversation_id / sender_id / type 三列等值命中
+      idx_message_image_quota(conversation_id, sender_id, type, created_at) 的连续前缀，
+      created_at 区间在同一索引内收窄（Extra=Using index）；单会话图片量为百级。
+      调用点在会话行锁之后，同一会话的并发发图在此排队，日上限不会被同时突破。
+    -->
+    <select id="countImageToday" resultType="int">
+        SELECT COUNT(*)
+        FROM message
+        WHERE conversation_id = #{conversationId}
+          AND sender_id = #{senderId}
+          AND type = 'image'
+          AND created_at &gt;= #{startInclusive}
+          AND created_at &lt; #{endExclusive}
+    </select>
+
+    <!--
       翻历史（U4）：取 beforeSeq 之前的一页，倒序。
 
       可见性：联系方式卡只对 visible_to 指向的申请人可见（R22），非目标用户查不到该行；
@@ -50,6 +68,7 @@
                sender_id,
                type,
                content,
+               media_id,
                visible_to,
                created_at
         FROM message
@@ -73,6 +92,7 @@
                sender_id,
                type,
                content,
+               media_id,
                visible_to,
                created_at
         FROM message
@@ -97,6 +117,7 @@
                sender_id,
                type,
                content,
+               media_id,
                visible_to,
                created_at
         FROM message

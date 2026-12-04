@@ -30,6 +30,9 @@ public final class ChatCopy {
     /** 未回复达上限时的输入区提示（R26）。 */
     public static final String UNREPLIED_LIMIT = "等待对方回复后可继续发送";
 
+    /** 图片日额度用尽提示（R7 / KTD4；复用 40305，仅图片分支使用此文案）。 */
+    public static final String IMAGE_DAILY_LIMIT = "今日图片发送已达上限";
+
     /** 会话不存在或当前用户不是成员时的提示（R32：两者同一响应，不泄露会话存在性）。 */
     public static final String CONVERSATION_NOT_FOUND = "会话不存在或已不可访问";
 

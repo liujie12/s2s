@@ -75,7 +75,7 @@ class ContactApplyServiceTest {
                 .thenReturn(new PostChatAnchor(POST_ID, OWNER_ID, "active", true));
         MessageEntity card = new MessageEntity();
         card.setSeq(1);
-        when(messageWriter.appendLocked(any(), any(), any(), any(), any()))
+        when(messageWriter.appendLocked(any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(card);
     }
 
@@ -91,7 +91,8 @@ class ContactApplyServiceTest {
 
         ApplyStateResponse response = service.apply(INITIATOR_ID, CONVERSATION_ID);
 
-        verify(messageWriter).appendLocked(conversation, INITIATOR_ID, MessageType.APPLY, null, null);
+        verify(messageWriter).appendLocked(conversation, INITIATOR_ID, MessageType.APPLY,
+                null, null, null, null);
         // 申请卡推给发布者（未读期间只推首条由 ChatPushService 判定）
         verify(chatPushService).notifyNewMessage(OWNER_ID, CONVERSATION_ID);
         // 同时必须走实时通道：只发厂商推送的话，对方停在会话里要等轮询才看得到卡片
@@ -117,7 +118,7 @@ class ContactApplyServiceTest {
                 .isInstanceOf(BizException.class)
                 .extracting(thrown -> ((BizException) thrown).getErrorCode())
                 .isEqualTo(ErrorCode.PARAM_INVALID);
-        verify(messageWriter, never()).appendLocked(any(), any(), any(), any(), any());
+        verify(messageWriter, never()).appendLocked(any(), any(), any(), any(), any(), any(), any());
     }
 
     /**
@@ -133,7 +134,7 @@ class ContactApplyServiceTest {
 
         service.apply(INITIATOR_ID, CONVERSATION_ID);
 
-        verify(messageWriter, never()).appendLocked(any(), any(), any(), any(), any());
+        verify(messageWriter, never()).appendLocked(any(), any(), any(), any(), any(), any(), any());
         verify(conversationMapper).updateById(any(ConversationEntity.class));
     }
 
@@ -167,7 +168,7 @@ class ContactApplyServiceTest {
 
         ApplyStateResponse response = service.apply(INITIATOR_ID, CONVERSATION_ID);
 
-        verify(messageWriter, never()).appendLocked(any(), any(), any(), any(), any());
+        verify(messageWriter, never()).appendLocked(any(), any(), any(), any(), any(), any(), any());
         assertThat(response.applyStatus()).isEqualTo(ApplyStatus.PENDING.dbValue());
     }
 
@@ -185,7 +186,7 @@ class ContactApplyServiceTest {
         ApplyStateResponse response = service.apply(INITIATOR_ID, CONVERSATION_ID);
 
         assertThat(response.applyStatus()).isEqualTo(ApplyStatus.APPROVED.dbValue());
-        verify(messageWriter, never()).appendLocked(any(), any(), any(), any(), any());
+        verify(messageWriter, never()).appendLocked(any(), any(), any(), any(), any(), any(), any());
     }
 
     /**
@@ -237,7 +238,7 @@ class ContactApplyServiceTest {
                 service.decide(OWNER_ID, CONVERSATION_ID, new ApplyDecisionRequest(true));
 
         verify(messageWriter).appendLocked(conversation, OWNER_ID, MessageType.CONTACT, null,
-                INITIATOR_ID);
+                null, null, INITIATOR_ID);
         verify(contactEventMapper).update(any(), any());
         // 联系方式卡只对申请人可见，推送也只发给申请人（U9 / R14）
         verify(chatPushService).notifyNewMessage(INITIATOR_ID, CONVERSATION_ID);
@@ -259,7 +260,7 @@ class ContactApplyServiceTest {
         ApplyStateResponse response =
                 service.decide(OWNER_ID, CONVERSATION_ID, new ApplyDecisionRequest(false));
 
-        verify(messageWriter, never()).appendLocked(any(), any(), any(), any(), any());
+        verify(messageWriter, never()).appendLocked(any(), any(), any(), any(), any(), any(), any());
         assertThat(response.applyStatus()).isEqualTo(ApplyStatus.REJECTED.dbValue());
     }
 

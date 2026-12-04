@@ -98,7 +98,7 @@ class ChatControllerTest {
                 .isInstanceOf(BizException.class)
                 .extracting(thrown -> ((BizException) thrown).getErrorCode())
                 .isEqualTo(ErrorCode.UNAUTHORIZED);
-        verify(chatMessageService, never()).sendText(any(), any(), any());
+        verify(chatMessageService, never()).sendMessage(any(), any(), any());
     }
 
     /**
@@ -111,13 +111,13 @@ class ChatControllerTest {
         MockHttpServletRequest request = new MockHttpServletRequest();
         AuthContext.setUserId(request, USER_ID);
         MessageSendRequest body = new MessageSendRequest("你好", null, null);
-        when(chatMessageService.sendText(eq(USER_ID), eq(CONVERSATION_ID), any()))
+        when(chatMessageService.sendMessage(eq(USER_ID), eq(CONVERSATION_ID), any()))
                 .thenReturn(new MessageSendResponse(100L, CONVERSATION_ID, 1, Instant.now()));
 
         MessageSendResponse response = controller.sendMessage(CONVERSATION_ID, body, request);
 
         assertThat(response.seq()).isEqualTo(1);
-        verify(chatMessageService).sendText(USER_ID, CONVERSATION_ID, body);
+        verify(chatMessageService).sendMessage(USER_ID, CONVERSATION_ID, body);
     }
 
     /**

@@ -31,6 +31,23 @@ public interface MessageMapper extends BaseMapper<MessageEntity> {
             @Param("senderId") Long senderId);
 
     /**
+     * 统计某发送者当日在指定会话内已发送的图片条数（R7 / KTD4）。
+     *
+     * <p>时间窗按 {@code Asia/Shanghai} 自然日由服务层算好传入：起含、止不含。
+     * 统计只在会话行锁内调用，使同一会话的并发发图串行，日上限不会被同时突破。</p>
+     *
+     * @param conversationId 会话 ID
+     * @param senderId       发送者 user_id
+     * @param startInclusive 当日 00:00（含）
+     * @param endExclusive   次日 00:00（不含）
+     * @return int 当日已发送图片条数（用于与 {@code ChatLimits.IMAGE_DAILY_LIMIT} 比较）
+     */
+    int countImageToday(@Param("conversationId") Long conversationId,
+            @Param("senderId") Long senderId,
+            @Param("startInclusive") LocalDateTime startInclusive,
+            @Param("endExclusive") LocalDateTime endExclusive);
+
+    /**
      * 翻历史：取 {@code beforeSeq} 之前（不含）的一页消息，按 seq 倒序。
      *
      * <p>倒序取一页再由 service 翻转成正序：直接正序 + OFFSET 在长会话里翻到越深处越慢，
