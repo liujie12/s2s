@@ -20,12 +20,14 @@ import '../../core/realtime/realtime_client.dart';
 import '../../core/ui/list_states.dart';
 import '../../design_tokens.dart';
 import '../contact/report_reason.dart';
+import '../media/media_picker.dart';
 import 'conversation_provider.dart';
 import 'message_dto.dart';
 import 'realtime_wiring.dart';
 import 'widgets/apply_card.dart';
 import 'widgets/composer.dart';
 import 'widgets/contact_card.dart';
+import 'widgets/image_message_bubble.dart';
 import 'widgets/message_bubble.dart';
 
 /// 会话详情页。
@@ -170,6 +172,10 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           onSend: _submit,
           inlineError: _inlineError,
           onMisblockFeedback: _rejectedText == null ? null : _reportMisblock,
+          onPickImage: _pickImage,
+          onTakePhoto: _takePhoto,
+          // 位置选择页在 U9 接入；未接入时该项不可点
+          onSendLocation: null,
         ),
       ],
     );
@@ -223,6 +229,27 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           entries.add(
             ContactCard(onViewContact: _canOpenContact() ? _openContact : null),
           );
+        case 'image':
+          final imageUrl = message.mediaUrl;
+          entries.add(
+            ImageMessageBubble(
+              key: ValueKey<String>('message-${message.messageId}'),
+              mine: message.senderId == data.myUserId,
+              imageUrl: imageUrl,
+              footnote: _receiptFor(
+                data: data,
+                message: message,
+                lastOutgoing: lastOutgoing,
+                hasPending: hasPending,
+              ),
+              onTap: imageUrl == null || imageUrl.isEmpty
+                  ? null
+                  : () => _openImagePreview(imageUrl),
+              onReload: () => ref
+                  .read(conversationProvider(widget.conversationId).notifier)
+                  .reloadWindow(),
+            ),
+          );
         default:
           entries.add(
             MessageBubble(
@@ -247,10 +274,26 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
       }
       for (final pending in data.pending) {
         final failed = pending.status == PendingMessageStatus.failed;
+        if (pending.kind == PendingMessageKind.image) {
+          entries.add(
+            ImageMessageBubble(
+              key: ValueKey<String>('pending-${pending.localId}'),
+              mine: true,
+              localBytes: pending.pickedMedia?.bytes,
+              loading: !failed,
+              footnote: failed ? '发送失败（点击重发）' : '发送中',
+              footnoteIsError: failed,
+              onRetry: failed ? () => _retry(pending.localId) : null,
+            ),
+          );
+          continue;
+        }
         entries.add(
           MessageBubble(
             key: ValueKey<String>('pending-${pending.localId}'),
-            content: pending.content,
+            content: pending.kind == PendingMessageKind.location
+                ? (pending.location?.name ?? '')
+                : pending.content,
             mine: true,
             footnote: failed ? '发送失败（点击重发）' : '发送中',
             footnoteIsError: failed,
@@ -384,6 +427,73 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text(error.uiMessage)));
     }
+  }
+
+  /// 从相册选一张图片并发送（R1）。
+  ///
+  /// 返回：[Future<void>]；格式/大小不合规时提示，不上传。
+  Future<void> _pickImage() async {
+    try {
+      final picked = await ref.read(mediaPickerProvider).pickImages(limit: 1);
+      if (picked.isEmpty) return;
+      await _sendPickedImage(picked.first);
+    } on MediaPickException catch (e) {
+      _showSnack(e.userMessage);
+    }
+  }
+
+  /// 拍摄一张图片并发送；相机不可用/权限拒绝时降级到相册（R1）。
+  ///
+  /// 返回：[Future<void>]；用户取消拍摄时直接返回，不自动弹相册。
+  Future<void> _takePhoto() async {
+    try {
+      final picked = await ref.read(mediaPickerProvider).pickFromCamera();
+      if (picked == null) return;
+      await _sendPickedImage(picked);
+    } on MediaPickException catch (e) {
+      _showSnack(e.userMessage);
+    } catch (_) {
+      // 平台相机异常（无摄像头 / 权限拒绝）：降级到相册
+      await _pickImage();
+    }
+  }
+
+  /// 发送已选图片并统一处理失败提示。
+  ///
+  /// 参数：[media] 已选图片。
+  /// 返回：[Future<void>]。
+  Future<void> _sendPickedImage(PickedMedia media) async {
+    final feedback = await ref
+        .read(conversationProvider(widget.conversationId).notifier)
+        .sendImage(media);
+    if (!mounted) return;
+    final error = feedback.error;
+    if (error != null) {
+      _showSnack(error.uiMessage);
+    }
+  }
+
+  /// 打开全屏图片预览。
+  ///
+  /// 参数：[imageUrl] 已签名只读 URL。
+  /// 返回：[Future<void>]。
+  Future<void> _openImagePreview(String imageUrl) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ImagePreviewScreen(imageUrl: imageUrl),
+      ),
+    );
+  }
+
+  /// 展示一条一次性提示。
+  ///
+  /// 参数：[message] 提示文案。
+  /// 返回：void。
+  void _showSnack(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// 提交或再次提交联系方式申请（R20 / R21）。

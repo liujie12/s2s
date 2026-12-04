@@ -339,6 +339,31 @@ class ConversationNotifier extends AsyncNotifier<ConversationData> {
     }
   }
 
+  /// 重取当前已加载窗口并合并（签名 URL 过期后的手动刷新，R5）。
+  ///
+  /// 只重取首屏大小的窗口，保留本地 pending；按 `message_id` 合并，新 URL 覆盖旧值。
+  ///
+  /// 参数：无。
+  /// 返回：[Future<void>]；失败静默，保留现有消息。
+  Future<void> reloadWindow() async {
+    final current = state.asData?.value;
+    if (current == null) return;
+    try {
+      final page = await ref
+          .read(messageRepositoryProvider)
+          .fetchMessages(conversationId: conversationId);
+      _update(
+        (data) => data.copyWith(
+          messages: _mergeMessages(data.messages, page.items),
+          hasMore: page.hasMore,
+          peerLastReadSeq: math.max(data.peerLastReadSeq, page.peerLastReadSeq),
+        ),
+      );
+    } catch (_) {
+      // 刷新失败保留现有窗口与 pending，不打断阅读
+    }
+  }
+
   /// 应用对方已读水位（实时事件触发）。
   ///
   /// 只增不减：事件乱序或重复到达时，旧水位不会把「已读」退回「未读」。
