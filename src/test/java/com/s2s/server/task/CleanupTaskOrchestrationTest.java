@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -13,6 +14,10 @@ import static org.mockito.Mockito.when;
 
 import com.s2s.server.post.OssClient;
 import com.s2s.server.task.mapper.TaskMapper;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 
 /**
  * 两个高危清理任务的编排测试（[129] P4）：注销清理（#7）与媒体孤儿清理（#9）。
@@ -166,6 +172,77 @@ class CleanupTaskOrchestrationTest {
         ArgumentCaptor<List<Long>> captor = ArgumentCaptor.forClass(List.class);
         verify(taskMapper).deleteMediaByIds(captor.capture());
         assertThat(captor.getValue()).containsExactly(1L);
+    }
+
+    /**
+     * 注销清理：聊天图片先删 OSS 对象与登记，再匿名化消息（V41 / R12）。
+     *
+     * @return void；断言失败即聊天图片会永久滞留 OSS 或 media_id 残留
+     */
+    @Test
+    @DisplayName("#7 聊天图片 → 删 OSS 对象 + 删登记，再匿名化消息")
+    void deactivateCleanupDeletesChatMedia() {
+        List<Long> userIds = List.of(11L);
+        when(taskMapper.selectDeactivatingUserIds(any())).thenReturn(userIds);
+        when(taskMapper.selectPostIdsByUserIds(userIds)).thenReturn(List.of());
+        when(taskMapper.selectChatMediaByUserIds(userIds))
+                .thenReturn(List.of(media(501L, "chat/a.jpg"), media(502L, "chat/b.jpg")));
+        when(taskMapper.deleteMediaByIds(anyList())).thenReturn(2);
+
+        new DeactivateCleanupTask(taskMapper, ossClient).purgeDeactivatedUsers();
+
+        verify(ossClient).deleteObject("chat/a.jpg");
+        verify(ossClient).deleteObject("chat/b.jpg");
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<Long>> captor = ArgumentCaptor.forClass(List.class);
+        verify(taskMapper).deleteMediaByIds(captor.capture());
+        assertThat(captor.getValue()).containsExactly(501L, 502L);
+
+        InOrder order = inOrder(taskMapper);
+        order.verify(taskMapper).deleteMediaByIds(anyList());
+        order.verify(taskMapper).anonymizeMessagesByUserIds(userIds);
+    }
+
+    /**
+     * 注销清理：聊天图片 OSS 删除失败只记 WARN，仍删登记并继续匿名化。
+     *
+     * @return void；断言失败即一张坏图阻断整批合规删除
+     */
+    @Test
+    @DisplayName("#7 聊天图片 OSS 删除失败 → 仍删登记并继续匿名化")
+    void deactivateCleanupChatMediaOssFailureStillAnonymizes() {
+        List<Long> userIds = List.of(11L);
+        when(taskMapper.selectDeactivatingUserIds(any())).thenReturn(userIds);
+        when(taskMapper.selectPostIdsByUserIds(userIds)).thenReturn(List.of());
+        when(taskMapper.selectChatMediaByUserIds(userIds))
+                .thenReturn(List.of(media(501L, "chat/bad.jpg")));
+        org.mockito.Mockito.doThrow(new IllegalStateException("OSS 不可用"))
+                .when(ossClient).deleteObject("chat/bad.jpg");
+
+        new DeactivateCleanupTask(taskMapper, ossClient).purgeDeactivatedUsers();
+
+        verify(taskMapper).deleteMediaByIds(anyList());
+        verify(taskMapper).anonymizeMessagesByUserIds(userIds);
+    }
+
+    /**
+     * 匿名化 SQL：同时清正文与 media_id，且不依赖 {@code content IS NOT NULL}。
+     *
+     * <p>图片消息 {@code content} 本就为 NULL，若沿用旧条件，图片行会残留 media_id。</p>
+     *
+     * @return void；断言失败即注销后聊天图片引用仍可被反查
+     * @throws IOException Mapper XML 不可读时抛出
+     */
+    @Test
+    @DisplayName("#7 匿名化同时清 media_id，不依赖 content 非空")
+    void anonymizeMessagesClearsMediaId() throws IOException {
+        String xml = Files.readString(
+                Path.of("src", "main", "resources", "mapper", "TaskMapper.xml"),
+                StandardCharsets.UTF_8);
+
+        assertThat(xml).contains("media_id = NULL");
+        assertThat(xml).doesNotContain("AND content IS NOT NULL");
+        assertThat(xml).contains("selectChatMediaByUserIds");
     }
 
     /**

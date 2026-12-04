@@ -232,14 +232,46 @@
       置 NULL 而不删行：seq 连续性是已读水位与增量游标的依赖，删行会让对方历史出现
       空洞；正文才是个人信息本体，置空即完成匿名化。
     -->
+    <!--
+      注销用户的聊天图片（V41 / 任务 7 第 5 步前置）。
+
+      EXPLAIN 结论：message 无 sender_id 索引，按 sender_id 过滤为 type=ALL + Using where；
+      注销清理是每日一次的低频批处理，且只处理冷静期到期的少量用户，扫描规模有上界。
+      不为它新增 sender_id 索引：清理是唯一使用场景，与消息主链索引高度重叠，只增写放大。
+
+      post_media 走 PRIMARY 等值回表（m.id = msg.media_id）；只取 post_id IS NULL 的聊天图片，
+      帖子媒体由 selectMediaByPostIds 分支处理。
+    -->
+    <select id="selectChatMediaByUserIds" resultType="map">
+        SELECT DISTINCT m.id,
+                        m.object_key
+        FROM message msg
+        JOIN post_media m
+          ON m.id = msg.media_id
+        WHERE msg.sender_id IN
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+          AND msg.media_id IS NOT NULL
+              AND m.post_id IS NULL
+        ORDER BY m.id
+    </select>
+
+    <!--
+      注销用户的会话消息匿名化（V41）：正文与聊天图片引用一并置空，保留行维持 seq 连续性。
+
+      不能依赖 content IS NOT NULL：图片消息的 content 本就为 NULL，靠 media_id 承载
+      媒体引用；若按旧条件跳过，图片行会残留 media_id。故去掉该条件，统一置两列为 NULL
+      （对已匿名化的文本行是无副作用的幂等更新）。
+    -->
     <update id="anonymizeMessagesByUserIds">
         UPDATE message
-        SET content = NULL
+        SET content = NULL,
+            media_id = NULL
         WHERE sender_id IN
         <foreach collection="userIds" item="userId" open="(" separator="," close=")">
             #{userId}
         </foreach>
-          AND content IS NOT NULL
     </update>
 
     <!--
@@ -255,6 +287,36 @@
     -->
     <delete id="deleteContactEventsBefore">
         DELETE FROM contact_event
+        WHERE created_at &lt; #{threshold}
+        ORDER BY created_at
+        LIMIT #{limit}
+    </delete>
+
+    <!--
+      设备日活清理（保留策略 analytics_device_daily_365d；V40）。
+
+      EXPLAIN 结论：命中 idx_day(day)，type=range、Extra=Using index；ORDER BY day
+      走索引序，无 filesort。历史趋势由 metric_daily_snapshot 永久固化，明细可删。
+    -->
+    <delete id="deleteActiveDailyDevicesBefore">
+        DELETE FROM active_daily_device
+        WHERE day &lt; #{threshold}
+        ORDER BY day
+        LIMIT #{limit}
+    </delete>
+
+    <!--
+      意见反馈清理（保留策略 feedback_180d；V40）。
+
+      EXPLAIN 结论：feedback 无 created_at 单列索引（idx_status_created 最左列是 status、
+      idx_user_created / idx_device_created 最左列也不是 created_at），故 type=ALL。
+      刻意不新增索引：反馈量受「设备 5/日 + IP 20/日」钳制，180 天存量有上界；单列
+      created_at 索引只有本清理任务一个消费方，日增写放大的代价大于收益。
+
+      ORDER BY created_at + LIMIT：保证多批收敛时每批都推进，不会反复取同一批。
+    -->
+    <delete id="deleteFeedbackBefore">
+        DELETE FROM feedback
         WHERE created_at &lt; #{threshold}
         ORDER BY created_at
         LIMIT #{limit}

@@ -1,5 +1,6 @@
 package com.s2s.server.task.mapper;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -150,13 +151,25 @@ public interface TaskMapper {
     int deletePostsByUserIds(@Param("userIds") List<Long> userIds);
 
     /**
-     * 匿名化注销用户发出的会话消息正文（保留策略 {@code message_body_until_deactivate}；
-     * V30 / 计划 R5 的保留口径）。
+     * 取注销用户消息引用的聊天媒体（含 OSS 对象键），供删除对象与登记行（V41）。
+     *
+     * <p><b>为什么不能复用 {@link #selectMediaByPostIds}</b>：聊天图片的
+     * {@code post_media.post_id} 为 NULL，不属于任何帖子；只能经 {@code message.media_id}
+     * 反查，且必须在匿名化把 {@code media_id} 置空之前执行。</p>
+     *
+     * @param userIds 待清理用户 ID（非空）
+     * @return {@link List} 每行两列 {@code id} / {@code object_key}
+     */
+    List<Map<String, Object>> selectChatMediaByUserIds(@Param("userIds") List<Long> userIds);
+
+    /**
+     * 匿名化注销用户发出的会话消息正文与图片引用（保留策略
+     * {@code message_body_until_deactivate}；V30 / V41 的保留口径）。
      *
      * <p><b>为什么置空而不是删行</b>：{@code message.seq} 是会话内的连续序号，
      * 已读水位与增量游标都依赖它；整行删除会让对方的历史出现空洞、水位倒退，
-     * 而正文才是个人信息本体。故保留行、把 {@code content} 置 {@code NULL}，
-     * 客户端渲染为「该用户已注销」。</p>
+     * 而正文与图片才是个人信息本体。故保留行、把 {@code content} 与 {@code media_id}
+     * 置 {@code NULL}，客户端渲染为「该用户已注销」。</p>
      *
      * @param userIds 待清理用户 ID（非空）
      * @return int 实际更新的消息行数
@@ -184,5 +197,30 @@ public interface TaskMapper {
      * @return int 实际删除行数
      */
     int deletePostViewsBefore(@Param("threshold") java.time.LocalDate threshold,
+            @Param("limit") int limit);
+
+    /**
+     * 删除超过保留期的设备日活（保留策略 {@code analytics_device_daily_365d}；V40）。
+     *
+     * <p>历史趋势已由 {@code metric_daily_snapshot} 永久固化，故过期明细可物理删除。</p>
+     *
+     * @param threshold 保留阈值（{@code day} 早于它的行被删）
+     * @param limit     单批上限
+     * @return int 实际删除行数
+     */
+    int deleteActiveDailyDevicesBefore(@Param("threshold") LocalDate threshold,
+            @Param("limit") int limit);
+
+    /**
+     * 删除超过保留期的意见反馈（保留策略 {@code feedback_180d}；V40）。
+     *
+     * <p>反馈是工单而非统计源：过期后运营已无处理价值，且正文可能含用户描述，
+     * 按 PRD §13.4 的 180 天承诺物理删除。</p>
+     *
+     * @param threshold 保留阈值（{@code created_at} 早于它的行被删）
+     * @param limit     单批上限
+     * @return int 实际删除行数
+     */
+    int deleteFeedbackBefore(@Param("threshold") LocalDateTime threshold,
             @Param("limit") int limit);
 }

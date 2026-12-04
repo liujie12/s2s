@@ -4,6 +4,7 @@ import com.s2s.server.common.constants.NfrRetention;
 import com.s2s.server.post.OssClient;
 import com.s2s.server.task.mapper.TaskMapper;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
@@ -36,9 +37,11 @@ import org.springframework.stereotype.Component;
  *       的优先级冲突已经用户裁定：注销属个人信息删除义务（PIPL），优先级更高</b>——
  *       帖子只要还在，联系方式就仍可被 {@code /contact} 解密，注销承诺即未履行。
  *       裁定与登记见说明文档 §2.9。</li>
- *   <li><b>匿名化会话消息正文</b>（V30；保留策略 {@code message_body_until_deactivate}）：
- *       把该用户发出的 {@code message.content} 置 {@code NULL}，保留消息行以维持
- *       {@code seq} 连续性与已读水位（整行删除会让对方历史出现空洞）。</li>
+ *   <li><b>匿名化会话消息正文与图片引用</b>（V30 / V41；保留策略
+ *       {@code message_body_until_deactivate}）：先按 {@code message.media_id} 找到聊天图片、
+ *       删除 OSS 对象与媒体登记，再把该用户发出的 {@code message.content} 与
+ *       {@code media_id} 置 {@code NULL}，保留消息行以维持 {@code seq} 连续性与已读水位
+ *       （整行删除会让对方历史出现空洞）。</li>
  * </ol>
  *
  * <p><b>删除次序</b>：先取帖子 ID → 取媒体登记（登记行是找回 OSS 对象的唯一凭据，
@@ -112,16 +115,38 @@ public class DeactivateCleanupTask {
         }
         int postRows = taskMapper.deletePostsByUserIds(userIds);
 
-        // 第 5 步（V30）：会话消息正文匿名化——保留行以维持 seq 连续性，只清正文
+        // 第 5 步（V30 / V41）：先清聊天图片（消息 media_id 是唯一线索），再匿名化消息。
+        // 聊天图片的 post_media.post_id 为 NULL，不在上面的帖子媒体分支内，需单独反查。
+        List<Map<String, Object>> chatMedias = taskMapper.selectChatMediaByUserIds(userIds);
+        int chatMediaRows = 0;
+        if (!chatMedias.isEmpty()) {
+            List<Long> chatMediaIds = new ArrayList<>(chatMedias.size());
+            for (Map<String, Object> media : chatMedias) {
+                Long mediaId = ((Number) media.get(COLUMN_ID)).longValue();
+                chatMediaIds.add(mediaId);
+                try {
+                    ossClient.deleteObject((String) media.get(COLUMN_OBJECT_KEY));
+                } catch (RuntimeException exception) {
+                    ossFailureRows++;
+                    log.warn("注销清理：聊天图片对象删除失败，将连同登记行一并移除"
+                                    + "（对象可能滞留 OSS，需人工核对）：mediaId={}, objectKey={}",
+                            mediaId, media.get(COLUMN_OBJECT_KEY), exception);
+                }
+            }
+            chatMediaRows = taskMapper.deleteMediaByIds(chatMediaIds);
+        }
+
+        // 第 5 步：匿名化消息正文与图片引用——保留行以维持 seq 连续性
         int messageRows = taskMapper.anonymizeMessagesByUserIds(userIds);
 
         int identityRows = taskMapper.deleteIdentitiesByUserIds(userIds);
         int userRows = taskMapper.clearUserPersonalData(userIds);
 
         log.info("注销冷静期清理：用户 {} 个，身份行 {} 行，实名与掩码清空 {} 行，"
-                        + "帖子 {} 行，媒体登记 {} 行（OSS 删除失败 {} 行），消息正文匿名化 {} 行",
-                userIds.size(), identityRows, userRows, postRows, mediaRows, ossFailureRows,
-                messageRows);
+                        + "帖子 {} 行，媒体登记 {} 行，聊天图片 {} 行（OSS 删除失败 {} 行），"
+                        + "消息正文匿名化 {} 行",
+                userIds.size(), identityRows, userRows, postRows, mediaRows, chatMediaRows,
+                ossFailureRows, messageRows);
         if (ossFailureRows > 0) {
             log.warn("注销清理存在 OSS 对象删除失败 {} 行——登记行已随帖子删除，"
                     + "这些对象不再有任何线索可追溯，须人工在桶内核对清理", ossFailureRows);
