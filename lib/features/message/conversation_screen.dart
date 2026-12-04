@@ -22,12 +22,14 @@ import '../../design_tokens.dart';
 import '../contact/report_reason.dart';
 import '../media/media_picker.dart';
 import 'conversation_provider.dart';
+import 'location_picker_screen.dart';
 import 'message_dto.dart';
 import 'realtime_wiring.dart';
 import 'widgets/apply_card.dart';
 import 'widgets/composer.dart';
 import 'widgets/contact_card.dart';
 import 'widgets/image_message_bubble.dart';
+import 'widgets/location_message_bubble.dart';
 import 'widgets/message_bubble.dart';
 
 /// 会话详情页。
@@ -174,8 +176,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           onMisblockFeedback: _rejectedText == null ? null : _reportMisblock,
           onPickImage: _pickImage,
           onTakePhoto: _takePhoto,
-          // 位置选择页在 U9 接入；未接入时该项不可点
-          onSendLocation: null,
+          onSendLocation: _openLocationPicker,
         ),
       ],
     );
@@ -253,6 +254,29 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
                   .reloadWindow(),
             ),
           );
+        case 'location':
+          final location = message.location;
+          final receipt = _receiptFor(
+            data: data,
+            message: message,
+            lastOutgoing: lastOutgoing,
+            hasPending: hasPending,
+          );
+          entries.add(
+            location == null
+                ? MessageBubble(
+                    key: ValueKey<String>('message-${message.messageId}'),
+                    content: '[位置]',
+                    mine: message.senderId == data.myUserId,
+                    footnote: receipt,
+                  )
+                : LocationMessageBubble(
+                    key: ValueKey<String>('message-${message.messageId}'),
+                    location: location,
+                    mine: message.senderId == data.myUserId,
+                    footnote: receipt,
+                  ),
+          );
         default:
           // 文本正常渲染；未知类型（未来新增）用兜底文案，不出现空气泡
           entries.add(
@@ -294,12 +318,24 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
           );
           continue;
         }
+        if (pending.kind == PendingMessageKind.location &&
+            pending.location != null) {
+          entries.add(
+            LocationMessageBubble(
+              key: ValueKey<String>('pending-${pending.localId}'),
+              location: pending.location!,
+              mine: true,
+              footnote: failed ? '发送失败（点击重发）' : '发送中',
+              footnoteIsError: failed,
+              onRetry: failed ? () => _retry(pending.localId) : null,
+            ),
+          );
+          continue;
+        }
         entries.add(
           MessageBubble(
             key: ValueKey<String>('pending-${pending.localId}'),
-            content: pending.kind == PendingMessageKind.location
-                ? (pending.location?.name ?? '')
-                : pending.content,
+            content: pending.content,
             mine: true,
             footnote: failed ? '发送失败（点击重发）' : '发送中',
             footnoteIsError: failed,
@@ -472,6 +508,26 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     final feedback = await ref
         .read(conversationProvider(widget.conversationId).notifier)
         .sendImage(media);
+    if (!mounted) return;
+    final error = feedback.error;
+    if (error != null) {
+      _showSnack(error.uiMessage);
+    }
+  }
+
+  /// 打开位置选择页并发送所选位置（R2）。
+  ///
+  /// 返回：[Future<void>]；用户取消选择时为空操作。
+  Future<void> _openLocationPicker() async {
+    final location = await Navigator.of(context).push<LocationPayload>(
+      MaterialPageRoute<LocationPayload>(
+        builder: (_) => const LocationPickerScreen(),
+      ),
+    );
+    if (location == null || !mounted) return;
+    final feedback = await ref
+        .read(conversationProvider(widget.conversationId).notifier)
+        .sendLocation(location);
     if (!mounted) return;
     final error = feedback.error;
     if (error != null) {

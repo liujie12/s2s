@@ -112,5 +112,10 @@
             <action android:name="android.intent.action.VIEW"/>
             <data android:scheme="https"/>
         </intent>
+        <!-- Android 11+ 包可见性：位置消息打开高德 App（R2 / U9）。未安装时回退网页搜索。 -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="amapuri"/>
+        </intent>
     </queries>
 </manifest>
