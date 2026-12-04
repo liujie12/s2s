@@ -233,6 +233,19 @@ Future<void> _pump(
   }
 }
 
+/// 推进若干帧以完成假上传/假发送的异步链。
+///
+/// 发送成功后的网络图占位会持续转圈，不能用 `pumpAndSettle`。
+///
+/// 参数：[tester] 测试器。
+/// 返回：[Future<void>]。
+Future<void> _pumpAsync(WidgetTester tester) async {
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 20));
+  await tester.pump(const Duration(milliseconds: 20));
+  await tester.pump(const Duration(milliseconds: 20));
+}
+
 void main() {
   testWidgets('点「+」展开面板并收起键盘，再点收起，输入保留', (tester) async {
     final picker = _FakePicker();
@@ -303,7 +316,7 @@ void main() {
     await tester.tap(
       find.byKey(const ValueKey<String>('composer-action-gallery')),
     );
-    await tester.pumpAndSettle();
+    await _pumpAsync(tester);
 
     expect(picker.galleryCalls, 1);
     expect(find.byKey(const ValueKey<String>('composer-panel')), findsNothing);
@@ -334,7 +347,7 @@ void main() {
     expect(find.text('发送失败（点击重发）'), findsOneWidget);
 
     await tester.tap(find.text('发送失败（点击重发）'));
-    await tester.pumpAndSettle();
+    await _pumpAsync(tester);
 
     expect(upload.calls, 2);
     expect(find.text('发送失败（点击重发）'), findsNothing);

@@ -225,6 +225,8 @@ void main() {
     final data = _data(container);
     expect(data.pending, isEmpty);
     expect(data.messages.where((m) => m.type == 'image'), hasLength(1));
+    expect(data.messages.single.mediaUrl, 'https://oss.test/m-1',
+        reason: '发送成功后本地应带上传返回的 URL，立即显示图片而不是失败占位');
   });
 
   test('上传失败：本地行置 failed 且无 media_id；重试重新上传', () async {

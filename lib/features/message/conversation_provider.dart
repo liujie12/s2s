@@ -85,6 +85,7 @@ class PendingMessage {
     this.content = '',
     this.pickedMedia,
     this.mediaId,
+    this.mediaUrl,
     this.location,
   });
 
@@ -103,6 +104,9 @@ class PendingMessage {
   /// 已上传的媒体 ID；上传失败时为 null，重试会重新上传。
   final String? mediaId;
 
+  /// 上传成功返回的签名 URL（用于发送成功后本地立即回显，不等增量拉取）。
+  final String? mediaUrl;
+
   /// 位置载荷（仅 [PendingMessageKind.location]）。
   final LocationPayload? location;
 
@@ -112,11 +116,16 @@ class PendingMessage {
   /// 当前状态。
   final PendingMessageStatus status;
 
-  /// 复制并覆盖状态或媒体 ID。
+  /// 复制并覆盖状态、媒体 ID 或媒体 URL。
   ///
-  /// 参数：[status] 新状态；[mediaId] 新媒体 ID；null 表示保持原值。
+  /// 参数：[status] 新状态；[mediaId] 新媒体 ID；[mediaUrl] 新媒体 URL；
+  ///   null 表示保持原值。
   /// 返回：[PendingMessage] 新实例。
-  PendingMessage copyWith({PendingMessageStatus? status, String? mediaId}) {
+  PendingMessage copyWith({
+    PendingMessageStatus? status,
+    String? mediaId,
+    String? mediaUrl,
+  }) {
     return PendingMessage(
       localId: localId,
       kind: kind,
@@ -125,6 +134,7 @@ class PendingMessage {
       content: content,
       pickedMedia: pickedMedia,
       mediaId: mediaId ?? this.mediaId,
+      mediaUrl: mediaUrl ?? this.mediaUrl,
       location: location,
     );
   }
@@ -625,8 +635,11 @@ class ConversationNotifier extends AsyncNotifier<ConversationData> {
       final uploaded = await ref
           .read(mediaUploadServiceProvider)
           .upload(media);
-      _updatePendingMediaId(pending.localId, uploaded.mediaId);
-      return _sendImageMessage(pending, uploaded.mediaId);
+      _updatePendingMedia(pending.localId, uploaded.mediaId, uploaded.url);
+      return _sendImageMessage(
+        pending.copyWith(mediaId: uploaded.mediaId, mediaUrl: uploaded.url),
+        uploaded.mediaId,
+      );
     } catch (_) {
       // 上传失败：保留本地字节与幂等键，重试重新上传（尚未产生消息）
       _markPendingFailed(pending.localId);
@@ -658,6 +671,7 @@ class ConversationNotifier extends AsyncNotifier<ConversationData> {
           senderId: _myUserId(),
           type: 'image',
           createdAt: result.createdAt,
+          mediaUrl: pending.mediaUrl,
         ),
       );
       return const SendFeedback(keepDraft: false);
@@ -785,17 +799,18 @@ class ConversationNotifier extends AsyncNotifier<ConversationData> {
     _setPendingStatus(localId, PendingMessageStatus.failed);
   }
 
-  /// 记录图片本地行的媒体 ID（上传成功后、发送前）。
+  /// 记录图片本地行的媒体 ID 与签名 URL（上传成功后、发送前）。
   ///
-  /// 参数：[localId] 本地临时 ID；[mediaId] 已 commit 的媒体 ID。
+  /// 参数：[localId] 本地临时 ID；[mediaId] 已 commit 的媒体 ID；
+  ///   [mediaUrl] 上传返回的签名 URL（发送成功后本地立即回显用）。
   /// 返回：void。
-  void _updatePendingMediaId(String localId, String mediaId) {
+  void _updatePendingMedia(String localId, String mediaId, String mediaUrl) {
     _update(
       (data) => data.copyWith(
         pending: [
           for (final item in data.pending)
             item.localId == localId
-                ? item.copyWith(mediaId: mediaId)
+                ? item.copyWith(mediaId: mediaId, mediaUrl: mediaUrl)
                 : item,
         ],
       ),
