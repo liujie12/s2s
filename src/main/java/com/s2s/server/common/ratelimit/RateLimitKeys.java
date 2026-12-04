@@ -441,6 +441,37 @@ public final class RateLimitKeys {
     }
 
     // ------------------------------------------------------------------
+    // 行 18–19：意见反馈（设备 / IP，2026-12-04 评审新增）
+    // ------------------------------------------------------------------
+
+    /**
+     * 行 18 · 意见反馈·设备·1 自然日窗键。
+     *
+     * <p>游客与登录用户共用本轨（反馈允许游客提交，设备是唯一稳定的归属维度）；
+     * 设备头入键前由 {@link #isValidDeviceId(String)} 校验（KTD14）。</p>
+     *
+     * @param deviceId 设备标识（{@code X-Device-Id}，调用方已校验合法）
+     * @param date     自然日（Asia/Shanghai）
+     * @return {@link String} 键形 {@code rl:feedback:dev:{deviceId}:1d:{yyyyMMdd}}
+     */
+    public static String feedbackDevDay(String deviceId, LocalDate date) {
+        return KEY_PREFIX + "feedback:dev:" + deviceId + ":1d:" + date.format(DATE_FORMAT);
+    }
+
+    /**
+     * 行 19 · 意见反馈·IP·1 自然日窗键。
+     *
+     * <p>渠道级主约束：设备头可伪造，IP 轨是反馈滥用面的兜底（方案 §3.3）。</p>
+     *
+     * @param ip   IP 地址（渠道级维度）
+     * @param date 自然日
+     * @return {@link String} 键形 {@code rl:feedback:ip:{ip}:1d:{yyyyMMdd}}
+     */
+    public static String feedbackIpDay(String ip, LocalDate date) {
+        return KEY_PREFIX + "feedback:ip:" + ip + ":1d:" + date.format(DATE_FORMAT);
+    }
+
+    // ------------------------------------------------------------------
     // 设备 ID 格式校验（KTD14）
     // ------------------------------------------------------------------
     /**

@@ -196,4 +196,9 @@ public final class RateLimitThresholds {
     /** 浏览上报超限码（新增行 15–17，账号/设备/IP 三维同码）。{@code 42907}，
      * needRetryAfter；复用未登录详情的限频码，不新增错误码。 */
     public static final ErrorCode VIEW_REPORT_OVERFLOW = ErrorCode.GUEST_DETAIL_LIMIT;
+
+    /** 意见反馈超限码（新增行 18–19，设备/IP 两维同码，2026-12-04 评审定案）。
+     * {@code 42903}，needRetryAfter；复用联系熔断码，不新增错误码（PRD §12.5）。
+     * 阈值本身归 {@code NfrFeedback}（反馈域功能常量），本处只登记超限码绑定。 */
+    public static final ErrorCode FEEDBACK_OVERFLOW = ErrorCode.CIRCUIT_BROKEN;
 }

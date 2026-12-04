@@ -1,5 +1,6 @@
 package com.s2s.server.common.ratelimit;
 
+import com.s2s.server.common.constants.NfrFeedback;
 import com.s2s.server.common.constants.RateLimitThresholds;
 import com.s2s.server.common.error.ErrorCode;
 
@@ -190,7 +191,28 @@ public enum RateLimitTrack {
     VIEW_REPORT_IP(
             new WindowRule(RateLimitThresholds.VIEW_REPORT_IP_LIMIT_PER_DAY,
                     RateLimitThresholds.WINDOW_DAY_SECONDS,
-                    RateLimitThresholds.VIEW_REPORT_OVERFLOW));
+                    RateLimitThresholds.VIEW_REPORT_OVERFLOW)),
+
+    /**
+     * 行 18 · 意见反馈（设备维度，游客与登录用户共用）：键形
+     * {@code rl:feedback:dev:{deviceId}:1d}，5/d → 42903（2026-12-04 评审定案）。
+     *
+     * <p>阈值归 {@link NfrFeedback#DEVICE_DAILY_LIMIT}（反馈域功能常量），超限码复用
+     * {@code 42903} 且必须带 {@code Retry-After}（PRD §12.5），不新增错误码。</p>
+     */
+    FEEDBACK_DEV(
+            new WindowRule(NfrFeedback.DEVICE_DAILY_LIMIT,
+                    RateLimitThresholds.WINDOW_DAY_SECONDS,
+                    RateLimitThresholds.FEEDBACK_OVERFLOW)),
+
+    /**
+     * 行 19 · 意见反馈（IP 维度，渠道级主约束）：键形
+     * {@code rl:feedback:ip:{ip}:1d}，20/d → 42903（2026-12-04 评审定案）。
+     */
+    FEEDBACK_IP(
+            new WindowRule(NfrFeedback.IP_DAILY_LIMIT,
+                    RateLimitThresholds.WINDOW_DAY_SECONDS,
+                    RateLimitThresholds.FEEDBACK_OVERFLOW));
 
     private final WindowRule[] rules;
 

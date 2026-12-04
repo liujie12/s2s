@@ -12,7 +12,7 @@ package com.s2s.server.common.constants;
  * PRD §13.4 表格，并回应 {@code RetentionRuleCoverageTest}（该门禁断言注册表 key 与
  * PRD §13.4 逐值相等）；缺一即视为未改。</p>
  *
- * <p>出处：数据库设计文档 §5（保留策略矩阵，9 条）；架构 §8（定时任务执行者）。</p>
+ * <p>出处：数据库设计文档 §5（保留策略矩阵，13 条）；架构 §8（定时任务执行者）。</p>
  */
 public final class NfrRetention {
 
@@ -23,7 +23,7 @@ public final class NfrRetention {
     }
 
     /** 埋点事件月表保留天数（架构 §5.4 / §8：整表 drop 超过 90 天的月表，由 40G 盘容量倒推。
-     * 注意它<b>不在</b> PRD §13.4 的 9 条保留策略键之列——那 9 条是合规与业务口径，
+     * 注意它<b>不在</b> PRD §13.4 的 13 条保留策略键之列——那 13 条是合规与业务口径，
      * 埋点 90 天是运维口径，两者不共用一个配置）。消费方：埋点月表清理任务。 */
     public static final int TRACK_EVENT_RETENTION_DAYS = 90;
 
@@ -52,4 +52,14 @@ public final class NfrRetention {
      * 消费方：浏览明细清理任务（{@code PostViewCleanupTask}）——只删 {@code post_view} 明细，
      * {@code post_view_daily} 日计数永久保留，保证浏览数单调不降。 */
     public static final int POST_VIEW_DETAIL_RETENTION_DAYS = 30;
+
+    /** 设备日活保留天数（保留策略键 {@code analytics_device_daily_365d}，PRD §13.4）。
+     * 消费方：设备日活清理任务（{@code AnalyticsDeviceCleanupTask}，P0 随日活采集实现）——
+     * 按 {@code day} 分批删除，保留一年供留存与趋势计算。 */
+    public static final int ANALYTICS_DEVICE_DAILY_RETENTION_DAYS = 365;
+
+    /** 意见反馈保留天数（保留策略键 {@code feedback_180d}，PRD §13.4）。
+     * 消费方：意见反馈清理任务（{@code FeedbackCleanupTask}，P1 随反馈接口实现）——
+     * 按 {@code created_at} 分批删除；自由文本按最小必要原则短于设备聚合保存。 */
+    public static final int FEEDBACK_RETENTION_DAYS = 180;
 }

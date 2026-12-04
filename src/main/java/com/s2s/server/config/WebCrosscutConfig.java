@@ -1,6 +1,7 @@
 package com.s2s.server.config;
 
 import com.s2s.server.admin.AdminInterceptor;
+import com.s2s.server.analytics.DeviceActivityInterceptor;
 import com.s2s.server.auth.AuthInterceptor;
 import com.s2s.server.common.idempotency.IdempotencyCaptureFilter;
 import com.s2s.server.common.idempotency.IdempotencyInterceptor;
@@ -19,6 +20,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * 横切链<b>组装根</b>（[122] KTD9）：全部横切件（Filter 与拦截器）的注册落点，注册顺序即
  * 执行顺序，定死为 {@code RequestIdFilter → AuthInterceptor → RateLimitInterceptor →
  * IdempotencyInterceptor → Controller}（详设 §3.1，限流必先于幂等）。
+ * 其后追加 {@link DeviceActivityInterceptor} 作为<b>链尾只读观测者</b>（设备日活采集），
+ * 不改前三段业务链序、不参与判定、失败静默。
  *
  * <p>Filter 与拦截器分层：
  * <ul>
@@ -49,6 +52,9 @@ public class WebCrosscutConfig implements WebMvcConfigurer {
     /** 幂等判定拦截器（构造注入，Spring 托管的单例）。 */
     private final IdempotencyInterceptor idempotencyInterceptor;
 
+    /** 设备活跃采集拦截器（链尾只读观测者，不参与鉴权/限流/幂等判定）。 */
+    private final DeviceActivityInterceptor deviceActivityInterceptor;
+
     /** Redis 模板（供幂等捕获 Filter 显式实例化，非拦截器用——拦截器各自注入）。 */
     private final StringRedisTemplate redisTemplate;
 
@@ -60,17 +66,20 @@ public class WebCrosscutConfig implements WebMvcConfigurer {
      * @param rateLimitInterceptor  限频拦截器（common/ratelimit 域 @Component）
      * @param idempotencyInterceptor 幂等拦截器（common/idempotency 域 @Component）
      * @param redisTemplate         Redis 模板（幂等捕获 Filter 实例化参数）
+     * @param deviceActivityInterceptor 设备活跃采集拦截器（链尾观测者）
      */
     public WebCrosscutConfig(AuthInterceptor authInterceptor,
             AdminInterceptor adminInterceptor,
             RateLimitInterceptor rateLimitInterceptor,
             IdempotencyInterceptor idempotencyInterceptor,
-            StringRedisTemplate redisTemplate) {
+            StringRedisTemplate redisTemplate,
+            DeviceActivityInterceptor deviceActivityInterceptor) {
         this.authInterceptor = authInterceptor;
         this.adminInterceptor = adminInterceptor;
         this.rateLimitInterceptor = rateLimitInterceptor;
         this.idempotencyInterceptor = idempotencyInterceptor;
         this.redisTemplate = redisTemplate;
+        this.deviceActivityInterceptor = deviceActivityInterceptor;
     }
 
     /**
@@ -131,5 +140,7 @@ public class WebCrosscutConfig implements WebMvcConfigurer {
                 .excludePathPatterns("/admin/login");
         registry.addInterceptor(rateLimitInterceptor);
         registry.addInterceptor(idempotencyInterceptor);
+        // 设备活跃采集是链尾只读观测者：不改前三段链序，失败静默，不阻断业务。
+        registry.addInterceptor(deviceActivityInterceptor);
     }
 }

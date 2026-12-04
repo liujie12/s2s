@@ -2,6 +2,7 @@ package com.s2s.server.common.ratelimit;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.s2s.server.common.constants.NfrFeedback;
 import com.s2s.server.common.constants.RateLimitThresholds;
 import com.s2s.server.common.error.ErrorCode;
 import org.junit.jupiter.api.Test;
@@ -23,14 +24,14 @@ import org.junit.jupiter.api.Test;
 class RateLimitTrackTest {
 
     /**
-     * 断言轨总数恰为 17（详设 §3.4 键表 11 行 + B2-6a 微信登录两轨 + 浏览上报三轨
-     * + V30 每日新会话一轨）。
+     * 断言轨总数恰为 19（详设 §3.4 键表 11 行 + B2-6a 微信登录两轨 + 浏览上报三轨
+     * + V30 每日新会话一轨 + 意见反馈设备/IP 两轨）。
      *
      * @return void；断言失败即轨被增删，键表映射不再一一对应
      */
     @Test
     void trackCountIsExactly13() {
-        assertThat(RateLimitTrack.values()).hasSize(17);
+        assertThat(RateLimitTrack.values()).hasSize(19);
     }
 
     /**
@@ -74,9 +75,9 @@ class RateLimitTrackTest {
     }
 
     /**
-     * 断言其余 15 个单窗口轨各绑定恰 1 个规则，且三元组逐轨与
+     * 断言其余 17 个单窗口轨各绑定恰 1 个规则，且三元组逐轨与
      * {@link RateLimitThresholds} 对应常量相等（绑定对账，含登录失败轨窗口秒
-     * 绑定锁定时长常量而非通用窗口档）。
+     * 绑定锁定时长常量而非通用窗口档；意见反馈两轨阈值归 {@code NfrFeedback}）。
      * 依据：详设 §3.4 行 2–11 每行单窗口；窗口秒来源逐轨见常量注释。
      *
      * @return void；断言失败即某单窗轨绑错常量（阈值/窗口/超限码任一）
@@ -143,6 +144,14 @@ class RateLimitTrackTest {
                 RateLimitThresholds.VIEW_REPORT_IP_LIMIT_PER_DAY,
                 RateLimitThresholds.WINDOW_DAY_SECONDS,
                 RateLimitThresholds.VIEW_REPORT_OVERFLOW);
+        assertSingleRule(RateLimitTrack.FEEDBACK_DEV,
+                NfrFeedback.DEVICE_DAILY_LIMIT,
+                RateLimitThresholds.WINDOW_DAY_SECONDS,
+                RateLimitThresholds.FEEDBACK_OVERFLOW);
+        assertSingleRule(RateLimitTrack.FEEDBACK_IP,
+                NfrFeedback.IP_DAILY_LIMIT,
+                RateLimitThresholds.WINDOW_DAY_SECONDS,
+                RateLimitThresholds.FEEDBACK_OVERFLOW);
     }
 
     /**

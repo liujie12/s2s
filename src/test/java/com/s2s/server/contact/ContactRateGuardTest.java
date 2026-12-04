@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -20,6 +21,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.data.redis.core.ValueOperations;
 
@@ -118,8 +120,15 @@ class ContactRateGuardTest {
         assertThatThrownBy(() -> guard.checkBurst(dimensions()))
                 .isInstanceOf(BizException.class);
 
-        verify(valueOperations).set(RateLimitKeys.contactFreezeDay(USER_ID, TODAY), "1",
-                Duration.ofSeconds(RateLimitEntries.naturalDayKeyTtlSeconds(TODAY)));
+        ArgumentCaptor<Duration> ttlCaptor = ArgumentCaptor.forClass(Duration.class);
+        verify(valueOperations).set(
+                eq(RateLimitKeys.contactFreezeDay(USER_ID, TODAY)), eq("1"), ttlCaptor.capture());
+        // TTL 由两次墙上时钟读数算出（生产写入时刻 vs 本行期望时刻），秒边界上会差 1s，
+        // 故允许 ±2s 抖动；口径本身（到次日零点 + 2h 缓冲）仍由自然日窗口唯一实现处决定。
+        long expectedTtl = RateLimitEntries.naturalDayKeyTtlSeconds(TODAY);
+        assertThat(Math.abs(ttlCaptor.getValue().toSeconds() - expectedTtl))
+                .as("冻结标记 TTL 应与自然日窗口同一口径")
+                .isLessThanOrEqualTo(2L);
     }
 
     /**

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.s2s.server.analytics.mapper.AnalyticsMapper">
+
+    <!--
+      设备首次出现日（留存 cohort 起点）。
+      索引：active_daily_device 的 idx_device_day(device_hash, day) 覆盖本查询，
+      type=ref、Extra=Using index，无回表。
+    -->
+    <select id="selectFirstSeenDay" resultType="java.time.LocalDate">
+        SELECT MIN(day)
+        FROM active_daily_device
+        WHERE device_hash = #{deviceHash}
+    </select>
+
+    <!--
+      设备日活幂等写（V40 主键 day + device_hash）。
+      user_id_at_day 用 COALESCE 只回填首次登录值：同一设备当日先游客后登录时，
+      第二次写不会把已记录的登录用户改掉；游客行（NULL）则被回填一次。
+    -->
+    <insert id="upsertDailyActivity">
+        INSERT INTO active_daily_device (day, device_hash, user_id_at_day, first_seen_day)
+        VALUES (#{day}, #{deviceHash}, #{userId,jdbcType=BIGINT}, #{firstSeenDay})
+        ON DUPLICATE KEY UPDATE
+            user_id_at_day = COALESCE(user_id_at_day, #{userId,jdbcType=BIGINT})
+    </insert>
+
+    <!-- 注册数：user.created_at 落在业务日 [start, end) 内。 -->
+    <select id="countRegisteredUsers" resultType="int">
+        SELECT COUNT(*)
+        FROM `user`
+        WHERE created_at &gt;= #{start}
+          AND created_at &lt; #{end}
+    </select>
+
+    <!-- 游客设备数：当日 user_id_at_day 为空的行数（主键已保证设备日唯一）。 -->
+    <select id="countGuestDevices" resultType="int">
+        SELECT COUNT(*)
+        FROM active_daily_device
+        WHERE day = #{day}
+          AND user_id_at_day IS NULL
+    </select>
+
+    <!-- 活跃用户数：当日登录用户去重。 -->
+    <select id="countActiveUsers" resultType="int">
+        SELECT COUNT(DISTINCT user_id_at_day)
+        FROM active_daily_device
+        WHERE day = #{day}
+          AND user_id_at_day IS NOT NULL
+    </select>
+
+    <!-- 滚动 7 日活跃用户去重（周报分母）。 -->
+    <select id="countActiveUsersBetween" resultType="int">
+        SELECT COUNT(DISTINCT user_id_at_day)
+        FROM active_daily_device
+        WHERE day &gt;= #{start}
+          AND day &lt;= #{end}
+          AND user_id_at_day IS NOT NULL
+    </select>
+
+    <!-- 活跃设备数：当日设备去重。 -->
+    <select id="countActiveDevices" resultType="int">
+        SELECT COUNT(*)
+        FROM active_daily_device
+        WHERE day = #{day}
+    </select>
+
+    <!--
+      发起会话用户数：contact_event 一个会话只写一条（首条消息 channel=conversation，
+      申请同意后升级为 apply，不新增事件），故按 from_user_id 去重即得用户数。
+      时间范围由应用层按 Asia/Shanghai 传入。
+    -->
+    <select id="countConversationUsers" resultType="int">
+        SELECT COUNT(DISTINCT from_user_id)
+        FROM contact_event
+        WHERE channel_type IN ('conversation', 'apply')
+          AND created_at &gt;= #{start}
+          AND created_at &lt; #{end}
+    </select>
+
+    <!-- 获取联系方式次数：phone / wechat 两个渠道。 -->
+    <select id="countContactReveals" resultType="int">
+        SELECT COUNT(*)
+        FROM contact_event
+        WHERE channel_type IN ('phone', 'wechat')
+          AND created_at &gt;= #{start}
+          AND created_at &lt; #{end}
+    </select>
+
+    <!-- 意见反馈数：按提交时间落在业务日区间内。 -->
+    <select id="countFeedback" resultType="int">
+        SELECT COUNT(*)
+        FROM feedback
+        WHERE created_at &gt;= #{start}
+          AND created_at &lt; #{end}
+    </select>
+
+    <!--
+      游客留存 cohort 基数：首次出现日 = cohort 日，且首日未登录。
+      索引：idx_first_seen_day(first_seen_day) + 主键 day 过滤。
+    -->
+    <select id="countGuestCohort" resultType="int">
+        SELECT COUNT(*)
+        FROM active_daily_device
+        WHERE day = #{cohortDay}
+          AND first_seen_day = #{cohortDay}
+          AND user_id_at_day IS NULL
+    </select>
+
+    <!--
+      游客留存回访：cohort 设备在回访日再次出现（任意登录态均算回访）。
+      索引：idx_device_day(device_hash, day) 支撑回访侧 join。
+    -->
+    <select id="countGuestRetained" resultType="int">
+        SELECT COUNT(*)
+        FROM active_daily_device a
+        JOIN active_daily_device b
+          ON b.device_hash = a.device_hash
+         AND b.day = #{visitDay}
+        WHERE a.day = #{cohortDay}
+          AND a.first_seen_day = #{cohortDay}
+          AND a.user_id_at_day IS NULL
+    </select>
+
+    <!-- 注册用户 cohort 基数：注册日落在业务日区间内。 -->
+    <select id="countUserCohort" resultType="int">
+        SELECT COUNT(*)
+        FROM `user`
+        WHERE created_at &gt;= #{start}
+          AND created_at &lt; #{end}
+    </select>
+
+    <!--
+      注册用户留存回访：cohort 用户在回访日有任一设备活跃记录，按用户去重。
+      idx_user_day(user_id_at_day, day) 支撑该 join。
+    -->
+    <select id="countUserRetained" resultType="int">
+        SELECT COUNT(DISTINCT u.id)
+        FROM `user` u
+        JOIN active_daily_device a
+          ON a.user_id_at_day = u.id
+         AND a.day = #{visitDay}
+        WHERE u.created_at &gt;= #{start}
+          AND u.created_at &lt; #{end}
+    </select>
+
+    <!--
+      指标日快照幂等写（主键 day + metric_key）。
+      快照任务重跑（补数/人工重算）只覆盖同日同键的值，不产生重复行。
+    -->
+    <insert id="upsertMetric">
+        INSERT INTO metric_daily_snapshot (day, metric_key, metric_value, calc_at)
+        VALUES (#{day}, #{metricKey}, #{metricValue}, #{calcAt})
+        ON DUPLICATE KEY UPDATE
+            metric_value = #{metricValue},
+            calc_at = #{calcAt}
+    </insert>
+
+</mapper>

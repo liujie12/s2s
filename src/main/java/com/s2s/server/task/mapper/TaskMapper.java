@@ -1,5 +1,6 @@
 package com.s2s.server.task.mapper;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -196,5 +197,30 @@ public interface TaskMapper {
      * @return int 实际删除行数
      */
     int deletePostViewsBefore(@Param("threshold") java.time.LocalDate threshold,
+            @Param("limit") int limit);
+
+    /**
+     * 删除超过保留期的设备日活（保留策略 {@code analytics_device_daily_365d}；V40）。
+     *
+     * <p>历史趋势已由 {@code metric_daily_snapshot} 永久固化，故过期明细可物理删除。</p>
+     *
+     * @param threshold 保留阈值（{@code day} 早于它的行被删）
+     * @param limit     单批上限
+     * @return int 实际删除行数
+     */
+    int deleteActiveDailyDevicesBefore(@Param("threshold") LocalDate threshold,
+            @Param("limit") int limit);
+
+    /**
+     * 删除超过保留期的意见反馈（保留策略 {@code feedback_180d}；V40）。
+     *
+     * <p>反馈是工单而非统计源：过期后运营已无处理价值，且正文可能含用户描述，
+     * 按 PRD §13.4 的 180 天承诺物理删除。</p>
+     *
+     * @param threshold 保留阈值（{@code created_at} 早于它的行被删）
+     * @param limit     单批上限
+     * @return int 实际删除行数
+     */
+    int deleteFeedbackBefore(@Param("threshold") LocalDateTime threshold,
             @Param("limit") int limit);
 }

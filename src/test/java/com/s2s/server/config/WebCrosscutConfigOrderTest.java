@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.s2s.server.admin.AdminInterceptor;
+import com.s2s.server.analytics.DeviceActivityInterceptor;
 import com.s2s.server.auth.AuthInterceptor;
 import com.s2s.server.common.idempotency.IdempotencyInterceptor;
 import com.s2s.server.common.ratelimit.RateLimitInterceptor;
@@ -35,7 +36,8 @@ import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 class WebCrosscutConfigOrderTest {
 
     /**
-     * 断言拦截器注册序恰为 Auth → Admin → RateLimit → Idempotency（含恰好 4 次注册）。
+     * 断言拦截器注册序恰为 Auth → Admin → RateLimit → Idempotency → DeviceActivity
+     * （含恰好 5 次注册；设备活跃采集固定为链尾观测者）。
      *
      * @return void；断言失败即注册序漂移（链序错位是限流/幂等失效的高危缺陷）
      */
@@ -45,9 +47,10 @@ class WebCrosscutConfigOrderTest {
         AdminInterceptor admin = mock(AdminInterceptor.class);
         RateLimitInterceptor rateLimit = mock(RateLimitInterceptor.class);
         IdempotencyInterceptor idempotency = mock(IdempotencyInterceptor.class);
+        DeviceActivityInterceptor deviceActivity = mock(DeviceActivityInterceptor.class);
         StringRedisTemplate redis = mock(StringRedisTemplate.class);
         WebCrosscutConfig config =
-                new WebCrosscutConfig(auth, admin, rateLimit, idempotency, redis);
+                new WebCrosscutConfig(auth, admin, rateLimit, idempotency, redis, deviceActivity);
 
         InterceptorRegistry registry = mock(InterceptorRegistry.class);
         InterceptorRegistration registration = mock(InterceptorRegistration.class);
@@ -58,9 +61,9 @@ class WebCrosscutConfigOrderTest {
         config.addInterceptors(registry);
 
         ArgumentCaptor<HandlerInterceptor> captor = ArgumentCaptor.forClass(HandlerInterceptor.class);
-        verify(registry, times(4)).addInterceptor(captor.capture());
+        verify(registry, times(5)).addInterceptor(captor.capture());
         assertThat(captor.getAllValues())
-                .as("拦截器注册序须为 Auth → Admin → RateLimit → Idempotency（详设 §3.1 + [153]）")
-                .containsExactly(auth, admin, rateLimit, idempotency);
+                .as("拦截器注册序须为 Auth → Admin → RateLimit → Idempotency → DeviceActivity")
+                .containsExactly(auth, admin, rateLimit, idempotency, deviceActivity);
     }
 }

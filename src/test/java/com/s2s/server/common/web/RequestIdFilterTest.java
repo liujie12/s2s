@@ -225,8 +225,11 @@ class RequestIdFilterTest {
                 mock(org.springframework.data.redis.core.StringRedisTemplate.class);
         com.s2s.server.admin.AdminInterceptor mockAdmin =
                 mock(com.s2s.server.admin.AdminInterceptor.class);
+        com.s2s.server.analytics.DeviceActivityInterceptor mockDeviceActivity =
+                mock(com.s2s.server.analytics.DeviceActivityInterceptor.class);
         FilterRegistrationBean<RequestIdFilter> registration =
-                new WebCrosscutConfig(mockAuth, mockAdmin, mockRateLimit, mockIdempotency, mockRedis)
+                new WebCrosscutConfig(mockAuth, mockAdmin, mockRateLimit, mockIdempotency,
+                        mockRedis, mockDeviceActivity)
                         .requestIdFilterRegistration();
 
         assertThat(registration.getOrder()).isEqualTo(Ordered.HIGHEST_PRECEDENCE);

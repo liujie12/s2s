@@ -292,4 +292,34 @@
         LIMIT #{limit}
     </delete>
 
+    <!--
+      设备日活清理（保留策略 analytics_device_daily_365d；V40）。
+
+      EXPLAIN 结论：命中 idx_day(day)，type=range、Extra=Using index；ORDER BY day
+      走索引序，无 filesort。历史趋势由 metric_daily_snapshot 永久固化，明细可删。
+    -->
+    <delete id="deleteActiveDailyDevicesBefore">
+        DELETE FROM active_daily_device
+        WHERE day &lt; #{threshold}
+        ORDER BY day
+        LIMIT #{limit}
+    </delete>
+
+    <!--
+      意见反馈清理（保留策略 feedback_180d；V40）。
+
+      EXPLAIN 结论：feedback 无 created_at 单列索引（idx_status_created 最左列是 status、
+      idx_user_created / idx_device_created 最左列也不是 created_at），故 type=ALL。
+      刻意不新增索引：反馈量受「设备 5/日 + IP 20/日」钳制，180 天存量有上界；单列
+      created_at 索引只有本清理任务一个消费方，日增写放大的代价大于收益。
+
+      ORDER BY created_at + LIMIT：保证多批收敛时每批都推进，不会反复取同一批。
+    -->
+    <delete id="deleteFeedbackBefore">
+        DELETE FROM feedback
+        WHERE created_at &lt; #{threshold}
+        ORDER BY created_at
+        LIMIT #{limit}
+    </delete>
+
 </mapper>

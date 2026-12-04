@@ -159,6 +159,15 @@ public final class RateLimitEntries {
                             rule, dimensions.today()));
                 }
             }
+            case FEEDBACK_DEV -> addDeviceEntries(entries, rules, dimensions.deviceId(),
+                    dimensions.deviceIdValid(), dimensions.today(), DeviceKeyKind.FEEDBACK);
+            case FEEDBACK_IP -> {
+                for (RateLimitTrack.WindowRule rule : rules) {
+                    entries.add(RateLimiter.entry(
+                            RateLimitKeys.feedbackIpDay(dimensions.ip(), dimensions.today()),
+                            rule, dimensions.today()));
+                }
+            }
         }
         return entries;
     }
@@ -176,7 +185,9 @@ public final class RateLimitEntries {
         /** 行 12：微信登录（{@code rl:wechat:dev:...}，B2-6a）。 */
         WECHAT_LOGIN,
         /** 行 16：浏览上报（{@code rl:viewreport:dev:...}）。 */
-        VIEW_REPORT
+        VIEW_REPORT,
+        /** 行 18：意见反馈（{@code rl:feedback:dev:...}）。 */
+        FEEDBACK
     }
 
     /**
@@ -202,6 +213,7 @@ public final class RateLimitEntries {
                 case GUEST_DETAIL -> RateLimitKeys.guestDetailDevDay(deviceId, today);
                 case WECHAT_LOGIN -> RateLimitKeys.wechatLoginDevHour(deviceId);
                 case VIEW_REPORT -> RateLimitKeys.viewReportDevDay(deviceId, today);
+                case FEEDBACK -> RateLimitKeys.feedbackDevDay(deviceId, today);
             };
             entries.add(RateLimiter.entry(key, rule, today));
         }
