@@ -26,6 +26,7 @@ import com.s2s.server.common.moderation.SensitiveWordChecker;
 import com.s2s.server.contact.mapper.ContactEventMapper;
 import com.s2s.server.post.MediaService;
 import com.s2s.server.realtime.RealtimePublisher;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -76,7 +77,7 @@ class ChatImageMessageServiceTest {
     void setUp() {
         messageService = new ChatMessageService(chatService, conversationMapper, memberMapper,
                 messageMapper, mediaService, sensitiveWordChecker, messageWriter, chatPushService,
-                realtimePublisher);
+                realtimePublisher, new ObjectMapper());
         when(memberMapper.selectMember(CONVERSATION_ID, USER_ID))
                 .thenReturn(new ConversationMemberEntity());
         when(messageMapper.countImageToday(eq(CONVERSATION_ID), eq(USER_ID), any(), any()))

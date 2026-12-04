@@ -26,6 +26,7 @@ import com.s2s.server.contact.entity.ContactEventEntity;
 import com.s2s.server.contact.mapper.ContactEventMapper;
 import com.s2s.server.post.MediaService;
 import com.s2s.server.realtime.RealtimePublisher;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -78,7 +79,7 @@ class ChatMessageServiceTest {
     void setUp() {
         messageService = new ChatMessageService(chatService, conversationMapper, memberMapper,
                 messageMapper, mediaService, sensitiveWordChecker, messageWriter, chatPushService,
-                realtimePublisher);
+                realtimePublisher, new ObjectMapper());
         when(memberMapper.selectMember(CONVERSATION_ID, USER_ID))
                 .thenReturn(new ConversationMemberEntity());
         when(messageMapper.countUnrepliedText(CONVERSATION_ID, USER_ID)).thenReturn(0);

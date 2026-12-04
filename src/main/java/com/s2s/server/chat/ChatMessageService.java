@@ -1,5 +1,6 @@
 package com.s2s.server.chat;
 
+import com.s2s.server.chat.dto.LocationSendPayload;
 import com.s2s.server.chat.dto.MessageSendRequest;
 import com.s2s.server.chat.dto.MessageSendResponse;
 import com.s2s.server.chat.entity.ConversationEntity;
@@ -15,6 +16,8 @@ import com.s2s.server.common.error.ErrorCode;
 import com.s2s.server.common.moderation.SensitiveWordChecker;
 import com.s2s.server.post.MediaService;
 import com.s2s.server.realtime.RealtimePublisher;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -48,6 +51,7 @@ public class ChatMessageService {
     private final ChatMessageWriter messageWriter;
     private final ChatPushService chatPushService;
     private final RealtimePublisher realtimePublisher;
+    private final ObjectMapper objectMapper;
 
     /**
      * 构造消息发送服务。
@@ -61,6 +65,7 @@ public class ChatMessageService {
      * @param messageWriter        消息写入唯一落点（取号、摘要、首条联系事件）
      * @param chatPushService      新消息推送（未读期间只推首条，只推不落通知）
      * @param realtimePublisher    实时通道事件（事务提交后写 Redis 总线）
+     * @param objectMapper         位置载荷规范化 JSON 序列化器
      */
     public ChatMessageService(ChatService chatService,
             ConversationMapper conversationMapper,
@@ -70,7 +75,8 @@ public class ChatMessageService {
             SensitiveWordChecker sensitiveWordChecker,
             ChatMessageWriter messageWriter,
             ChatPushService chatPushService,
-            RealtimePublisher realtimePublisher) {
+            RealtimePublisher realtimePublisher,
+            ObjectMapper objectMapper) {
         this.chatService = chatService;
         this.conversationMapper = conversationMapper;
         this.memberMapper = memberMapper;
@@ -80,6 +86,7 @@ public class ChatMessageService {
         this.messageWriter = messageWriter;
         this.chatPushService = chatPushService;
         this.realtimePublisher = realtimePublisher;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -112,8 +119,7 @@ public class ChatMessageService {
         if (hasMedia) {
             return sendImage(userId, conversationId, request.mediaId());
         }
-        // 位置分支在 U8 接入；在此之前按载荷非法拒绝，避免静默丢弃
-        throw BizException.of(ErrorCode.PARAM_INVALID);
+        return sendLocation(userId, conversationId, request.location());
     }
 
     /**
@@ -178,6 +184,69 @@ public class ChatMessageService {
         MessageEntity message = messageWriter.appendLocked(conversation, userId,
                 MessageType.IMAGE, null, Long.valueOf(mediaId), null, null);
         return afterAppend(conversation, userId, message);
+    }
+
+    /**
+     * 在会话内发送一条位置消息（R2 / R10）。
+     *
+     * <p>门禁次序：维护开关 → 成员 → 字段校验 → 敏感词（名称 + 地址）→ 会话行锁 →
+     * 写入。位置不计入未回复文本额度。落库前按 POI 三字段重新序列化，客户端多传的
+     * 经纬度不会进入 {@code content}。</p>
+     *
+     * @param userId         当前登录用户 ID
+     * @param conversationId 会话 ID
+     * @param location       位置载荷（名称 / 地址 / 可空 POI ID）
+     * @return {@link MessageSendResponse}（消息 ID + 会话 ID + 序号 + 发送时刻）
+     * @throws BizException {@code 40001} 字段非法；{@code 40305} 维护中 / 非成员；
+     *         {@code 40901} 名称或地址命中敏感词
+     */
+    @Transactional
+    public MessageSendResponse sendLocation(Long userId, Long conversationId,
+            LocationSendPayload location) {
+        chatService.requireMessageEnabled();
+        requireMember(conversationId, userId);
+        validateLocation(location);
+        sensitiveWordChecker.check(location.name());
+        sensitiveWordChecker.check(location.address());
+
+        ConversationEntity conversation = lockConversation(conversationId);
+        MessageEntity message = messageWriter.appendLocked(conversation, userId,
+                MessageType.LOCATION, toLocationJson(location), null, null, null);
+        return afterAppend(conversation, userId, message);
+    }
+
+    /**
+     * 校验位置载荷字段（服务层兜底；控制器侧另有 Bean Validation）。
+     *
+     * @param location 位置载荷
+     * @throws BizException {@code 40001} 名称/地址为空或超长、POI ID 超长
+     */
+    private void validateLocation(LocationSendPayload location) {
+        boolean invalid = location == null
+                || location.name() == null || location.name().isBlank()
+                || location.address() == null || location.address().isBlank()
+                || location.name().length() > ChatLimits.LOCATION_NAME_MAX_LENGTH
+                || location.address().length() > ChatLimits.LOCATION_ADDRESS_MAX_LENGTH
+                || (location.poiId() != null
+                        && location.poiId().length() > ChatLimits.LOCATION_POI_ID_MAX_LENGTH);
+        if (invalid) {
+            throw BizException.of(ErrorCode.PARAM_INVALID);
+        }
+    }
+
+    /**
+     * 把位置载荷序列化为规范化 JSON（只含名称 / 地址 / POI ID）。
+     *
+     * @param location 位置载荷
+     * @return {@link String} 落库 JSON
+     * @throws BizException {@code 40001} 序列化失败（正常不会发生）
+     */
+    private String toLocationJson(LocationSendPayload location) {
+        try {
+            return objectMapper.writeValueAsString(location);
+        } catch (JsonProcessingException exception) {
+            throw BizException.of(ErrorCode.PARAM_INVALID);
+        }
     }
 
     /**
