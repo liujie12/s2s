@@ -243,6 +243,54 @@ FROM (
 -- EXPLAIN:（无判定对象 —— 非 SQL）
 
 
+-- Q8 · 上架规模指标（注册数 / 游客设备数 / 活跃用户 / 活跃设备）
+-- 看板项：2026-12-04 上架指标方案 §2.1
+-- 口径要点：读日快照 `metric_daily_snapshot`，不扫明细表；游客只称「设备数」。
+-- 数据来源：`AnalyticsSnapshotTask` 每日 05:10 写入（昨日业务日）。
+-- EXPLAIN:（快照表主键 day + metric_key，点查；实测待有数据后回填）
+-- -----------------------------------------------------------------------------
+SELECT day, metric_key, metric_value
+FROM metric_daily_snapshot
+WHERE day = ?  -- :day，业务日 Asia/Shanghai
+  AND metric_key IN ('registered_users_daily', 'guest_devices_daily',
+                     'active_users_daily', 'active_devices_daily')
+ORDER BY metric_key;
+
+-- -----------------------------------------------------------------------------
+-- Q9 · 发起会话转化率（日报 + 滚动 7 日双口径）
+-- 看板项：上架指标方案 §2.2
+-- 口径要点：两套数字必然不一致，看板并排展示；分母为 0 时无该行。
+-- EXPLAIN:（快照表点查）
+-- -----------------------------------------------------------------------------
+SELECT day, metric_key, metric_value
+FROM metric_daily_snapshot
+WHERE day = ?  -- :day
+  AND metric_key IN ('conversation_rate_daily', 'conversation_rate_7d')
+ORDER BY metric_key;
+
+-- -----------------------------------------------------------------------------
+-- Q10 · 留存（游客 / 注册用户，D1 / D7）
+-- 看板项：上架指标方案 §2.3
+-- 口径要点：快照行的 day 是 cohort 日，不是计算日；D7 最早于上架第 8 天出现。
+-- EXPLAIN:（快照表点查）
+-- -----------------------------------------------------------------------------
+SELECT day, metric_key, metric_value
+FROM metric_daily_snapshot
+WHERE day = ?  -- :cohortDay
+  AND metric_key LIKE 'retention_%'
+ORDER BY metric_key;
+
+-- -----------------------------------------------------------------------------
+-- Q11 · 意见反馈量
+-- 看板项：上架指标方案 §2.1
+-- 口径要点：投票/建议不进埋点，全部来自 feedback 表日聚合。
+-- EXPLAIN:（快照表点查）
+-- -----------------------------------------------------------------------------
+SELECT day, metric_value AS feedback_count
+FROM metric_daily_snapshot
+WHERE day = ?  -- :day
+  AND metric_key = 'feedback_daily';
+
 -- =============================================================================
 -- 文件结束。修订纪律：本文件为**单向出口**式的交付物，改动须同步
 -- 《可观测性架构方案》§9.1.1 的清单表；任何口径裁定的结果须回写说明文档 §2.9。
