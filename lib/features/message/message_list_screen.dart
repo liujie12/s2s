@@ -437,17 +437,22 @@ class _ConversationRow extends StatelessWidget {
     );
   }
 
-  /// 列表摘要文案：卡片类消息用固定说明，空会话用引导语。
+  /// 列表摘要文案：卡片类/图片/位置用固定说明，未知类型兜底，空会话用引导语。
   ///
   /// 参数：无。
   /// 返回：[String] 摘要。
   String _preview() {
     final preview = item.lastMessagePreview;
     if (preview != null && preview.isNotEmpty) return preview;
-    return switch (item.lastMessageType) {
+    final type = item.lastMessageType;
+    if (type == null) return '开始聊聊吧';
+    return switch (type) {
+      'text' => '开始聊聊吧',
       'apply' => '[联系方式申请]',
       'contact' => '[已同意查看联系方式]',
-      _ => '开始聊聊吧',
+      'image' => '[图片]',
+      'location' => '[位置]',
+      _ => '[暂不支持的消息类型]',
     };
   }
 }

@@ -505,4 +505,35 @@ void main() {
     );
     expect(field.enabled, isFalse);
   });
+
+  testWidgets('我方最后一条为图片时仍显示已读回执', (tester) async {
+    final repository = _FakeMessageRepository(
+      page: MessagePageDto(
+        items: [
+          _message(id: 1, seq: 1, senderId: _me, content: '先发文字'),
+          _message(id: 2, seq: 2, senderId: _me, type: 'image'),
+        ],
+        hasMore: false,
+        peerLastReadSeq: 2,
+      ),
+    );
+    await _pumpScreen(tester, repository: repository);
+
+    expect(find.text('已读'), findsOneWidget);
+  });
+
+  testWidgets('未知类型渲染兜底文案而不是空气泡', (tester) async {
+    final repository = _FakeMessageRepository(
+      page: MessagePageDto(
+        items: [
+          _message(id: 1, seq: 1, senderId: 9, type: 'future_type'),
+        ],
+        hasMore: false,
+        peerLastReadSeq: 0,
+      ),
+    );
+    await _pumpScreen(tester, repository: repository);
+
+    expect(find.text('[暂不支持的消息类型]'), findsOneWidget);
+  });
 }

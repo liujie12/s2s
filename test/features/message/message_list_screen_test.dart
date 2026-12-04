@@ -97,7 +97,8 @@ class _FakePermission extends MessageNotifyPermissionNotifier {
 /// 构造一条会话行。
 ///
 /// 参数：[id] 会话 ID；[nickname] 对方昵称；[unread] 是否有未读；
-///   [gone] 帖子是否下架；[thumbnailUrl] 帖子首图。
+///   [gone] 帖子是否下架；[thumbnailUrl] 帖子首图；[lastMessageType] 最后消息类型；
+///   [lastMessagePreview] 最后消息摘要。
 /// 返回：[ConversationDto]。
 ConversationDto _conversation({
   required int id,
@@ -105,6 +106,8 @@ ConversationDto _conversation({
   bool unread = false,
   bool gone = false,
   String? thumbnailUrl,
+  String? lastMessageType = 'text',
+  String? lastMessagePreview = '最后一条消息',
 }) {
   return ConversationDto(
     conversationId: id,
@@ -116,8 +119,8 @@ ConversationDto _conversation({
     applyStatus: 'none',
     postTitle: '$nickname 的帖子',
     postThumbnailUrl: thumbnailUrl,
-    lastMessageType: 'text',
-    lastMessagePreview: '最后一条消息',
+    lastMessageType: lastMessageType,
+    lastMessagePreview: lastMessagePreview,
     lastMessageAt: DateTime.now(),
   );
 }
@@ -287,5 +290,41 @@ void main() {
     await tester.tap(find.byTooltip('关闭提示'));
     await tester.pump();
     expect(fakePermission.dismissCalls, 1);
+  });
+
+  testWidgets('图片/位置摘要用固定文案，未知类型兜底', (tester) async {
+    await _pumpScreen(
+      tester,
+      conversations: AsyncValue.data(
+        ConversationsData(
+          items: [
+            _conversation(
+              id: 1,
+              nickname: '图片',
+              lastMessageType: 'image',
+              lastMessagePreview: null,
+            ),
+            _conversation(
+              id: 2,
+              nickname: '位置',
+              lastMessageType: 'location',
+              lastMessagePreview: null,
+            ),
+            _conversation(
+              id: 3,
+              nickname: '未来',
+              lastMessageType: 'future_type',
+              lastMessagePreview: null,
+            ),
+          ],
+          total: 3,
+          page: 1,
+        ),
+      ),
+    );
+
+    expect(find.text('[图片]'), findsOneWidget);
+    expect(find.text('[位置]'), findsOneWidget);
+    expect(find.text('[暂不支持的消息类型]'), findsOneWidget);
   });
 }

@@ -202,7 +202,10 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
     DateTime? lastDay;
     ChatMessageDto? lastOutgoing;
     for (final message in data.messages) {
-      if (message.senderId == data.myUserId && message.type == 'text') {
+      // 卡片（申请 / 联系方式）不参与已读回执；文本、图片、位置参与（R11）
+      if (message.senderId == data.myUserId &&
+          message.type != 'apply' &&
+          message.type != 'contact') {
         lastOutgoing = message;
       }
     }
@@ -251,10 +254,13 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
             ),
           );
         default:
+          // 文本正常渲染；未知类型（未来新增）用兜底文案，不出现空气泡
           entries.add(
             MessageBubble(
               key: ValueKey<String>('message-${message.messageId}'),
-              content: message.content ?? '',
+              content: message.type == 'text'
+                  ? (message.content ?? '')
+                  : '[暂不支持的消息类型]',
               mine: message.senderId == data.myUserId,
               footnote: _receiptFor(
                 data: data,
