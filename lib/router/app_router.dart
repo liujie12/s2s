@@ -27,6 +27,7 @@ import '../features/contact/contact_screen.dart';
 import '../features/detail/detail_screen.dart';
 import '../features/discovery/list_screen.dart';
 import '../features/favorite/favorite_screen.dart';
+import '../features/feedback/feedback_screen.dart';
 import '../features/map/map_screen.dart';
 import '../features/message/conversation_screen.dart';
 import '../features/message/message_dto.dart';
@@ -100,6 +101,9 @@ class AppRoutes {
   static const String favorites = '/favorites';
   static const String notifications = '/notifications';
   static const String settings = '/settings';
+
+  /// 意见反馈（2026-12-04）：设置页「关于」组入口。
+  static const String feedback = '/settings/feedback';
 
   // ── 认证 ──
   static const String trust = '/trust';
@@ -316,6 +320,11 @@ final List<RouteBase> _routes = [
     path: AppRoutes.settings,
     // [B2-11]：设置（settings-screen）。
     builder: (context, state) => const SettingsScreen(),
+  ),
+  GoRoute(
+    path: AppRoutes.feedback,
+    // 2026-12-04：意见反馈（feedback-screen），入口在设置页「关于」组。
+    builder: (context, state) => const FeedbackScreen(),
   ),
   GoRoute(
     path: AppRoutes.profileEdit,

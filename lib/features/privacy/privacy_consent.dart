@@ -15,7 +15,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// 隐私政策发生**重大变更**时手动递增此值，用户会重新看到协议门。
 /// 为什么不是布尔值：《个人信息保护法》要求重大变更须重新征得同意，
 /// 只存 true/false 的话改版后无法触发重弹。
-const String kCurrentPrivacyPolicyVersion = '1.0.0';
+const String kCurrentPrivacyPolicyVersion = '1.1.0';
 
 /// 持久化键名。带 `s2s.` 前缀避免与插件写入的键冲突。
 const String _kAgreedVersionKey = 's2s.privacy.agreedVersion';

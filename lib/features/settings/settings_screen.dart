@@ -20,6 +20,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/network/api_exception.dart';
 import '../../core/ui/list_states.dart';
 import '../../design_tokens.dart';
+import '../../router/app_router.dart';
 import '../auth/auth_repository.dart';
 import '../auth/wechat_auth_bridge.dart';
 import '../profile/profile_provider.dart';
@@ -162,6 +163,13 @@ class SettingsScreen extends ConsumerWidget {
         ),
         const _GroupTitle('关于'),
         _SettingRow(label: '版本号', value: _appVersionLabel, onTap: () => _notOpen(context)),
+        // 2026-12-04：意见反馈入口（PRD §3.4.3），位置在版本号与用户协议之间；
+        // 个人中心不重复添加（同一入口不在两处重复的既有原则）。
+        _SettingRow(
+          label: '意见反馈',
+          value: null,
+          onTap: () => context.push(AppRoutes.feedback),
+        ),
         _SettingRow(label: '用户协议', value: null, onTap: () => _notOpen(context)),
         _SettingRow(label: '隐私政策', value: null, onTap: () => _notOpen(context)),
         // 工信部要求 APP 备案号在应用内展示（P7 于 2026-11-20 通过）。
