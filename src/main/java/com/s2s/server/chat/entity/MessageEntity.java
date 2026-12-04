@@ -34,8 +34,11 @@ public class MessageEntity {
     /** 消息类型：text/apply/contact。 */
     private String type;
 
-    /** 文本正文；卡片类与已匿名化的正文为 NULL。 */
+    /** 文本正文；卡片类、图片与已匿名化的正文为 NULL。 */
     private String content;
+
+    /** 图片消息引用的媒体 ID（post_media.id）；非图片消息为 NULL，注销后置 NULL。 */
+    private Long mediaId;
 
     /** 可见范围：非空即只对该 user_id 可见（仅联系方式卡使用）。 */
     private Long visibleTo;
@@ -89,6 +92,14 @@ public class MessageEntity {
 
     public void setContent(String content) {
         this.content = content;
+    }
+
+    public Long getMediaId() {
+        return mediaId;
+    }
+
+    public void setMediaId(Long mediaId) {
+        this.mediaId = mediaId;
     }
 
     public Long getVisibleTo() {

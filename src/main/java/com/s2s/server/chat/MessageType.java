@@ -16,7 +16,13 @@ public enum MessageType {
     APPLY("apply"),
 
     /** 联系方式卡（仅申请人可见，不承载完整号码）。 */
-    CONTACT("contact");
+    CONTACT("contact"),
+
+    /** 图片消息（正文为空，媒体引用在 {@code message.media_id}）。 */
+    IMAGE("image"),
+
+    /** 位置消息（正文存 POI 级 JSON：名称 / 地址 / POI ID，不含经纬度）。 */
+    LOCATION("location");
 
     /** 落库值（与 DDL {@code ENUM} 逐字一致）。 */
     private final String dbValue;

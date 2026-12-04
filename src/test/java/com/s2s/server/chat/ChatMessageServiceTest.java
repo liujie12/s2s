@@ -92,7 +92,7 @@ class ChatMessageServiceTest {
         givenConversation(5);
 
         MessageSendResponse response =
-                messageService.sendText(USER_ID, CONVERSATION_ID, new MessageSendRequest("你好"));
+                messageService.sendText(USER_ID, CONVERSATION_ID, new MessageSendRequest("你好", null, null));
 
         assertThat(response.conversationId()).isEqualTo(CONVERSATION_ID);
         assertThat(response.seq()).isEqualTo(6);
@@ -133,7 +133,7 @@ class ChatMessageServiceTest {
         when(messageMapper.countUnrepliedText(CONVERSATION_ID, USER_ID)).thenReturn(0);
 
         MessageSendResponse response =
-                messageService.sendText(USER_ID, CONVERSATION_ID, new MessageSendRequest("在吗"));
+                messageService.sendText(USER_ID, CONVERSATION_ID, new MessageSendRequest("在吗", null, null));
 
         assertThat(response.seq()).isEqualTo(9);
     }
@@ -151,7 +151,7 @@ class ChatMessageServiceTest {
                 .thenReturn(conversation(5));
 
         assertThatThrownBy(() -> messageService.sendText(USER_ID, CONVERSATION_ID,
-                new MessageSendRequest("再来一条")))
+                new MessageSendRequest("再来一条", null, null)))
                 .isInstanceOf(BizException.class)
                 .satisfies(thrown -> {
                     BizException exception = (BizException) thrown;
@@ -175,7 +175,7 @@ class ChatMessageServiceTest {
                 .thenReturn(conversation(5));
 
         assertThatThrownBy(() -> messageService.sendText(USER_ID, CONVERSATION_ID,
-                new MessageSendRequest("违禁词")))
+                new MessageSendRequest("违禁词", null, null)))
                 .isInstanceOf(BizException.class)
                 .extracting(thrown -> ((BizException) thrown).getErrorCode())
                 .isEqualTo(ErrorCode.SENSITIVE_WORD);
@@ -193,7 +193,7 @@ class ChatMessageServiceTest {
                 .when(chatService).requireMessageEnabled();
 
         assertThatThrownBy(() -> messageService.sendText(USER_ID, CONVERSATION_ID,
-                new MessageSendRequest("你好")))
+                new MessageSendRequest("你好", null, null)))
                 .isInstanceOf(BizException.class)
                 .satisfies(thrown -> {
                     BizException exception = (BizException) thrown;
@@ -214,7 +214,7 @@ class ChatMessageServiceTest {
         when(memberMapper.selectMember(CONVERSATION_ID, USER_ID)).thenReturn(null);
 
         assertThatThrownBy(() -> messageService.sendText(USER_ID, CONVERSATION_ID,
-                new MessageSendRequest("你好")))
+                new MessageSendRequest("你好", null, null)))
                 .isInstanceOf(BizException.class)
                 .satisfies(thrown -> {
                     BizException exception = (BizException) thrown;
@@ -234,7 +234,7 @@ class ChatMessageServiceTest {
     void writesConversationContactEventForFirstMessage() {
         givenConversation(0);
 
-        messageService.sendText(USER_ID, CONVERSATION_ID, new MessageSendRequest("第一条"));
+        messageService.sendText(USER_ID, CONVERSATION_ID, new MessageSendRequest("第一条", null, null));
 
         ArgumentCaptor<ContactEventEntity> captor =
                 ArgumentCaptor.forClass(ContactEventEntity.class);
@@ -257,7 +257,7 @@ class ChatMessageServiceTest {
         givenConversation(2);
         String content = "很".repeat(ChatLimits.LIST_PREVIEW_MAX_LENGTH) + "后面还有";
 
-        messageService.sendText(USER_ID, CONVERSATION_ID, new MessageSendRequest(content));
+        messageService.sendText(USER_ID, CONVERSATION_ID, new MessageSendRequest(content, null, null));
 
         ArgumentCaptor<MessageEntity> messageCaptor = ArgumentCaptor.forClass(MessageEntity.class);
         verify(messageMapper).insert(messageCaptor.capture());

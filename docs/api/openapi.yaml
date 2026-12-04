@@ -2617,19 +2617,24 @@ paths:
   /conversations/{conversation_id}/messages:
     post:
       tags: [chat]
-      summary: 发送文本消息
+      summary: 发送消息（文本 / 图片 / 位置）
       operationId: sendMessage
       x-batch: Batch2
       x-domain: chat
       description: |
-        请求体只收正文；消息类型、发送者与可见范围全部由服务端派生（客户端传
-        `type` 或 `sender_id` 一律忽略），防止伪造联系方式卡或冒名发言。
+        请求体三选一：`content`（文本）/ `media_id`（图片）/ `location`（位置）恰好
+        一项非空，同时传两项或全空回 `40001`。消息类型、发送者与可见范围全部由服务端
+        派生（客户端传 `type` 或 `sender_id` 一律忽略），防止伪造联系方式卡或冒名发言。
 
         ### 治理
 
         - **未回复额度**（R26）：以对方最后一条文本为界，我方连续未获回复的文本
-          累计达上限即拒发（`40305`，文案「等待对方回复后可继续发送」）；申请卡与
-          联系方式卡不计入，对方每回复一次重新计数。
+          累计达上限即拒发（`40305`，文案「等待对方回复后可继续发送」）；图片、位置、
+          申请卡与联系方式卡不计入，对方每回复一次重新计数。
+        - **图片**（R4 / R7）：`media_id` 须为本人已 commit 的图片（非本人 / 未 commit /
+          非图片回 `40001`）；每会话每发送者每日上限 20 张，超限回 `40305` + 专用文案。
+        - **位置**（R10）：只接收 `name` / `address` / 可空 `poi_id`；任何经纬度字段
+          一律丢弃，落库与出参都不含坐标。
         - **敏感词**（R28）：命中即拒发 `40901`，正文原样保留在输入框；文案不暴露
           命中词，且不包含手机号 / 微信号识别。
         - **维护只读**（R30）：全局开关关闭时拒发 `40305`，文案「消息功能维护中，请稍后再试」。
@@ -2664,8 +2669,8 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403':
           description: |
-            `40305` 三态共用此码、按场景覆盖文案：会话不存在或非成员 /
-            未回复额度用尽 / 全局消息开关关闭。
+            `40305` 四态共用此码、按场景覆盖文案：会话不存在或非成员 /
+            未回复额度用尽 / 图片日额度用尽 / 全局消息开关关闭。
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ApiError' }
@@ -2679,6 +2684,9 @@ paths:
                 maintenance:
                   summary: 消息功能维护中（40305）
                   value: { code: 40305, message: 消息功能维护中，请稍后再试, data: null, request_id: req_7f3b04 }
+                imageDailyLimit:
+                  summary: 今日图片发送已达上限（40305）
+                  value: { code: 40305, message: 今日图片发送已达上限, data: null, request_id: req_7f3b05 }
         '409': { $ref: '#/components/responses/Conflict' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
@@ -3146,13 +3154,63 @@ paths:
   /feedback:
     post:
       tags: [auth]
-      summary: 意见反馈
+      summary: 提交意见反馈
       operationId: submitFeedback
-      x-batch: Batch3
+      x-batch: Batch2
       x-domain: common
-      description: 占位。Batch3 交付。
+      security: []
+      description: |
+        游客与登录用户均可提交；`X-Device-Id` 必填（游客归属与设备维限频），
+        `Idempotency-Key` 必填（匿名态走 `idem:dev:{deviceId}:{key}`）。
+
+        - 无附件、无回访联系方式；正文命中敏感词回 `40901`，**不落库**
+        - 设备 5 条/日、IP 20 条/日（`NfrFeedback`）；超限复用 `42903` 并返回 `Retry-After`
+        - 处理状态由运营侧流转，接口不回传处理进度
+      parameters:
+        - $ref: '#/components/parameters/XInteractionId'
+        - $ref: '#/components/parameters/XDeviceId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [category, content]
+              properties:
+                category:
+                  type: string
+                  enum: [suggestion, bug, experience, other]
+                  description: 反馈类目
+                content:
+                  type: string
+                  minLength: 10
+                  maxLength: 500
+                  description: 反馈正文；长度上下限由 `NfrFeedback` 常量承载
+                app_version:
+                  type: string
+                  maxLength: 32
+                  description: 客户端版本号，可空
       responses:
-        '200': { description: 占位，Batch3 交付 }
+        '200':
+          description: 已受理
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/ApiEnvelope'
+                  - type: object
+                    properties:
+                      data:
+                        type: object
+                        properties:
+                          feedback_id: { type: integer, format: int64 }
+                          status: { type: string, enum: [pending] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
 
   # ===========================================================================
   # 分组十：埋点（1 个接口，Batch1，独立于 20 个业务接口另计）
@@ -6395,8 +6453,8 @@ components:
         last_message_type:
           type: string
           nullable: true
-          description: 最后一条消息类型（text/apply/contact）；空会话为 null
-          enum: [text, apply, contact]
+          description: 最后一条消息类型（text/apply/contact/image/location）；空会话为 null
+          enum: [text, apply, contact, image, location]
         last_message_preview:
           type: string
           nullable: true
@@ -6428,13 +6486,45 @@ components:
 
     MessageSendRequest:
       type: object
-      description: 发送消息载荷；类型、发送者与可见范围由服务端派生
-      required: [content]
+      description: |
+        发送消息载荷；类型、发送者与可见范围由服务端派生。
+        `content` / `media_id` / `location` 三选一，恰好一项非空。
       properties:
         content:
           type: string
           maxLength: 500
           description: 文本正文（上限与 `message.content` 列宽一致；卡片类消息只能由服务端写入）
+        media_id:
+          type: string
+          description: |
+            图片媒体 ID，须为本人已 commit 的图片（与 `POST /media/upload/ticket`
+            返回的 `media_id` 同源）；不满足回 `40001`。
+        location:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/LocationSendPayload'
+          description: 位置消息载荷；POI 级，不含经纬度
+
+    LocationSendPayload:
+      type: object
+      description: |
+        位置消息载荷（POI 级）。只保存并下发名称、地址与可空 POI ID；
+        任何请求或响应都不得出现 `lat` / `lng` / `latitude` / `longitude`（R10）。
+      required: [name, address]
+      properties:
+        name:
+          type: string
+          maxLength: 60
+          description: 位置名称（长度上限由 `ChatLimits.LOCATION_NAME_MAX_LENGTH` 承载）
+        address:
+          type: string
+          maxLength: 120
+          description: 详细地址（长度上限由 `ChatLimits.LOCATION_ADDRESS_MAX_LENGTH` 承载）
+        poi_id:
+          type: string
+          maxLength: 32
+          nullable: true
+          description: 高德 POI ID（可空；供外部地图跳转）
 
     MessageSendResult:
       type: object
@@ -6461,12 +6551,23 @@ components:
         sender_id: { type: integer, format: int64, description: 发送者 user_id（客户端据此判断左右气泡） }
         type:
           type: string
-          enum: [text, apply, contact]
-          description: 文本 / 申请卡 / 联系方式卡
+          enum: [text, apply, contact, image, location]
+          description: 文本 / 申请卡 / 联系方式卡 / 图片 / 位置
         content:
           type: string
           nullable: true
-          description: 文本正文；卡片类为 null
+          description: 文本正文；卡片类、图片与位置为 null
+        media_url:
+          type: string
+          nullable: true
+          description: |
+            图片只读签名 URL（仅 `type=image`）；由服务端按会话成员边界现签，
+            不落库、不进日志。媒体缺失时为 null，客户端显示占位块。
+        location:
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/LocationSendPayload'
+          description: 位置载荷（仅 `type=location`）
         created_at: { type: string, format: date-time }
 
     MessagePage:

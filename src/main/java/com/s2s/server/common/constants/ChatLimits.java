@@ -28,6 +28,9 @@ public final class ChatLimits {
     /** 未获回复时我方连续文本消息上限（R26 / K3）：达到即拒发，对方每回复一次重新计数。 */
     public static final int UNREPLIED_TEXT_LIMIT = 3;
 
+    /** 每会话每发送者每日图片上限（R7 / KD2）：图片与位置不计入未回复文本额度。 */
+    public static final int IMAGE_DAILY_LIMIT = 20;
+
     // --- 生命周期窗口 -------------------------------------------------------------
 
     /** 会话隐藏窗口天数（R5 / K4 / KTD8）：双方连续无往来超过该天数时从列表隐藏（数据保留），
@@ -44,6 +47,15 @@ public final class ChatLimits {
 
     /** 消息正文长度上限（字符）。与 {@code message.content} 列宽一致，服务端先校验再落库。 */
     public static final int MESSAGE_CONTENT_MAX_LENGTH = 500;
+
+    /** 位置名称长度上限（字符）。位置消息只保存 POI 级名称（R10）。 */
+    public static final int LOCATION_NAME_MAX_LENGTH = 60;
+
+    /** 位置地址长度上限（字符）。位置消息只保存 POI 级地址（R10）。 */
+    public static final int LOCATION_ADDRESS_MAX_LENGTH = 120;
+
+    /** 位置 POI ID 长度上限（字符）。POI ID 可空，供外部地图跳转使用（R10）。 */
+    public static final int LOCATION_POI_ID_MAX_LENGTH = 32;
 
     /** 会话列表默认分页大小（未传 {@code page_size} 时使用）。 */
     public static final int CONVERSATION_PAGE_DEFAULT_SIZE = 20;

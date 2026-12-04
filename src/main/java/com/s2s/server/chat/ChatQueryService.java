@@ -168,7 +168,8 @@ public class ChatQueryService {
         List<MessageItem> items = new ArrayList<>(rows.size());
         for (MessageEntity message : rows) {
             items.add(new MessageItem(message.getId(), message.getSeq(), message.getSenderId(),
-                    message.getType(), message.getContent(), toInstant(message.getCreatedAt())));
+                    message.getType(), message.getContent(), toInstant(message.getCreatedAt()),
+                    null, null));
         }
         return new MessagePageResponse(items, hasMore,
                 peerLastReadSeq == null ? 0 : peerLastReadSeq);

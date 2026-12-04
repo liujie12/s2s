@@ -707,6 +707,9 @@ class NfrChat {
   /// 未获回复时我方连续文本消息上限（R26）：达到即拒发。
   static const int unrepliedTextLimit = 3;
 
+  /// 每会话每发送者每日图片上限（R7）：图片与位置不计入未回复文本额度。
+  static const int imageDailyLimit = 20;
+
   /// 会话隐藏窗口天数（R5 / KTD8）：用作查询下界，不是定时任务。
   static const int conversationHideAfterDays = 90;
 
@@ -718,6 +721,15 @@ class NfrChat {
 
   /// 消息正文长度上限（字符）。
   static const int messageContentMaxLength = 500;
+
+  /// 位置名称长度上限（字符）。
+  static const int locationNameMaxLength = 60;
+
+  /// 位置地址长度上限（字符）。
+  static const int locationAddressMaxLength = 120;
+
+  /// 位置 POI ID 长度上限（字符）。
+  static const int locationPoiIdMaxLength = 32;
 
   /// 会话列表默认分页大小。
   static const int conversationPageDefaultSize = 20;
@@ -736,6 +748,24 @@ class NfrChat {
 
   /// 列表摘要保留字符数（仅展示，不改正文真源）。
   static const int listPreviewMaxLength = 40;
+}
+
+/// §3.4.3 意见反馈（feedback 域，2026-12-04）。
+///
+/// 双端口径：后端 `NfrFeedback.java`（`CONTENT_MIN_CHARS` / `CONTENT_MAX_CHARS`）
+/// 与 openapi `POST /feedback` 的 `minLength` / `maxLength`；前端输入框引用本值，
+/// 禁写死数字（详设 §0.1「不复制字面量」）。
+///
+/// **不含设备/IP 日限**：客户端被禁止本地预测剩余次数（编码规范 §5.4），
+/// 超限一律以服务端 `42903` + `Retry-After` 为准。
+class NfrFeedback {
+  const NfrFeedback._();
+
+  /// 反馈正文最少字数（含）。
+  static const int contentMinChars = 10;
+
+  /// 反馈正文最多字数（含）。
+  static const int contentMaxChars = 500;
 }
 
 /// §5.8/§5.9/§5.10 AI 智能发布配额（ai 域，B2-4）。

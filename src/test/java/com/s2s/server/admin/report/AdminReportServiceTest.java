@@ -219,7 +219,7 @@ class AdminReportServiceTest {
         when(contactService.reportContext(1L))
                 .thenReturn(new ReportContext(1L, 9L, 11L, 22L, "harassment"));
         when(chatReportService.bodyForReport(9L, 11L, 22L)).thenReturn(new ConversationBody(900L,
-                List.of(new MessageItem(1L, 1, 11L, "text", "你好", Instant.now()))));
+                List.of(new MessageItem(1L, 1, 11L, "text", "你好", Instant.now(), null, null))));
 
         AdminReportConversationResponse response =
                 service.conversationBody(OperatorRole.AUDITOR, 5L, 1L);

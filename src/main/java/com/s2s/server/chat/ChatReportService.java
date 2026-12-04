@@ -129,7 +129,7 @@ public class ChatReportService {
         for (MessageEntity message : rows) {
             items.add(new MessageItem(message.getId(), message.getSeq(), message.getSenderId(),
                     message.getType(), message.getContent(),
-                    message.getCreatedAt().toInstant(ZoneOffset.UTC)));
+                    message.getCreatedAt().toInstant(ZoneOffset.UTC), null, null));
         }
         return new ConversationBody(conversation.getId(), items);
     }

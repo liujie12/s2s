@@ -6,7 +6,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -27,6 +30,11 @@ class ChatSchemaTest {
     private static final Path MIGRATION =
             Path.of("src", "main", "resources", "db", "migration",
                     "V30__conversation_and_message.sql");
+
+    /** V41：消息类型扩图片 / 位置，并新增 media_id 与图片日额度索引。 */
+    private static final Path MESSAGE_V41 =
+            Path.of("src", "main", "resources", "db", "migration",
+                    "V41__message_media_and_location.sql");
 
     /**
      * 三张表与关键结构齐备。
@@ -132,6 +140,61 @@ class ChatSchemaTest {
         assertThat(sameVersion)
                 .as("V30 只能有一个迁移文件（重号会让 Flyway 启动失败）")
                 .containsExactly(MIGRATION.getFileName().toString());
+    }
+
+    /**
+     * V41：消息类型扩图片 / 位置，新增 media_id 与图片日额度索引；枚举与代码逐值一致。
+     *
+     * @throws IOException 迁移文件不可读时抛出
+     */
+    @Test
+    @DisplayName("V41 扩 message.type、新增 media_id 与图片日额度索引，枚举与 MessageType 一致")
+    void addsImageAndLocationMessageSupport() throws IOException {
+        assertThat(Files.isRegularFile(MESSAGE_V41))
+                .as("V41 迁移文件必须存在（缺失会让图片/位置消息启动即失败）")
+                .isTrue();
+        String sql = Files.readString(MESSAGE_V41, StandardCharsets.UTF_8);
+
+        assertThat(sql).as("图片媒体引用列（KTD2）").contains("`media_id`");
+        assertThat(sql)
+                .as("图片日额度计数索引（KTD4）")
+                .contains("`idx_message_image_quota`")
+                .contains("(`conversation_id`, `sender_id`, `type`, `created_at`)");
+
+        Matcher matcher = Pattern.compile("`type`\\s+ENUM\\(([^)]*)\\)").matcher(sql);
+        assertThat(matcher.find())
+                .as("V41 必须以 MODIFY COLUMN 扩展 message.type 枚举")
+                .isTrue();
+        List<String> enumValues = Arrays.stream(matcher.group(1).split(","))
+                .map(String::trim)
+                .map(value -> value.replace("'", ""))
+                .toList();
+        List<String> codeValues = Arrays.stream(MessageType.values())
+                .map(MessageType::dbValue)
+                .toList();
+        assertThat(enumValues)
+                .as("DDL 枚举与 MessageType 逐值一致（漏改任一端都会静默出错）")
+                .containsExactlyElementsOf(codeValues);
+    }
+
+    /**
+     * V41 版本号唯一：同版本号会让 Flyway 在启动期直接失败。
+     *
+     * @throws IOException 迁移目录不可读时抛出
+     */
+    @Test
+    @DisplayName("V41 迁移版本号唯一")
+    void messageMediaMigrationVersionIsUnique() throws IOException {
+        List<String> sameVersion;
+        try (var paths = Files.list(MESSAGE_V41.getParent())) {
+            sameVersion = paths
+                    .map(path -> path.getFileName().toString())
+                    .filter(name -> name.startsWith("V41__"))
+                    .toList();
+        }
+        assertThat(sameVersion)
+                .as("V41 只能有一个迁移文件（重号会让 Flyway 启动失败）")
+                .containsExactly(MESSAGE_V41.getFileName().toString());
     }
 
     /**

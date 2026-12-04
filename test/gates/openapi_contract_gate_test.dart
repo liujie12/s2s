@@ -451,6 +451,51 @@ void main() {
     });
   });
 
+  // 会话图片与位置（U1）：类型全集与「位置不含坐标」两条契约口径必须由守门锁死。
+  group('会话图片与位置契约（U1 / R2 / R6 / R10）', () {
+    /// 取具名模型的属性表。
+    ///
+    /// 参数：[name] 模型名。
+    /// 返回：[YamlMap] properties（模型未声明时为空映射）。
+    YamlMap propsOfSchema(String name) {
+      final schema = spec.schemas?[name] as YamlMap?;
+      expect(schema, isNotNull, reason: '契约缺少 $name 模型');
+      return (schema!['properties'] as YamlMap?) ??
+          (loadYaml('{}') as YamlMap);
+    }
+
+    test('ChatMessageItem.type 恰为 text/apply/contact/image/location', () {
+      final type = propsOfSchema('ChatMessageItem')['type'] as YamlMap?;
+      final enumValues = (type?['enum'] as YamlList?)
+          ?.map((e) => e.toString())
+          .toList();
+      expect(enumValues, equals(['text', 'apply', 'contact', 'image', 'location']),
+          reason: '消息类型全集必须与 MessageType / V41 ENUM / Dart DTO 五处一致');
+    });
+
+    test('ConversationItem.last_message_type 含 image 与 location', () {
+      final type = propsOfSchema('ConversationItem')['last_message_type']
+          as YamlMap?;
+      final enumValues = (type?['enum'] as YamlList?)
+              ?.map((e) => e.toString())
+              .toSet() ??
+          const <String>{};
+      expect(enumValues, containsAll(<String>['image', 'location']),
+          reason: '会话列表按 last_message_type 选「[图片]」「[位置]」文案');
+    });
+
+    test('LocationSendPayload 只含 POI 级字段，不含经纬度', () {
+      final props = propsOfSchema('LocationSendPayload');
+      for (final forbidden in ['lat', 'lng', 'latitude', 'longitude']) {
+        expect(props.containsKey(forbidden), isFalse,
+            reason: '位置载荷不得出现 $forbidden（R10：只存 POI 级信息）');
+      }
+      expect(props.containsKey('name'), isTrue);
+      expect(props.containsKey('address'), isTrue);
+      expect(props.containsKey('poi_id'), isTrue);
+    });
+  });
+
   // 判据自检：resolveResponse 是两条契约绑定断言的检出链第一环，
   // 其失声会让整道门恒绿（复审 #2），必须有独立单测。
   group('resolveResponse 判据自检（复审 #2）', () {
