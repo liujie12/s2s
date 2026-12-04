@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -12,6 +13,8 @@ import com.s2s.server.common.constants.NfrAi;
 import com.s2s.server.common.error.BizException;
 import com.s2s.server.post.entity.PostMediaEntity;
 import com.s2s.server.post.mapper.PostMediaMapper;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
@@ -156,6 +159,32 @@ class MediaServiceTest {
                 .isInstanceOf(BizException.class)
                 .extracting(e -> ((BizException) e).getErrorCode().getCode())
                 .isEqualTo(40001);
+    }
+
+    /**
+     * 会话图片批量签名（KTD5）：只签已 commit 的图片；pending 与非图片不下发。
+     */
+    @Test
+    void signChatImageUrlsOnlySignsCommittedImages() {
+        when(mediaMapper.selectBatchIds(any())).thenReturn(List.of(
+                media(1L, "k-img", "image/jpeg", MediaService.AUDIT_PASS),
+                media(2L, "k-pending", "image/jpeg", MediaService.AUDIT_PENDING),
+                media(3L, "k-audio", "audio/wav", MediaService.AUDIT_PASS)));
+        when(ossClient.signAccessUrl("display/k-img.jpg")).thenReturn("https://oss.test/1");
+
+        Map<Long, String> urls = mediaService.signChatImageUrls(List.of(1L, 2L, 3L));
+
+        assertThat(urls).containsOnlyKeys(1L);
+        assertThat(urls.get(1L)).isEqualTo("https://oss.test/1");
+    }
+
+    /**
+     * 空媒体集合：直接返回空映射，不查库。
+     */
+    @Test
+    void signChatImageUrlsReturnsEmptyWithoutQueryForEmptyInput() {
+        assertThat(mediaService.signChatImageUrls(List.of())).isEmpty();
+        verify(mediaMapper, never()).selectBatchIds(any());
     }
 
     /**

@@ -11,6 +11,11 @@ import com.s2s.server.post.dto.UploadTicket;
 import com.s2s.server.post.entity.PostMediaEntity;
 import com.s2s.server.post.mapper.PostMediaMapper;
 import java.time.Instant;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -312,6 +317,34 @@ public class MediaService implements MediaAuditChecker {
             return null;
         }
         return ossClient.signAccessUrl(OssClient.displayKeyOf(objectKey));
+    }
+
+    /**
+     * 为会话图片消息批量签发只读 URL（R5 / KTD5）。
+     *
+     * <p><b>调用前提</b>：调用方（{@code ChatQueryService#listMessages}）已完成会话成员
+     * 校验；本方法不再逐条校验归属，避免 N+1 与 IDOR 边界混乱。逐条只校验媒体存在、
+     * {@code audit_status=pass} 且 MIME 为图片；不满足的条目不进结果，由调用方下发布空。</p>
+     *
+     * <p>签名 URL 只在响应体出现，不落库、不写日志。</p>
+     *
+     * @param mediaIds 图片消息引用的媒体 ID 集合（可空）
+     * @return {@link Map} media_id → 只读签名 URL；不可用媒体不出现在结果中
+     */
+    public Map<Long, String> signChatImageUrls(Collection<Long> mediaIds) {
+        if (mediaIds == null || mediaIds.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        List<PostMediaEntity> medias = mediaMapper.selectBatchIds(mediaIds);
+        Map<Long, String> urls = new HashMap<>(medias.size());
+        for (PostMediaEntity media : medias) {
+            boolean committedImage = AUDIT_PASS.equals(media.getAuditStatus())
+                    && NfrMedia.ALLOWED_CONTENT_TYPES.contains(media.getContentType());
+            if (committedImage) {
+                urls.put(media.getId(), ossClient.signAccessUrl(readableKeyOf(media)));
+            }
+        }
+        return urls;
     }
 
     /**

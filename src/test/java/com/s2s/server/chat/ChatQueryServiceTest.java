@@ -4,14 +4,17 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.s2s.server.chat.dto.ConversationItem;
 import com.s2s.server.chat.dto.ConversationPageResponse;
+import com.s2s.server.chat.dto.LocationSendPayload;
 import com.s2s.server.chat.dto.MessagePageResponse;
 import com.s2s.server.chat.dto.ReadResult;
 import com.s2s.server.chat.entity.ConversationEntity;
@@ -70,7 +73,7 @@ class ChatQueryServiceTest {
     void setUp() {
         queryService = new ChatQueryService(
                 conversationMapper, memberMapper, messageMapper, mediaService,
-                avatarUrlAssembler, realtimePublisher);
+                avatarUrlAssembler, realtimePublisher, new ObjectMapper());
         // 测试夹具里的头像已是绝对 URL：组装器原样透传，避免 mock 默认 null 改变断言。
         when(avatarUrlAssembler.toUrl(any())).thenAnswer(inv -> inv.getArgument(0));
         when(memberMapper.selectMember(CONVERSATION_ID, USER_ID))
@@ -210,6 +213,7 @@ class ChatQueryServiceTest {
                 });
         verify(messageMapper, never()).selectBefore(any(), any(), any(), anyInt());
         verify(messageMapper, never()).selectAfter(any(), any(), anyInt(), anyInt());
+        verify(mediaService, never()).signChatImageUrls(any());
     }
 
     /**
@@ -262,6 +266,86 @@ class ChatQueryServiceTest {
         assertThat(xml)
                 .as("两条消息查询都必须按 visible_to 过滤")
                 .contains("AND (visible_to IS NULL OR visible_to = #{userId})");
+    }
+
+    /**
+     * 图片消息按整页收集后只批量签名一次，三条消息都带 {@code media_url}（KTD5）。
+     *
+     * @return void；断言失败即逐条签名产生 N+1，或部分图片丢失 URL
+     */
+    @Test
+    void listMessagesSignsImageUrlsInOneBatch() {
+        MessageEntity first = imageMessage(1, 501L);
+        MessageEntity second = imageMessage(2, 502L);
+        MessageEntity third = imageMessage(3, 501L);
+        when(messageMapper.selectBefore(CONVERSATION_ID, USER_ID, null, 31))
+                .thenReturn(List.of(third, second, first));
+        when(mediaService.signChatImageUrls(any()))
+                .thenReturn(Map.of(501L, "https://oss/501", 502L, "https://oss/502"));
+
+        MessagePageResponse response =
+                queryService.listMessages(USER_ID, CONVERSATION_ID, null, null, 30);
+
+        verify(mediaService).signChatImageUrls(argThat(
+                ids -> ids != null && ids.size() == 2 && ids.containsAll(List.of(501L, 502L))));
+        assertThat(response.items()).extracting(item -> item.mediaUrl())
+                .containsExactly("https://oss/501", "https://oss/502", "https://oss/501");
+        assertThat(response.items()).allSatisfy(item -> assertThat(item.content()).isNull());
+    }
+
+    /**
+     * 图片媒体行缺失：该条 {@code media_url} 为空，其余消息不受影响。
+     *
+     * @return void；断言失败即一张坏图让整页消息读取失败
+     */
+    @Test
+    void listMessagesLeavesMediaUrlNullWhenMediaMissing() {
+        when(messageMapper.selectBefore(CONVERSATION_ID, USER_ID, null, 31))
+                .thenReturn(List.of(message(2), imageMessage(1, 501L)));
+        when(mediaService.signChatImageUrls(any())).thenReturn(Map.of());
+
+        MessagePageResponse response =
+                queryService.listMessages(USER_ID, CONVERSATION_ID, null, null, 30);
+
+        assertThat(response.items().get(0).mediaUrl()).isNull();
+        assertThat(response.items().get(1).content()).isEqualTo("第2条");
+    }
+
+    /**
+     * 位置消息：正文 JSON 转为结构化对象，{@code content} 置空且无经纬度（R10）。
+     *
+     * @return void；断言失败即客户端拿到原始 JSON 或服务端保留了坐标
+     */
+    @Test
+    void listMessagesParsesLocationAndClearsContent() {
+        MessageEntity location = message(1);
+        location.setType(MessageType.LOCATION.dbValue());
+        location.setContent(
+                "{\"name\":\"西门\",\"address\":\"某路 1 号\",\"poi_id\":\"B123\"}");
+        when(messageMapper.selectBefore(CONVERSATION_ID, USER_ID, null, 31))
+                .thenReturn(List.of(location));
+
+        MessagePageResponse response =
+                queryService.listMessages(USER_ID, CONVERSATION_ID, null, null, 30);
+
+        assertThat(response.items().get(0).content()).isNull();
+        assertThat(response.items().get(0).location())
+                .isEqualTo(new LocationSendPayload("西门", "某路 1 号", "B123"));
+    }
+
+    /**
+     * 构造一条图片消息实体。
+     *
+     * @param seq     会话内序号
+     * @param mediaId 图片媒体 ID
+     * @return {@link MessageEntity} 图片消息
+     */
+    private MessageEntity imageMessage(int seq, long mediaId) {
+        MessageEntity message = message(seq);
+        message.setType(MessageType.IMAGE.dbValue());
+        message.setContent(null);
+        message.setMediaId(mediaId);
+        return message;
     }
 
     /**

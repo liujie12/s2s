@@ -6,6 +6,7 @@ import static com.s2s.server.common.jdbc.JdbcRowValues.toLong;
 
 import com.s2s.server.chat.dto.ConversationItem;
 import com.s2s.server.chat.dto.ConversationPageResponse;
+import com.s2s.server.chat.dto.LocationSendPayload;
 import com.s2s.server.chat.dto.MessageItem;
 import com.s2s.server.chat.dto.MessagePageResponse;
 import com.s2s.server.chat.dto.ReadResult;
@@ -22,11 +23,14 @@ import com.s2s.server.common.error.ErrorCode;
 import com.s2s.server.post.AvatarUrlAssembler;
 import com.s2s.server.post.MediaService;
 import com.s2s.server.post.PostStatus;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -51,6 +55,7 @@ public class ChatQueryService {
     private final MediaService mediaService;
     private final AvatarUrlAssembler avatarUrlAssembler;
     private final RealtimePublisher realtimePublisher;
+    private final ObjectMapper objectMapper;
 
     /**
      * 构造会话读取服务。
@@ -58,22 +63,25 @@ public class ChatQueryService {
      * @param conversationMapper 会话持久层（列表与隐藏窗口下界）
      * @param memberMapper       会话成员持久层（成员校验与已读水位）
      * @param messageMapper      消息持久层（分页与增量）
-     * @param mediaService       媒体服务（列表行帖子首图签名 URL，R3）
+     * @param mediaService       媒体服务（列表行帖子首图与消息图片现签，R3 / R5）
      * @param avatarUrlAssembler 对方头像 URL 组装器（对象键现签）
      * @param realtimePublisher  实时通道事件（已读水位推进通知对方）
+     * @param objectMapper       位置消息 JSON 解析器（读取时转结构化对象）
      */
     public ChatQueryService(ConversationMapper conversationMapper,
             ConversationMemberMapper memberMapper,
             MessageMapper messageMapper,
             MediaService mediaService,
             AvatarUrlAssembler avatarUrlAssembler,
-            RealtimePublisher realtimePublisher) {
+            RealtimePublisher realtimePublisher,
+            ObjectMapper objectMapper) {
         this.conversationMapper = conversationMapper;
         this.memberMapper = memberMapper;
         this.messageMapper = messageMapper;
         this.mediaService = mediaService;
         this.avatarUrlAssembler = avatarUrlAssembler;
         this.realtimePublisher = realtimePublisher;
+        this.objectMapper = objectMapper;
     }
 
     /**
@@ -165,14 +173,60 @@ public class ChatQueryService {
             Collections.reverse(rows);
         }
 
+        // 图片消息的签名 URL 按整页收集后一次批量现签（KTD5），避免逐条 N+1
+        Map<Long, String> imageUrls = signImageUrls(rows);
         List<MessageItem> items = new ArrayList<>(rows.size());
         for (MessageEntity message : rows) {
+            String content = message.getContent();
+            String mediaUrl = null;
+            LocationSendPayload location = null;
+            if (MessageType.IMAGE.dbValue().equals(message.getType())) {
+                // 图片正文恒空；媒体缺失时下发布空，由客户端显示占位
+                content = null;
+                mediaUrl = message.getMediaId() == null ? null : imageUrls.get(message.getMediaId());
+            } else if (MessageType.LOCATION.dbValue().equals(message.getType())) {
+                // 位置正文是内部 JSON，出参转为结构化对象并清空 content（KTD3）
+                location = parseLocation(content);
+                content = null;
+            }
             items.add(new MessageItem(message.getId(), message.getSeq(), message.getSenderId(),
-                    message.getType(), message.getContent(), toInstant(message.getCreatedAt()),
-                    null, null));
+                    message.getType(), content, toInstant(message.getCreatedAt()), mediaUrl, location));
         }
         return new MessagePageResponse(items, hasMore,
                 peerLastReadSeq == null ? 0 : peerLastReadSeq);
+    }
+
+    /**
+     * 收集本页图片消息的媒体 ID 并批量现签（R5 / KTD5）。
+     *
+     * @param rows 本页消息行
+     * @return {@link Map} media_id → 只读签名 URL；无图片消息时为空映射
+     */
+    private Map<Long, String> signImageUrls(List<MessageEntity> rows) {
+        List<Long> mediaIds = rows.stream()
+                .filter(message -> MessageType.IMAGE.dbValue().equals(message.getType()))
+                .map(MessageEntity::getMediaId)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
+        return mediaIds.isEmpty() ? Map.of() : mediaService.signChatImageUrls(mediaIds);
+    }
+
+    /**
+     * 解析位置消息正文 JSON；脏数据不打断整页读取。
+     *
+     * @param content 位置消息正文（可空）
+     * @return {@link LocationSendPayload} 位置载荷；空或解析失败时返回 {@code null}
+     */
+    private LocationSendPayload parseLocation(String content) {
+        if (content == null || content.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(content, LocationSendPayload.class);
+        } catch (JsonProcessingException exception) {
+            return null;
+        }
     }
 
     /**
