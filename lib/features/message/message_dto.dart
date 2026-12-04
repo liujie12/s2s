@@ -117,7 +117,7 @@ class ConversationDto {
   /// 对方头像 URL（可空）。
   final String? peerAvatarUrl;
 
-  /// 最后一条消息类型（`text`/`apply`/`contact`；空会话为 null）。
+  /// 最后一条消息类型（`text`/`apply`/`contact`/`image`/`location`；空会话为 null）。
   final String? lastMessageType;
 
   /// 最后一条消息摘要（可空）。
@@ -170,6 +170,52 @@ class ConversationPageDto {
   final int pageSize;
 }
 
+/// 位置消息载荷（openapi `LocationSendPayload`）。
+///
+/// 只含 POI 级信息：名称、地址与可空 POI ID；**不含经纬度**（R10）。
+class LocationPayload {
+  /// 构造位置载荷。
+  ///
+  /// 参数：[name] 位置名称；[address] 详细地址；[poiId] 高德 POI ID（可空）。
+  const LocationPayload({
+    required this.name,
+    required this.address,
+    this.poiId,
+  });
+
+  /// 由契约对象构造。
+  ///
+  /// 参数：[json] `ChatMessageItem.location` 或发送载荷中的 `location`。
+  /// 返回：[LocationPayload]。
+  /// 抛出：[ApiException.parse] required 字段缺失/类型不符时。
+  factory LocationPayload.fromJson(Object? json) {
+    final map = requireMap(json, 'LocationSendPayload');
+    return LocationPayload(
+      name: requireString(map, 'name', 'LocationSendPayload'),
+      address: requireString(map, 'address', 'LocationSendPayload'),
+      poiId: optString(map, 'poi_id', 'LocationSendPayload'),
+    );
+  }
+
+  /// 位置名称。
+  final String name;
+
+  /// 详细地址。
+  final String address;
+
+  /// 高德 POI ID（可空；供外部地图跳转）。
+  final String? poiId;
+
+  /// 序列化为发送载荷（只写三个 POI 级字段，永不写坐标）。
+  ///
+  /// 返回：[Map] 契约字段 → 值。
+  Map<String, Object?> toJson() => <String, Object?>{
+    'name': name,
+    'address': address,
+    'poi_id': ?poiId,
+  };
+}
+
 /// 单条消息（openapi `ChatMessageItem`）。
 class ChatMessageDto {
   /// 构造消息。
@@ -182,6 +228,8 @@ class ChatMessageDto {
     required this.type,
     required this.createdAt,
     this.content,
+    this.mediaUrl,
+    this.location,
   });
 
   /// 由信封 data.items 元素构造。
@@ -191,6 +239,7 @@ class ChatMessageDto {
   /// 抛出：[ApiException.parse] required 字段缺失/类型不符时。
   factory ChatMessageDto.fromJson(Object? json) {
     final map = requireMap(json, 'ChatMessageItem');
+    final rawLocation = map['location'];
     return ChatMessageDto(
       messageId: requireInt(map, 'message_id', 'ChatMessageItem'),
       seq: requireInt(map, 'seq', 'ChatMessageItem'),
@@ -198,6 +247,8 @@ class ChatMessageDto {
       type: requireString(map, 'type', 'ChatMessageItem'),
       createdAt: requireDateTime(map, 'created_at', 'ChatMessageItem'),
       content: optString(map, 'content', 'ChatMessageItem'),
+      mediaUrl: optString(map, 'media_url', 'ChatMessageItem'),
+      location: rawLocation == null ? null : LocationPayload.fromJson(rawLocation),
     );
   }
 
@@ -210,14 +261,20 @@ class ChatMessageDto {
   /// 发送者 user_id（据此判断左右气泡）。
   final int senderId;
 
-  /// 消息类型（`text`/`apply`/`contact`）。
+  /// 消息类型（`text`/`apply`/`contact`/`image`/`location`；未知类型保留原值）。
   final String type;
 
   /// 创建时间。
   final DateTime createdAt;
 
-  /// 文本正文；卡片类为 null。
+  /// 文本正文；卡片类、图片与位置为 null。
   final String? content;
+
+  /// 图片只读签名 URL（仅图片消息；媒体缺失时为 null）。
+  final String? mediaUrl;
+
+  /// 位置载荷（仅位置消息）。
+  final LocationPayload? location;
 }
 
 /// 消息分页（openapi `MessagePage`）。

@@ -101,7 +101,9 @@ class _FakeMessageRepository extends MessageRepository {
   @override
   Future<MessageSendResultDto> sendMessage({
     required int conversationId,
-    required String content,
+    String? content,
+    String? mediaId,
+    LocationPayload? location,
     String? interactionId,
     String? idempotencyKey,
   }) async {
@@ -115,7 +117,7 @@ class _FakeMessageRepository extends MessageRepository {
         createdAt: DateTime.now(),
       );
     }
-    return handler(content);
+    return handler(content ?? '');
   }
 
   @override

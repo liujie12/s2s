@@ -93,21 +93,32 @@ class MessageRepository {
     return MessagePageDto.fromJson(response.data);
   }
 
-  /// 发送文本消息（`POST /conversations/{id}/messages`，R7 / R26 / R28）。
+  /// 发送消息（`POST /conversations/{id}/messages`，R7 / R26 / R28 / R1 / R2）。
   ///
-  /// 参数：[conversationId] 会话 ID；[content] 正文；[interactionId] X-Interaction-Id；
+  /// 三选一：[content]（文本）/[mediaId]（图片）/[location]（位置）；只写一个键，
+  /// 消息类型由服务端派生。重试必须沿用首次的 [idempotencyKey] 与 [mediaId]。
+  ///
+  /// 参数：[conversationId] 会话 ID；[content] 文本正文；[mediaId] 已 commit 的图片
+  ///   媒体 ID；[location] 位置载荷（POI 级）；[interactionId] X-Interaction-Id；
   ///   [idempotencyKey] 首次发送的幂等键（「重发」必须沿用，防重复消息）。
   /// 返回：[MessageSendResultDto]。
-  /// 抛出：[ApiException]（40305 非成员/未回复额度/维护只读、40901 敏感词）等。
+  /// 抛出：[ApiException]（40001 载荷非法、40305 非成员/额度/维护只读、40901 敏感词）等。
   Future<MessageSendResultDto> sendMessage({
     required int conversationId,
-    required String content,
+    String? content,
+    String? mediaId,
+    LocationPayload? location,
     String? interactionId,
     String? idempotencyKey,
   }) async {
+    final body = <String, Object?>{
+      'content': ?content,
+      'media_id': ?mediaId,
+      'location': ?location?.toJson(),
+    };
     final response = await _dio.post<Object?>(
       '/conversations/$conversationId/messages',
-      data: <String, Object?>{'content': content},
+      data: body,
       options: _writeOptions(
         interactionId: interactionId,
         idempotencyKey: idempotencyKey,

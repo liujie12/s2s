@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:zhaoyazhao/core/network/api_client.dart';
 import 'package:zhaoyazhao/core/network/api_error_code.dart';
 import 'package:zhaoyazhao/core/network/api_exception.dart';
+import 'package:zhaoyazhao/features/message/message_dto.dart';
 import 'package:zhaoyazhao/features/message/message_repository.dart';
 
 import '../../support/api_envelope.dart';
@@ -268,6 +269,58 @@ void main() {
       expect(result.messageId, 12);
       expect(result.seq, 3);
       expect(result.conversationId, 7);
+    });
+
+    test('图片载荷只写 media_id，不写 content/location', () async {
+      late Map<String, Object?> sentBody;
+      harness.stub('POST', '/api/v1/conversations/7/messages', (req) async {
+        sentBody = (req.body as Map).cast<String, Object?>();
+        return MockResponse(
+          body: ApiEnvelope.success(data: {
+            'message_id': 21,
+            'conversation_id': 7,
+            'seq': 8,
+            'created_at': '2026-12-04T09:02:00Z',
+          }),
+        );
+      });
+
+      await repo.sendMessage(conversationId: 7, mediaId: 'mda-1');
+
+      expect(sentBody, {'media_id': 'mda-1'});
+    });
+
+    test('位置载荷只写 location 三字段，不含经纬度', () async {
+      late Map<String, Object?> sentBody;
+      harness.stub('POST', '/api/v1/conversations/7/messages', (req) async {
+        sentBody = (req.body as Map).cast<String, Object?>();
+        return MockResponse(
+          body: ApiEnvelope.success(data: {
+            'message_id': 22,
+            'conversation_id': 7,
+            'seq': 9,
+            'created_at': '2026-12-04T09:03:00Z',
+          }),
+        );
+      });
+
+      await repo.sendMessage(
+        conversationId: 7,
+        location: const LocationPayload(
+          name: '西门',
+          address: '某路 1 号',
+          poiId: 'B123',
+        ),
+      );
+
+      expect(sentBody.keys, ['location']);
+      expect(sentBody['location'], {
+        'name': '西门',
+        'address': '某路 1 号',
+        'poi_id': 'B123',
+      });
+      final location = (sentBody['location'] as Map).cast<String, Object?>();
+      expect(location.keys.any((k) => k.contains('lat') || k.contains('lng')), isFalse);
     });
 
     test('未传幂等键时由拦截器注入（不是空头）', () async {

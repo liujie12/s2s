@@ -21,6 +21,8 @@ import '../../core/network/api_error_code.dart';
 import '../../core/network/api_exception.dart';
 import '../../nfr_constants.dart';
 import '../auth/auth_repository.dart';
+import '../media/media_picker.dart';
+import '../media/media_upload_service.dart';
 import 'message_dto.dart';
 import 'message_list_provider.dart';
 import 'message_repository.dart';
@@ -41,6 +43,23 @@ const String _maintenanceCopy = '消息功能维护中';
 /// 服务端拒绝即代表额度已满，客户端置为只读并提示等待回复（R26）。
 const String _unrepliedCopy = '等待对方回复后可继续发送';
 
+/// 图片日额度用尽的专用文案前缀（openapi `sendMessage` 的 imageDailyLimit 示例）。
+///
+/// 40305 与维护/未回复共用码值，只靠文案区分；命中时只提示，不置维护只读（R7）。
+const String _imageDailyLimitCopy = '今日图片发送已达上限';
+
+/// 本地未落库消息的类型（R1 / R2）。
+enum PendingMessageKind {
+  /// 文本。
+  text,
+
+  /// 图片（上传中或发送中）。
+  image,
+
+  /// 位置（POI 级）。
+  location,
+}
+
 /// 本地未落库消息的状态（R7 / R17）。
 enum PendingMessageStatus {
   /// 请求在途。
@@ -54,20 +73,38 @@ enum PendingMessageStatus {
 class PendingMessage {
   /// 构造本地消息。
   ///
-  /// 参数：[localId] 本地临时 ID；[content] 正文；[idempotencyKey] 首次发送的
-  ///   幂等键（重发必须沿用）；[status] 当前状态。
+  /// 参数：[localId] 本地临时 ID；[kind] 消息类型；[idempotencyKey] 首次发送的
+  ///   幂等键（重发必须沿用）；[status] 当前状态；[content] 文本正文；
+  ///   [pickedMedia] 待上传的本地图片；[mediaId] 已上传的媒体 ID；
+  ///   [location] 位置载荷。
   const PendingMessage({
     required this.localId,
-    required this.content,
+    required this.kind,
     required this.idempotencyKey,
     required this.status,
+    this.content = '',
+    this.pickedMedia,
+    this.mediaId,
+    this.location,
   });
 
   /// 本地临时 ID（仅用于列表定位与重发，不与服务端 ID 混用）。
   final String localId;
 
-  /// 正文。
+  /// 消息类型。
+  final PendingMessageKind kind;
+
+  /// 文本正文（仅 [PendingMessageKind.text]）。
   final String content;
+
+  /// 待上传/已上传的本地图片（仅 [PendingMessageKind.image]）。
+  final PickedMedia? pickedMedia;
+
+  /// 已上传的媒体 ID；上传失败时为 null，重试会重新上传。
+  final String? mediaId;
+
+  /// 位置载荷（仅 [PendingMessageKind.location]）。
+  final LocationPayload? location;
 
   /// 首次发送的幂等键。
   final String idempotencyKey;
@@ -75,16 +112,20 @@ class PendingMessage {
   /// 当前状态。
   final PendingMessageStatus status;
 
-  /// 复制并覆盖状态。
+  /// 复制并覆盖状态或媒体 ID。
   ///
-  /// 参数：[status] 新状态；null 表示保持原值。
+  /// 参数：[status] 新状态；[mediaId] 新媒体 ID；null 表示保持原值。
   /// 返回：[PendingMessage] 新实例。
-  PendingMessage copyWith({PendingMessageStatus? status}) {
+  PendingMessage copyWith({PendingMessageStatus? status, String? mediaId}) {
     return PendingMessage(
       localId: localId,
-      content: content,
+      kind: kind,
       idempotencyKey: idempotencyKey,
       status: status ?? this.status,
+      content: content,
+      pickedMedia: pickedMedia,
+      mediaId: mediaId ?? this.mediaId,
+      location: location,
     );
   }
 }
@@ -353,6 +394,7 @@ class ConversationNotifier extends AsyncNotifier<ConversationData> {
     if (content.isEmpty) return const SendFeedback(keepDraft: false);
     final pending = PendingMessage(
       localId: _uuid.v4(),
+      kind: PendingMessageKind.text,
       content: content,
       idempotencyKey: _uuid.v4(),
       status: PendingMessageStatus.sending,
@@ -361,7 +403,51 @@ class ConversationNotifier extends AsyncNotifier<ConversationData> {
     return _dispatch(pending);
   }
 
-  /// 重发一条本地失败消息（沿用首次的幂等键，R7）。
+  /// 发送一张图片（R1 / R4 / R7 / R8）。
+  ///
+  /// 上传与发送串行化：已有在途的图片/位置时拒绝新请求，避免并发上传打乱 seq。
+  ///
+  /// 参数：[media] 本地已选图片。
+  /// 返回：[SendFeedback]；上传或发送失败时保留本地失败行供点击重发。
+  Future<SendFeedback> sendImage(PickedMedia media) async {
+    final current = state.asData?.value;
+    if (current == null || _hasSending(current)) {
+      return const SendFeedback(keepDraft: false);
+    }
+    final pending = PendingMessage(
+      localId: _uuid.v4(),
+      kind: PendingMessageKind.image,
+      idempotencyKey: _uuid.v4(),
+      status: PendingMessageStatus.sending,
+      pickedMedia: media,
+    );
+    _update((data) => data.copyWith(pending: [...data.pending, pending]));
+    return _uploadAndSendImage(pending);
+  }
+
+  /// 发送一条 POI 级位置（R2 / R10）。
+  ///
+  /// 参数：[location] 位置载荷（名称/地址/可空 POI ID，无坐标）。
+  /// 返回：[SendFeedback]；失败时保留本地失败行供点击重发。
+  Future<SendFeedback> sendLocation(LocationPayload location) async {
+    final current = state.asData?.value;
+    if (current == null || _hasSending(current)) {
+      return const SendFeedback(keepDraft: false);
+    }
+    final pending = PendingMessage(
+      localId: _uuid.v4(),
+      kind: PendingMessageKind.location,
+      idempotencyKey: _uuid.v4(),
+      status: PendingMessageStatus.sending,
+      location: location,
+    );
+    _update((data) => data.copyWith(pending: [...data.pending, pending]));
+    return _sendLocationMessage(pending);
+  }
+
+  /// 重发一条本地失败消息（沿用首次的幂等键，R7 / R8）。
+  ///
+  /// 图片按「是否已有 media_id」分流：上传失败重新上传，发送失败复用同一媒体与幂等键。
   ///
   /// 参数：[localId] 本地临时 ID。
   /// 返回：[SendFeedback]；找不到该行或在途时为空操作。
@@ -378,17 +464,19 @@ class ConversationNotifier extends AsyncNotifier<ConversationData> {
     if (pending == null || pending.status == PendingMessageStatus.sending) {
       return const SendFeedback(keepDraft: false);
     }
-    _update(
-      (data) => data.copyWith(
-        pending: [
-          for (final item in data.pending)
-            item.localId == localId
-                ? item.copyWith(status: PendingMessageStatus.sending)
-                : item,
-        ],
-      ),
-    );
-    return _dispatch(pending);
+    _setPendingStatus(localId, PendingMessageStatus.sending);
+    switch (pending.kind) {
+      case PendingMessageKind.text:
+        return _dispatch(pending);
+      case PendingMessageKind.image:
+        final mediaId = pending.mediaId;
+        if (mediaId != null) {
+          return _sendImageMessage(pending, mediaId);
+        }
+        return _uploadAndSendImage(pending);
+      case PendingMessageKind.location:
+        return _sendLocationMessage(pending);
+    }
   }
 
   /// 提交（或再次提交）联系方式申请（R21）。
@@ -467,7 +555,7 @@ class ConversationNotifier extends AsyncNotifier<ConversationData> {
     );
   }
 
-  /// 执行一次发送（首次与重发共用）。
+  /// 执行一次文本发送（首次与重发共用）。
   ///
   /// 参数：[pending] 待发送的本地行。
   /// 返回：[SendFeedback]；业务拒绝时移除本地行并把原文交还输入框，
@@ -481,60 +569,212 @@ class ConversationNotifier extends AsyncNotifier<ConversationData> {
             content: pending.content,
             idempotencyKey: pending.idempotencyKey,
           );
-      final sent = ChatMessageDto(
-        messageId: result.messageId,
-        seq: result.seq,
-        senderId: _myUserId(),
-        type: 'text',
-        createdAt: result.createdAt,
-        content: pending.content,
-      );
-      _update(
-        (data) => data.copyWith(
-          messages: _mergeMessages(data.messages, [sent]),
-          pending: data.pending
-              .where((item) => item.localId != pending.localId)
-              .toList(),
-          // 服务端接受即证明未回复额度未满，解除本地禁用
-          unrepliedBlocked: false,
+      _onSent(
+        pending.localId,
+        ChatMessageDto(
+          messageId: result.messageId,
+          seq: result.seq,
+          senderId: _myUserId(),
+          type: 'text',
+          createdAt: result.createdAt,
+          content: pending.content,
         ),
       );
-      unawaited(ref.read(conversationsProvider.notifier).refresh());
-      unawaited(ref.read(unreadSummaryProvider.notifier).refresh());
       return const SendFeedback(keepDraft: false);
     } catch (e) {
-      final error = asApiException(e);
-      if (error.code == ApiErrorCode.sensitiveWord) {
-        _removePending(pending.localId);
-        return SendFeedback(keepDraft: true, error: error);
-      }
-      if (error.code == ApiErrorCode.noPermission) {
-        _removePending(pending.localId);
-        if (error.message.contains(_maintenanceCopy)) {
-          _update((data) => data.copyWith(maintenance: true));
-        } else if (error.message.contains(_unrepliedCopy)) {
-          _update((data) => data.copyWith(unrepliedBlocked: true));
-        }
-        return SendFeedback(keepDraft: true, error: error);
-      }
-      if (error.code != ApiErrorCode.networkFailure) {
-        // 其余确定性失败（参数非法等）：原文交还输入框，避免用户重打一遍
-        _removePending(pending.localId);
-        return SendFeedback(keepDraft: true, error: error);
-      }
-      // 网络失败/离线：保留本地行，点击重发沿用同一幂等键（R7）
-      _update(
-        (data) => data.copyWith(
-          pending: [
-            for (final item in data.pending)
-              item.localId == pending.localId
-                  ? item.copyWith(status: PendingMessageStatus.failed)
-                  : item,
-          ],
+      return _handleSendFailure(pending, e);
+    }
+  }
+
+  /// 上传图片并发送（首次与「上传失败重试」共用）。
+  ///
+  /// 参数：[pending] 图片本地行（含待上传字节）。
+  /// 返回：[SendFeedback]；上传失败置 failed，重试会重新上传。
+  Future<SendFeedback> _uploadAndSendImage(PendingMessage pending) async {
+    final media = pending.pickedMedia;
+    if (media == null) {
+      _removePending(pending.localId);
+      return const SendFeedback(keepDraft: false);
+    }
+    try {
+      final uploaded = await ref
+          .read(mediaUploadServiceProvider)
+          .upload(media);
+      _updatePendingMediaId(pending.localId, uploaded.mediaId);
+      return _sendImageMessage(pending, uploaded.mediaId);
+    } catch (_) {
+      // 上传失败：保留本地字节与幂等键，重试重新上传（尚未产生消息）
+      _markPendingFailed(pending.localId);
+      return const SendFeedback(keepDraft: false);
+    }
+  }
+
+  /// 用已上传的媒体 ID 发送图片（首次与「发送失败重试」共用，R8）。
+  ///
+  /// 参数：[pending] 图片本地行；[mediaId] 已 commit 的媒体 ID。
+  /// 返回：[SendFeedback]；发送失败保留 mediaId 与幂等键供重试。
+  Future<SendFeedback> _sendImageMessage(
+    PendingMessage pending,
+    String mediaId,
+  ) async {
+    try {
+      final result = await ref
+          .read(messageRepositoryProvider)
+          .sendMessage(
+            conversationId: conversationId,
+            mediaId: mediaId,
+            idempotencyKey: pending.idempotencyKey,
+          );
+      _onSent(
+        pending.localId,
+        ChatMessageDto(
+          messageId: result.messageId,
+          seq: result.seq,
+          senderId: _myUserId(),
+          type: 'image',
+          createdAt: result.createdAt,
         ),
       );
       return const SendFeedback(keepDraft: false);
+    } catch (e) {
+      return _handleSendFailure(pending, e);
     }
+  }
+
+  /// 发送位置消息（首次与重试共用，R2 / R10）。
+  ///
+  /// 参数：[pending] 位置本地行。
+  /// 返回：[SendFeedback]；失败保留本地行供重试。
+  Future<SendFeedback> _sendLocationMessage(PendingMessage pending) async {
+    final location = pending.location;
+    if (location == null) {
+      _removePending(pending.localId);
+      return const SendFeedback(keepDraft: false);
+    }
+    try {
+      final result = await ref
+          .read(messageRepositoryProvider)
+          .sendMessage(
+            conversationId: conversationId,
+            location: location,
+            idempotencyKey: pending.idempotencyKey,
+          );
+      _onSent(
+        pending.localId,
+        ChatMessageDto(
+          messageId: result.messageId,
+          seq: result.seq,
+          senderId: _myUserId(),
+          type: 'location',
+          createdAt: result.createdAt,
+          location: location,
+        ),
+      );
+      return const SendFeedback(keepDraft: false);
+    } catch (e) {
+      return _handleSendFailure(pending, e);
+    }
+  }
+
+  /// 服务端确认后：用落库消息替换本地行，并刷新列表与未读口径。
+  ///
+  /// 参数：[localId] 本地临时 ID；[sent] 服务端已确认的消息。
+  /// 返回：void。
+  void _onSent(String localId, ChatMessageDto sent) {
+    _update(
+      (data) => data.copyWith(
+        messages: _mergeMessages(data.messages, [sent]),
+        pending: data.pending
+            .where((item) => item.localId != localId)
+            .toList(),
+        // 服务端接受即证明未回复额度未满，解除本地禁用
+        unrepliedBlocked: false,
+      ),
+    );
+    unawaited(ref.read(conversationsProvider.notifier).refresh());
+    unawaited(ref.read(unreadSummaryProvider.notifier).refresh());
+  }
+
+  /// 统一处理发送失败（文本 / 图片 / 位置共用）。
+  ///
+  /// 参数：[pending] 失败的本地行；[error] 原始异常。
+  /// 返回：[SendFeedback]；业务拒绝移除本地行，网络失败保留为可重发。
+  SendFeedback _handleSendFailure(PendingMessage pending, Object error) {
+    final apiError = asApiException(error);
+    final keepDraft = pending.kind == PendingMessageKind.text;
+    if (apiError.code == ApiErrorCode.sensitiveWord) {
+      _removePending(pending.localId);
+      return SendFeedback(keepDraft: keepDraft, error: apiError);
+    }
+    if (apiError.code == ApiErrorCode.noPermission) {
+      _removePending(pending.localId);
+      if (apiError.message.contains(_maintenanceCopy)) {
+        _update((data) => data.copyWith(maintenance: true));
+      } else if (apiError.message.contains(_unrepliedCopy)) {
+        _update((data) => data.copyWith(unrepliedBlocked: true));
+      } else if (apiError.message.contains(_imageDailyLimitCopy)) {
+        // 图片日额度：只提示，不置维护只读（R7）
+      }
+      return SendFeedback(keepDraft: keepDraft, error: apiError);
+    }
+    if (apiError.code != ApiErrorCode.networkFailure) {
+      // 其余确定性失败（参数非法等）：原文交还输入框，避免用户重打一遍
+      _removePending(pending.localId);
+      return SendFeedback(keepDraft: keepDraft, error: apiError);
+    }
+    // 网络失败/离线：保留本地行，点击重发沿用同一幂等键（R7 / R8）
+    _markPendingFailed(pending.localId);
+    return const SendFeedback(keepDraft: false);
+  }
+
+  /// 是否已有在途的上传/发送（图片与位置串行化闸门）。
+  ///
+  /// 参数：[data] 当前快照。
+  /// 返回：bool；存在 sending 状态的本地行时为 true。
+  bool _hasSending(ConversationData data) {
+    return data.pending.any(
+      (item) => item.status == PendingMessageStatus.sending,
+    );
+  }
+
+  /// 把指定本地行置为指定状态。
+  ///
+  /// 参数：[localId] 本地临时 ID；[status] 目标状态。
+  /// 返回：void。
+  void _setPendingStatus(String localId, PendingMessageStatus status) {
+    _update(
+      (data) => data.copyWith(
+        pending: [
+          for (final item in data.pending)
+            item.localId == localId ? item.copyWith(status: status) : item,
+        ],
+      ),
+    );
+  }
+
+  /// 把指定本地行标记为失败。
+  ///
+  /// 参数：[localId] 本地临时 ID。
+  /// 返回：void。
+  void _markPendingFailed(String localId) {
+    _setPendingStatus(localId, PendingMessageStatus.failed);
+  }
+
+  /// 记录图片本地行的媒体 ID（上传成功后、发送前）。
+  ///
+  /// 参数：[localId] 本地临时 ID；[mediaId] 已 commit 的媒体 ID。
+  /// 返回：void。
+  void _updatePendingMediaId(String localId, String mediaId) {
+    _update(
+      (data) => data.copyWith(
+        pending: [
+          for (final item in data.pending)
+            item.localId == localId
+                ? item.copyWith(mediaId: mediaId)
+                : item,
+        ],
+      ),
+    );
   }
 
   /// 移除一条本地行。
