@@ -173,7 +173,7 @@
 3. 源码层 grep 888888 → 人工确认全部在 kDebugMode 内
 4. flutter analyze → 0 error（见 §7.2）
 5. flutter test → 全绿
-6. flutter build apk --release（含 --dart-define 注入高德 Key）
+6. flutter build apk --release（含 --dart-define 注入高德 Key 与 WECHAT_APP_ID，见 §4.5）
 7. 产物层 strings + grep ×2 → 计数均为 0，否则 exit 1
 8. apksigner 验签 → 非 debug 指纹且与备案指纹一致，否则 exit 1
 9. 计算 APK SHA-256
@@ -186,6 +186,29 @@
 **第 1 步同样不可省**：若工作区有未提交改动，日志中记录的 commit hash 与实际打包的代码不一致，整份留证失去意义。
 
 **第 1 步的判据口径（2026-10-07 实测修订，见说明文档 §2.9 DEC-22）**：原口径「`git status` 无未提交改动」要求整仓（含未跟踪）绝对干净。实测本机工具链会在代理运行期间对 `.claude/skills/**` 做「删除再恢复」的同步 —— 既产生未跟踪条目，**也删除已跟踪文件**，三次正式出包均在运行中变脏（S1 FAIL → 产物被第 11 步删除）；只收窄未跟踪侧不够。故定为「`git status -uno -- . ':(exclude).claude'` 为空 + 构建源码面（`lib/` `android/` `ios/` `pubspec.yaml`）下无未跟踪文件」。`.claude/` 是工具管理目录、不参与编译，排除它与「日志 commit ↔ 打包代码」的对应无关；而未跟踪**源码**会被编进产物，故源码面仍单独断言，不放行该风险。
+
+### 4.5 真机 release 出包的两个必做项（2026-12-05 补）
+
+这两项的共同点是**漏掉不会让构建失败**，只在真机上表现为功能缺失，因此必须写进出口清单逐项核对。
+
+**① 必须注入 `WECHAT_APP_ID`。** 公开客户端标识为 `wx3f1a206f75cd0e1e`。漏传时包能正常构建、也能启动，但登录页固定显示「微信登录暂不可用，请稍后再试」，整包无法登录。完整 define 集合为五项：`S2S_API_BASE_URL`、`S2S_IS_RELEASE`、`AMAP_ANDROID_KEY`、`AMAP_WEBSERVICE_KEY`、`WECHAT_APP_ID`。
+
+**② 在受沙箱约束的终端（含 Trae 命令执行）里必须用非沙箱模式构建。** `assembleRelease` 过程中 Gradle 会写入 Pub 缓存下的 NDK 指纹与配置缓存（形如 `%LOCALAPPDATA%\Pub\Cache\hosted\pub.flutter-io.cn\jni-<版本>\android\.cxx\...`）。沙箱默认不允许写该路径，构建会在 `assembleRelease` 阶段直接失败；这不是代码问题，重试或改依赖都无效。
+
+PowerShell 出包命令（键值从环境变量读取，避免把 Key 写进命令历史）：
+
+```powershell
+$defines = @(
+  '--dart-define=S2S_API_BASE_URL=https://api.zhaoyazhaoapp.com',
+  '--dart-define=S2S_IS_RELEASE=true',
+  "--dart-define=AMAP_ANDROID_KEY=$env:AMAP_ANDROID_KEY",
+  "--dart-define=AMAP_WEBSERVICE_KEY=$env:AMAP_WEBSERVICE_KEY",
+  '--dart-define=WECHAT_APP_ID=wx3f1a206f75cd0e1e'
+)
+flutter build apk --release @defines
+```
+
+装到真机后的验收：登录页**不再**出现「微信登录暂不可用」；如需确认包信息，执行 `adb shell dumpsys package com.s2s.zhaoyazhao` 核对 `versionName` 与 `versionCode`。
 
 ---
 
