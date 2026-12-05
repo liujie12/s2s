@@ -30,6 +30,9 @@ enum MapSelectorPurpose {
 
   /// 发现：选半径档 + 「以此为中心搜索」，确认后回传坐标 + 半径。
   discovery,
+
+  /// 聊天：选点后确认发送位置（无半径、无门牌号）。
+  chat,
 }
 
 /// 打开地图选点页的入参。
@@ -366,6 +369,9 @@ class _MapSelectorScreenState extends ConsumerState<MapSelectorScreen> {
     if (widget.purpose == MapSelectorPurpose.discovery) {
       return _buildDiscoveryPanel(useRealMap: useRealMap);
     }
+    if (widget.purpose == MapSelectorPurpose.chat) {
+      return _buildChatPanel(useRealMap: useRealMap);
+    }
     return Container(
       width: double.infinity,
       color: const Color(AppColors.surface),
@@ -565,6 +571,65 @@ class _MapSelectorScreenState extends ConsumerState<MapSelectorScreen> {
               ),
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  /// 聊天用途的底部面板：地址核对 + 操作提示（无门牌号、无半径）。
+  ///
+  /// 参数：[useRealMap] 是否可回传选点（false 时提示地图不可用）。
+  /// 返回：面板控件。
+  Widget _buildChatPanel({required bool useRealMap}) {
+    return Container(
+      width: double.infinity,
+      color: const Color(AppColors.surface),
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.md,
+        AppSpacing.lg,
+        AppSpacing.md + MediaQuery.of(context).padding.bottom,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            useRealMap ? '拖动地图，把准星对准要发送的位置' : '地图不可用，暂时无法选点',
+            style: TextStyle(
+              fontSize: AppTypeScale.body.size,
+              color: const Color(AppColors.textSecondary),
+            ),
+          ),
+          if (useRealMap) ...[
+            const SizedBox(height: AppSpacing.xs),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.location_on_outlined,
+                  size: 18,
+                  color: Color(AppColors.primary),
+                ),
+                const SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Text(
+                    _resolvingAddress
+                        ? '正在获取位置信息…'
+                        : (_addressLabel.isEmpty
+                              ? '暂时无法获取位置名称'
+                              : _addressLabel),
+                    style: TextStyle(
+                      fontSize: AppTypeScale.body.size,
+                      fontWeight: FontWeight.w600,
+                      color: _addressLabel.isEmpty && !_resolvingAddress
+                          ? const Color(AppColors.textSecondary)
+                          : const Color(AppColors.textPrimary),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ],
         ],
       ),
     );

@@ -519,11 +519,7 @@ class _ConversationScreenState extends ConsumerState<ConversationScreen> {
   ///
   /// 返回：[Future<void>]；用户取消选择时为空操作。
   Future<void> _openLocationPicker() async {
-    final location = await Navigator.of(context).push<LocationPayload>(
-      MaterialPageRoute<LocationPayload>(
-        builder: (_) => const LocationPickerScreen(),
-      ),
-    );
+    final location = await showLocationPickerSheet(context);
     if (location == null || !mounted) return;
     final feedback = await ref
         .read(conversationProvider(widget.conversationId).notifier)

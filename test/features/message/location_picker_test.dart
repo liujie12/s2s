@@ -45,7 +45,7 @@ class _FakePermission extends LocationPermissionNotifier {
   Future<void> requestPermission() async {}
 }
 
-/// 打开位置选择页并等待返回。
+/// 打开位置选择弹层并等待返回。
 ///
 /// 参数：[tester] 测试器；[overrides] 覆盖项；[onResult] 接收返回载荷。
 /// 返回：[Future<void>]。
@@ -63,12 +63,7 @@ Future<void> _openPicker(
             body: Center(
               child: ElevatedButton(
                 onPressed: () async {
-                  final result = await Navigator.of(context)
-                      .push<LocationPayload>(
-                        MaterialPageRoute<LocationPayload>(
-                          builder: (_) => const LocationPickerScreen(),
-                        ),
-                      );
+                  final result = await showLocationPickerSheet(context);
                   onResult(result);
                 },
                 child: const Text('open'),
@@ -191,5 +186,45 @@ void main() {
 
     expect(result, isNull);
     expect(find.textContaining('未获得定位权限'), findsOneWidget);
+  });
+
+  testWidgets('重新定位：只刷新当前定位文案，不关闭弹层', (tester) async {
+    LocationPayload? result;
+    await _openPicker(
+      tester,
+      overrides: <Override>[
+        locationPermissionProvider.overrideWith(
+          () => _FakePermission(LocationPermissionPhase.granted),
+        ),
+        highAccuracyLocatorProvider.overrideWithValue(
+          const _FakeLocator(LocationFix(lat: 30.2, lng: 120.1, accuracy: 5)),
+        ),
+        reverseGeocodeFnProvider.overrideWithValue(
+          ({required lat, required lng, onDegraded}) async => '杭州市西湖区',
+        ),
+      ],
+      onResult: (value) => result = value,
+    );
+
+    expect(find.text('尚未获取当前位置'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey<String>('location-relocate')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('杭州市西湖区'), findsOneWidget);
+    expect(result, isNull);
+  });
+
+  testWidgets('与发现页同款：标题「选择位置」+ 地图选点入口', (tester) async {
+    await _openPicker(
+      tester,
+      overrides: <Override>[],
+      onResult: (_) {},
+    );
+
+    expect(find.text('选择位置'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey<String>('location-map-pick')),
+      findsOneWidget,
+    );
   });
 }
