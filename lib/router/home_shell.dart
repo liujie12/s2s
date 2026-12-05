@@ -233,7 +233,7 @@ class HomeNavBar extends StatelessWidget {
               ),
               _PublishTab(onTap: onPublish),
               _TabItem(
-                label: '消息',
+                label: '聊天',
                 iconBuilder: (color) => MessageBubbleIcon(color: color),
                 selected: selectedIndex == HomeBranch.messages,
                 badgeLabel: unreadBadgeLabel(unreadTotal),
