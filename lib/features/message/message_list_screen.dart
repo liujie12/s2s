@@ -1,6 +1,6 @@
 /// 消息 Tab 首页（PRD §8.3.4 `message-center`；计划 U11 基线 + U12 完善）。
 ///
-/// 结构对齐设计稿 `02 · 消息列表`：导航「消息」→ 服务号置顶行 → 会话行列表。
+/// 结构对齐设计稿 `02 · 消息列表`：导航「聊天」→ 服务号置顶行 → 会话行列表。
 /// 未读**只挂 8px 红点**，条数只在服务号行与底部 Tab 出现（R9）；数值一律来自
 /// [unreadSummaryProvider]，本页不做二次求和（KTD14）。
 ///
@@ -146,7 +146,7 @@ class _MessageListScreenState extends ConsumerState<MessageListScreen> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         title: Text(
-          '消息',
+          '聊天',
           style: TextStyle(
             fontSize: AppTypeScale.h3.size,
             fontWeight: FontWeight.w600,
