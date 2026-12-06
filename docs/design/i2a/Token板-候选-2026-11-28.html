@@ -8,6 +8,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 :root{
   --primary:#0B7C8C;--primary-dark:#075E6B;--primary-light:#E6F6F8;
+  --tint-1:#D3EEF1;--tint-2:#A7DDE3;--tint-3:#62BFCC;
   --accent:#B4531A;--text:#1F2937;--text-2:#6B7280;--text-3:#9CA3AF;
   --border:#E5E7EB;--bg:#F8FAFC;--surface:#FFFFFF;--error:#EF4444;
   --font:"Inter","HarmonyOS Sans SC","PingFang SC","Source Han Sans SC","Noto Sans SC","Microsoft YaHei",sans-serif;
@@ -42,10 +43,10 @@ th{font-weight:600;color:var(--text-2)}
 <div class="board">
 
   <section class="frame">
-    <span class="tag">I2A · 候选 v0.2 · 未锁真源</span>
+    <span class="tag">I2A · v0.3 · 已锁真源 · 2026-12-06 色面补档</span>
     <h1 class="title">视觉基座 Token 板</h1>
-    <p class="body">依据 U-20：7 档字阶、字重 ≤4、行高与间距落 4px 基线、字体栈显式含中文回退、主色面积分档、card / float 两档光影。字阶采用设计能力库 J34 的七档取值。本板为设计候选，评审通过前不改 <span class="strong">code.js</span> 与 Dart 真源。</p>
-    <p class="note">未签字前不得进入编码（plan §0 硬规则 1）。</p>
+    <p class="body">依据 U-20：7 档字阶、字重 ≤4、行高与间距落 4px 基线、字体栈显式含中文回退、主色面积分档、card / float 两档光影。字阶采用设计能力库 J34 的七档取值。v0.3 已把三档中间青（primary-tint-1/2/3）落入 <span class="strong">code.js</span> 真源、Dart 常量与 PRD §1.4.2，其余取值仍以真源为准。</p>
+    <p class="note">色面落码前必须按 J27 截图复测，单屏不足 8% 不得签字。</p>
   </section>
 
   <section class="frame">
@@ -108,13 +109,20 @@ th{font-weight:600;color:var(--text-2)}
       <tr><td>text-secondary / background</td><td>4.62</td><td>通过</td></tr>
       <tr><td>surface / primary</td><td>4.91</td><td>通过</td></tr>
       <tr><td>surface / primary-dark</td><td>7.44</td><td>通过</td></tr>
+      <tr><td>text-primary / primary-tint-1</td><td>12.07</td><td>通过</td></tr>
+      <tr><td>text-primary / primary-tint-2</td><td>9.85</td><td>通过</td></tr>
+      <tr><td>primary-dark / primary-tint-3</td><td>3.49</td><td>弃用</td></tr>
       <tr><td>text-placeholder / surface</td><td>2.54</td><td>弃用</td></tr>
     </table>
     <p class="meta">占位文案改用 text-secondary（4.83 / 4.62）；text-placeholder 仅保留为禁用态且不承载信息，不再用于输入提示。</p>
+    <p class="meta">色面补档（2026-12-06）：J27 实测本产品 5 屏高饱和色面积 0.3%–2.4%，低于 8% 下限。新增三档中间青后，色面只落在图幅条 / 分类图位 / 主 CTA / 信息牌四个固定位；三档均不承载白字，tint-3 只作图形与进度条。</p>
     <div class="swatches">
       <span class="sw" style="background:#0B7C8C;color:#FFFFFF">primary</span>
       <span class="sw" style="background:#075E6B;color:#FFFFFF">dark</span>
       <span class="sw" style="background:#E6F6F8;color:#1F2937">light</span>
+      <span class="sw" style="background:#D3EEF1;color:#1F2937">tint-1</span>
+      <span class="sw" style="background:#A7DDE3;color:#1F2937">tint-2</span>
+      <span class="sw" style="background:#62BFCC;color:#1F2937">tint-3</span>
       <span class="sw" style="background:#1F2937;color:#FFFFFF">text</span>
       <span class="sw" style="background:#6B7280;color:#FFFFFF">text-2</span>
       <span class="sw" style="background:#E5E7EB;color:#1F2937">border</span>

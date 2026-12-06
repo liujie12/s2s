@@ -209,7 +209,8 @@ void main() {
 
     expect(find.text('用户0845'), findsOneWidget);
     expect(find.text('3 在架'), findsOneWidget);
-    expect(find.text('2'), findsOneWidget);
+    // 收藏数 2 同时出现在资料头数字胶囊与「我的收藏」入口右值（P2 方向 C）。
+    expect(find.text('2'), findsNWidgets(2));
     expect(find.text('0 未读'), findsOneWidget);
     expect(find.text('退出登录'), findsOneWidget);
     expect(find.text('未登录'), findsNothing);

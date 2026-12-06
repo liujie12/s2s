@@ -138,20 +138,23 @@ class _MessageListScreenState extends ConsumerState<MessageListScreen> {
 
     return Scaffold(
       backgroundColor: Color(AppColors.background),
+      // 色面头（2026-12-06 P2 方向 C）：88dp tint-1 + 4dp 深青压边。
+      // 原 48dp 白 AppBar 只承担标题，整页高饱和色面积 0.4%；改为浅青头部后
+      // 约 10.9%，且深色只留在压边与徽章上，避免 P1 那种整块深底。
       appBar: AppBar(
-        toolbarHeight: 48,
-        backgroundColor: Color(AppColors.surface),
+        toolbarHeight: 88,
+        backgroundColor: Color(AppColors.primaryTint1),
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: true,
         automaticallyImplyLeading: false,
-        title: Text(
-          '聊天',
-          style: TextStyle(
-            fontSize: AppTypeScale.h3.size,
-            fontWeight: FontWeight.w600,
-            color: Color(AppColors.textPrimary),
-          ),
+        centerTitle: false,
+        titleSpacing: AppSpacing.lg,
+        title: _MessageHeader(
+          unread: unread?.conversationUnread ?? 0,
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(4),
+          child: Container(height: 4, color: Color(AppColors.primaryDark)),
         ),
       ),
       body: Column(
@@ -373,7 +376,11 @@ class _ConversationRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _Avatar(url: item.peerAvatarUrl, nickname: item.peerNickname),
+          _Avatar(
+            url: item.peerAvatarUrl,
+            nickname: item.peerNickname,
+            unread: item.unread,
+          ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
@@ -461,14 +468,22 @@ class _ConversationRow extends StatelessWidget {
 class _Avatar extends StatelessWidget {
   /// 构造头像。
   ///
-  /// 参数：[url] 头像 URL（可空）；[nickname] 昵称（取首字做占位）。
-  const _Avatar({required this.url, required this.nickname});
+  /// 参数：[url] 头像 URL（可空）；[nickname] 昵称（取首字做占位）；
+  ///   [unread] 是否有未读（未读头像用 tint-2，已读用 tint-1）。
+  const _Avatar({
+    required this.url,
+    required this.nickname,
+    this.unread = false,
+  });
 
   /// 头像 URL。
   final String? url;
 
   /// 昵称。
   final String nickname;
+
+  /// 是否未读（决定浅底档位）。
+  final bool unread;
 
   @override
   Widget build(BuildContext context) {
@@ -478,7 +493,9 @@ class _Avatar extends StatelessWidget {
       height: 44,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: Color(AppColors.primaryLight),
+        color: Color(
+          unread ? AppColors.primaryTint2 : AppColors.primaryLight,
+        ),
         shape: BoxShape.circle,
       ),
       alignment: Alignment.center,
@@ -740,6 +757,77 @@ class _PostThumb extends StatelessWidget {
                     color: Color(AppColors.textPlaceholder),
                   ),
                 ),
+    );
+  }
+}
+
+/// 消息页色面头（2026-12-06 P2 方向 C）。
+///
+/// 88dp `primaryTint1` 底 + 右侧未读徽章 + 一行状态摘要；0 未读时徽章隐藏、
+/// 摘要改「暂无未读」。底部 4dp 压边由 [AppBar.bottom] 提供，不随数据消失。
+class _MessageHeader extends StatelessWidget {
+  /// 构造色面头。
+  ///
+  /// 参数：[unread] 会话未读条数（不含服务号通知未读）。
+  const _MessageHeader({required this.unread});
+
+  /// 会话未读条数。
+  final int unread;
+
+  @override
+  Widget build(BuildContext context) {
+    final badge = unreadBadgeLabel(unread);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Text(
+              '聊天',
+              style: TextStyle(
+                fontSize: AppTypeScale.h3.size,
+                fontWeight: FontWeight.w600,
+                // tint-1 上正文 12.05:1。
+                color: Color(AppColors.textPrimary),
+              ),
+            ),
+            const Spacer(),
+            if (badge != null)
+              Container(
+                constraints: const BoxConstraints(minWidth: 24),
+                height: 24,
+                padding: const EdgeInsets.symmetric(horizontal: 7),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Color(AppColors.primaryDark),
+                  borderRadius: BorderRadius.circular(AppRadius.full),
+                ),
+                child: Text(
+                  badge,
+                  style: TextStyle(
+                    fontSize: AppTypeScale.caption.size,
+                    fontWeight: FontWeight.w600,
+                    // 深青底白字 7.44:1。
+                    color: Color(AppColors.surface),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          unread > 0 ? '$unread 条未读会话' : '暂无未读',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: AppTypeScale.caption.size,
+            // 摘要不用次级灰（对 tint-1 仅 3.97:1），统一 primaryDark 6.1:1。
+            color: Color(AppColors.primaryDark),
+          ),
+        ),
+      ],
     );
   }
 }

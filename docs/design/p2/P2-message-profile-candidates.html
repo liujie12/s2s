@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>P2 设计候选 · 消息 × 我的</title>
+<style>
+  :root{
+    --dark:#075E6B; --primary:#0B7C8C;
+    --tint1:#D3EEF1; --tint2:#A7DDE3; --tint3:#62BFCC;
+    --text:#1F2937; --sub:#6B7280; --border:#E5E7EB;
+    --bg:#F1F5F9; --surface:#fff; --accent:#B4531A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;color:var(--text);padding:40px 32px 64px}
+  .board-head{max-width:1320px;margin:0 auto 28px}
+  .board-head h1{font-size:22px;letter-spacing:.2px}
+  .board-head p{margin-top:6px;font-size:13px;color:var(--sub);line-height:1.7}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--sub)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .grid{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(3,390px);gap:28px 32px;justify-content:center}
+  .col-head{grid-column:span 3;display:flex;align-items:baseline;gap:12px;margin-top:18px}
+  .col-head h2{font-size:16px}
+  .col-head span{font-size:12px;color:var(--sub)}
+  .phone{width:390px;height:844px;background:var(--surface);border-radius:26px;overflow:hidden;box-shadow:0 12px 32px rgba(15,23,42,.14);display:flex;flex-direction:column;position:relative}
+  .cap{margin-top:10px;font-size:12px;color:var(--sub);line-height:1.65}
+  .cap b{color:var(--text);font-weight:600}
+  .statusbar{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:11px;font-weight:600;color:var(--text)}
+  .statusbar.on-color{color:var(--dark)}
+  .appbar{height:48px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;background:var(--surface)}
+  .appbar.left{justify-content:flex-start;padding:0 16px}
+
+  /* ---- 消息：A 浅青大面 ---- */
+  .msg-head-a{height:96px;background:var(--tint2);padding:10px 16px 0;display:flex;flex-direction:column;gap:6px}
+  .msg-head-a .row{display:flex;align-items:baseline;justify-content:space-between}
+  .msg-head-a .t{font-size:19px;font-weight:700;color:var(--dark)}
+  .msg-head-a .s{font-size:11px;color:var(--dark);opacity:.78}
+  .avrow{display:flex;gap:8px;align-items:center}
+  .av{width:30px;height:30px;border-radius:50%;background:rgba(7,94,107,.14);color:var(--dark);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border:2px solid rgba(255,255,255,.7)}
+  .av.sq{border-radius:9px}
+
+  /* ---- 消息：B 图形承担 ---- */
+  .banner{margin:12px 16px;height:120px;border-radius:16px;background:var(--tint1);display:flex;align-items:center;gap:16px;padding:0 18px}
+  .banner .ring{width:72px;height:72px;border-radius:50%;background:var(--tint3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:24px}
+  .banner .bt{font-size:14px;font-weight:600}
+  .banner .bs{font-size:11px;color:var(--sub);margin-top:4px;line-height:1.5}
+
+  /* ---- 消息：C 混合 ---- */
+  .msg-head-c{height:88px;background:var(--tint1);padding:12px 16px 0;display:flex;flex-direction:column;gap:8px;border-bottom:4px solid var(--dark)}
+  .msg-head-c .row{display:flex;align-items:center;justify-content:space-between}
+  .msg-head-c .t{font-size:19px;font-weight:700;color:var(--text)}
+  .badge{min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--dark);color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center}
+  .msg-head-c .s{font-size:11px;color:var(--sub)}
+
+  /* 列表通用 */
+  .list{padding:4px 0;background:var(--surface);flex:1}
+  .svc{height:64px;margin:8px 16px 4px;border-radius:14px;background:var(--tint1);display:flex;align-items:center;gap:12px;padding:0 14px}
+  .svc .ico{width:36px;height:36px;border-radius:10px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .svc .n{font-size:13px;font-weight:600}
+  .svc .m{font-size:11px;color:var(--sub);margin-top:3px}
+  .svc .cnt{margin-left:auto;font-size:11px;color:#fff;background:var(--dark);border-radius:10px;padding:2px 8px}
+  .conv{height:68px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid var(--border)}
+  .conv .a{width:44px;height:44px;border-radius:50%;background:var(--tint1);color:var(--dark);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex:none}
+  .conv .a.unread{background:var(--tint2)}
+  .conv .mid{flex:1;min-width:0}
+  .conv .n{font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+  .dot{width:8px;height:8px;border-radius:50%;background:#EF4444;display:inline-block}
+  .conv .m{font-size:11px;color:var(--sub);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .conv .time{font-size:10px;color:var(--sub);align-self:flex-start;margin-top:18px}
+  .tabbar{height:64px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;font-size:10px;color:var(--sub);background:var(--surface)}
+  .tabbar .on{color:var(--primary);font-weight:600}
+  .tabbar div{display:flex;flex-direction:column;align-items:center;gap:4px}
+  .tabbar .g{width:22px;height:22px;border-radius:7px;background:var(--border)}
+  .tabbar .on .g{background:var(--tint2)}
+
+  /* ---- 我的 ---- */
+  .prof-a{height:184px;background:var(--tint1);padding:18px 20px 0}
+  .prof-a .who{display:flex;align-items:center;gap:14px}
+  .bigav{width:64px;height:64px;border-radius:50%;background:var(--tint3);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:600;border:3px solid rgba(255,255,255,.8);flex:none}
+  .who .nm{font-size:18px;font-weight:700}
+  .who .sub{font-size:11px;color:var(--sub);margin-top:5px}
+  .chip{display:inline-block;margin-left:6px;font-size:10px;padding:2px 7px;border-radius:8px;background:var(--dark);color:#fff;vertical-align:1px}
+  .stats{display:flex;gap:10px;margin-top:18px}
+  .stat{flex:1;background:rgba(255,255,255,.62);border-radius:14px;padding:10px 0;text-align:center}
+  .stat b{font-size:19px;color:var(--dark)}
+  .stat span{display:block;font-size:10px;color:var(--sub);margin-top:2px}
+
+  .prof-b{padding:16px 16px 0}
+  .prof-b .who{display:flex;align-items:center;gap:14px}
+  .ring3{width:78px;height:78px;border-radius:50%;padding:4px;background:var(--tint3);flex:none}
+  .ring3 .in{width:100%;height:100%;border-radius:50%;background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:var(--dark)}
+  .prog{margin:16px 0;height:120px;border-radius:16px;background:var(--tint2);padding:16px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+  .prog .pt{font-size:13px;font-weight:600;color:var(--dark)}
+  .prog .pv{font-size:30px;font-weight:700;color:var(--dark)}
+  .prog .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.6)}
+  .prog .bar i{display:block;height:8px;width:80%;border-radius:4px;background:var(--dark)}
+  .tiles{display:flex;gap:10px}
+  .tile{flex:1;height:56px;border-radius:12px;background:var(--tint1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .tile b{font-size:15px;color:var(--dark)}
+  .tile span{font-size:10px;color:var(--sub)}
+
+  .prof-c{height:150px;background:var(--tint1);padding:16px 20px 0;border-bottom:4px solid var(--dark)}
+  .prof-c .who{display:flex;align-items:center;gap:14px}
+  .prof-c .bigav{background:var(--tint2);color:var(--dark);border:3px solid #fff}
+  .pills{display:flex;gap:8px;margin-top:14px}
+  .pill{flex:1;height:40px;border-radius:12px;background:var(--tint2);display:flex;align-items:center;justify-content:center;gap:6px;font-size:11px;color:var(--dark)}
+  .pill b{font-size:15px}
+
+  .entries{margin:12px 16px;border-radius:14px;background:var(--surface);overflow:hidden;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+  .entry{height:52px;display:flex;align-items:center;padding:0 14px;font-size:13px;border-bottom:1px solid var(--border)}
+  .entry:last-child{border-bottom:0}
+  .entry .r{margin-left:auto;color:var(--sub);font-size:12px}
+  .entry .arw{color:#9CA3AF;margin-left:6px}
+  .signout{margin:14px 16px;text-align:center;font-size:13px;color:#B91C1C}
+</style>
+</head>
+<body>
+<div class="board-head">
+  <h1>P2 设计候选 · 消息 × 我的</h1>
+  <p>目标：把 0.4% / 0.3% 的高饱和色面积补到 8% 以上，同时避开 P1 被否掉的“大面积深青”。三方向同一套 token，只改色面角色。帧尺寸 390×844（与真机逻辑尺寸一致）。</p>
+  <div class="legend">
+    <span><i style="background:#075E6B"></i>primaryDark #075E6B</span>
+    <span><i style="background:#0B7C8C"></i>primary #0B7C8C</span>
+    <span><i style="background:#A7DDE3"></i>tint-2 #A7DDE3</span>
+    <span><i style="background:#D3EEF1"></i>tint-1 #D3EEF1</span>
+    <span><i style="background:#62BFCC"></i>tint-3 #62BFCC（只做图形）</span>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="col-head"><h2>消息</h2><span>现状 0.4%，目标 ≥8%，上限 24%</span></div>
+
+  <!-- 消息 A -->
+  <div>
+    <div class="phone">
+      <div class="statusbar on-color"><span>9:41</span><span>5G ▮▮▮</span></div>
+      <div class="msg-head-a">
+        <div class="row"><div class="t">聊天</div><div class="s">3 条未读</div></div>
+        <div class="avrow">
+          <span class="av">张</span><span class="av">李</span><span class="av">王</span>
+          <span style="font-size:11px;color:#075E6B;opacity:.72">最近联系人</span>
+        </div>
+      </div>
+      <div class="list">
+        <div class="svc"><div class="ico">服</div><div><div class="n">服务号</div><div class="m">你有 3 条新通知</div></div><div class="cnt">3</div></div>
+        <div class="conv"><div class="a unread">张</div><div class="mid"><div class="n">张先生 <span class="dot"></span></div><div class="m">房子还在，明天可以看</div></div><div class="time">09:32</div></div>
+        <div class="conv"><div class="a">李</div><div class="mid"><div class="n">李女士</div><div class="m">价格能再谈谈吗</div></div><div class="time">昨天</div></div>
+        <div class="conv"><div class="a">王</div><div class="mid"><div class="n">王师傅</div><div class="m">好的，到了联系你</div></div><div class="time">周一</div></div>
+      </div>
+      <div class="tabbar"><div><div class="g"></div>丫圈</div><div><div class="g"></div>发布</div><div class="on"><div class="g"></div>聊天</div><div><div class="g"></div>我的</div></div>
+    </div>
+    <div class="cap"><b>A 浅青大面</b> · 页头 96dp tint-2（≈11.4%），深青字 4.99:1；未读头像同步升 tint-2。色感明确，但整块偏平。</div>
+  </div>
+
+  <!-- 消息 B -->
+  <div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+      <div class="appbar">聊天</div>
+      <div class="banner">
+        <div class="ring">3</div>
+        <div><div class="bt">本周 3 条新消息</div><div class="bs">2 位联系人回复了你<br>点击查看未读会话</div></div>
+      </div>
+      <div class="list">
+        <div class="conv"><div class="a unread">张</div><div class="mid"><div class="n">张先生 <span class="dot"></span></div><div class="m">房子还在，明天可以看</div></div><div class="time">09:32</div></div>
+        <div class="conv"><div class="a">李</div><div class="mid"><div class="n">李女士</div><div class="m">价格能再谈谈吗</div></div><div class="time">昨天</div></div>
+        <div class="conv"><div class="a">王</div><div class="mid"><div class="n">王师傅</div><div class="m">好的，到了联系你</div></div><div class="time">周一</div></div>
+      </div>
+      <div class="tabbar"><div><div class="g"></div>丫圈</div><div><div class="g"></div>发布</div><div class="on"><div class="g"></div>聊天</div><div><div class="g"></div>我的</div></div>
+    </div>
+    <div class="cap"><b>B 图形承担</b> · 白底不动，加 120dp 未读卡（≈13%）+ 72dp tint-3 圆。色面集中在“信息”本身，页头仍轻。</div>
+  </div>
+
+  <!-- 消息 C -->
+  <div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+      <div class="msg-head-c">
+        <div class="row"><div class="t">聊天</div><div class="badge">3</div></div>
+        <div class="s">张先生、李女士等 2 人回复了你</div>
+      </div>
+      <div class="list">
+        <div class="svc"><div class="ico">服</div><div><div class="n">服务号</div><div class="m">你有 3 条新通知</div></div><div class="cnt">3</div></div>
+        <div class="conv"><div class="a unread">张</div><div class="mid"><div class="n">张先生 <span class="dot"></span></div><div class="m">房子还在，明天可以看</div></div><div class="time">09:32</div></div>
+        <div class="conv"><div class="a">李</div><div class="mid"><div class="n">李女士</div><div class="m">价格能再谈谈吗</div></div><div class="time">昨天</div></div>
+        <div class="conv"><div class="a">王</div><div class="mid"><div class="n">王师傅</div><div class="m">好的，到了联系你</div></div><div class="time">周一</div></div>
+      </div>
+      <div class="tabbar"><div><div class="g"></div>丫圈</div><div><div class="g"></div>发布</div><div class="on"><div class="g"></div>聊天</div><div><div class="g"></div>我的</div></div>
+    </div>
+    <div class="cap"><b>C 混合（推荐）</b> · 88dp tint-1 页头（≈10.4%）+ 4dp 深青压边 + 深青未读徽章。大面积浅、锚点深，既不出大白屏也不压人。</div>
+  </div>
+
+  <div class="col-head"><h2>我的</h2><span>现状 0.3%，目标 ≥8%，上限 24%</span></div>
+
+  <!-- 我的 A -->
+  <div>
+    <div class="phone">
+      <div class="statusbar on-color"><span>9:41</span><span>5G ▮▮▮</span></div>
+      <div class="prof-a">
+        <div class="who"><div class="bigav">J</div><div><div class="nm">jack <span class="chip">已实名</span></div><div class="sub">138****8000 · 合肥</div></div></div>
+        <div class="stats">
+          <div class="stat"><b>0</b><span>在架发布</span></div>
+          <div class="stat"><b>1</b><span>收藏</span></div>
+          <div class="stat"><b>0</b><span>未读通知</span></div>
+        </div>
+      </div>
+      <div class="entries">
+        <div class="entry">我的发布<span class="r">0 在架</span><span class="arw">›</span></div>
+        <div class="entry">我的收藏<span class="r">1</span><span class="arw">›</span></div>
+        <div class="entry">通知中心<span class="r">0 未读</span><span class="arw">›</span></div>
+        <div class="entry">信任与认证<span class="r" style="color:#B45309">去完善</span><span class="arw">›</span></div>
+        <div class="entry">设置<span class="r"></span><span class="arw">›</span></div>
+      </div>
+      <div class="signout">退出登录</div>
+    </div>
+    <div class="cap"><b>A 浅青大面</b> · 资料头 184dp tint-1（≈21.8%），贴近 J28 24% 上限；三个数字放白卡里保证可读。</div>
+  </div>
+
+  <!-- 我的 B -->
+  <div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+      <div class="appbar">我的</div>
+      <div class="prof-b">
+        <div class="who"><div class="ring3"><div class="in">J</div></div><div><div class="nm">jack</div><div class="sub">138****8000 · 合肥</div></div></div>
+        <div class="prog"><div class="pt">资料完成度</div><div class="pv">80%</div><div class="bar"><i></i></div></div>
+        <div class="tiles">
+          <div class="tile"><b>0</b><span>在架</span></div>
+          <div class="tile"><b>1</b><span>收藏</span></div>
+          <div class="tile"><b>0</b><span>未读</span></div>
+        </div>
+      </div>
+      <div class="entries">
+        <div class="entry">我的发布<span class="r">0 在架</span><span class="arw">›</span></div>
+        <div class="entry">我的收藏<span class="r">1</span><span class="arw">›</span></div>
+        <div class="entry">通知中心<span class="r">0 未读</span><span class="arw">›</span></div>
+        <div class="entry">信任与认证<span class="r" style="color:#B45309">去完善</span><span class="arw">›</span></div>
+        <div class="entry">设置<span class="r"></span><span class="arw">›</span></div>
+      </div>
+      <div class="signout">退出登录</div>
+    </div>
+    <div class="cap"><b>B 图形承担</b> · 完成度卡 120dp tint-2（≈13%）+ 头像环 tint-3 + 三个 tint-1 数字块；白底为主，色在“数据”上。</div>
+  </div>
+
+  <!-- 我的 C -->
+  <div>
+    <div class="phone">
+      <div class="statusbar"><span>9:41</span><span>5G ▮▮▮</span></div>
+      <div class="prof-c">
+        <div class="who"><div class="bigav">J</div><div><div class="nm">jack <span class="chip">已实名</span></div><div class="sub">138****8000 · 合肥</div></div></div>
+        <div class="pills">
+          <div class="pill"><b>0</b>在架</div>
+          <div class="pill"><b>1</b>收藏</div>
+          <div class="pill"><b>0</b>未读</div>
+        </div>
+      </div>
+      <div class="entries">
+        <div class="entry">我的发布<span class="r">0 在架</span><span class="arw">›</span></div>
+        <div class="entry">我的收藏<span class="r">1</span><span class="arw">›</span></div>
+        <div class="entry">通知中心<span class="r">0 未读</span><span class="arw">›</span></div>
+        <div class="entry">信任与认证<span class="r" style="color:#B45309">去完善</span><span class="arw">›</span></div>
+        <div class="entry">设置<span class="r"></span><span class="arw">›</span></div>
+      </div>
+      <div class="signout">退出登录</div>
+    </div>
+    <div class="cap"><b>C 混合（推荐）</b> · 资料头 150dp tint-1（≈17.8%）+ 4dp 深青压边 + tint-2 数字胶囊；比 A 轻、比 B 稳。</div>
+  </div>
+</div>
+</body>
+</html>

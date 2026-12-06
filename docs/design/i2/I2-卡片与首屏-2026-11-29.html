@@ -6,6 +6,7 @@
 <style>
   :root{
     --primary:#0B7C8C; --primary-dark:#075E6B; --primary-light:#E6F6F8;
+    --tint-1:#D3EEF1; --tint-2:#A7DDE3; --tint-3:#62BFCC;
     --accent:#B4531A; --danger:#DC2626;
     --text-1:#1F2937; --text-2:#6B7280; --border:#E5E7EB;
     --surface:#FFFFFF; --bg:#F8FAFC;
@@ -29,6 +30,10 @@
   .appbar .t{font-size:17px;font-weight:600}
   .appbar .sub{font-size:12px;color:var(--text-2)}
   .filters{display:flex;gap:8px;padding:8px 16px;background:var(--surface);border-bottom:1px solid var(--border);overflow:hidden}
+  /* 结果图幅条（2026-12-06 色面补档）：J27 的常驻色面位 —— 深青底 + 白字
+     72px = 8.5%（390×844），在 360×800 真机上为 9.0%，给 8% 门槛留余量 */
+  .sheetbar{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--primary-dark);color:#fff;font-size:13px;font-weight:600}
+  .sheetbar .s{font-size:11px;font-weight:400;opacity:.86}
   .chip{font-size:12px;padding:0 12px;height:44px;display:inline-flex;align-items:center;border-radius:24px;border:1px solid var(--border);color:var(--text-2);white-space:nowrap}
   .chip.on{background:var(--primary-light);border-color:var(--primary);color:var(--primary-dark);font-weight:600}
   .list{padding:8px 0 64px}
@@ -37,8 +42,10 @@
   .cover{position:relative;height:201px;background:#EEF2F6}
   .cover img{display:block;width:100%;height:201px;object-fit:cover}
   .cover .flag{position:absolute;left:8px;top:8px;font-size:11px;line-height:16px;padding:0 8px;border-radius:8px;background:rgba(31,41,55,.72);color:#fff}
-  /* C-1 无图头图：主色浅底 + 4px 主色顶边 + 56px 类目字形 + 12px 文案 */
-  .vhead{height:201px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--primary-light);border-top:4px solid var(--primary);color:var(--primary-dark)}
+  /* C-1 无图头图：primary-tint-2 底 + 4px 主色顶边 + 56px 类目字形 + 12px 文案
+     2026-12-06 色面补档：原 #E6F6F8（饱和 7.3%）近白，铺满图位仍然判「素」，
+     改为 tint-2（#A7DDE3，饱和 26.4%），文字用 text-primary / primary-dark */
+  .vhead{height:201px;display:flex;align-items:center;justify-content:center;gap:12px;background:var(--tint-2);border-top:4px solid var(--primary);color:var(--primary-dark)}
   .glyph{display:block;width:56px;height:56px;fill:currentColor}
   .vhead .lab{font-size:12px;line-height:16px;font-weight:600}
   .cbody{display:flex;gap:12px;padding:12px 16px 16px}
@@ -95,7 +102,7 @@
   <symbol id="g-car" viewBox="0 0 256 256"><path fill="currentColor" d="M240 104h-10.8l-27.78-62.5A16 16 0 0 0 186.8 32H69.2a16 16 0 0 0-14.62 9.5L26.8 104H16a8 8 0 0 0 0 16h8v80a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-8h96v8a16 16 0 0 0 16 16h24a16 16 0 0 0 16-16v-80h8a8 8 0 0 0 0-16m-195.69 0L69.2 48h117.6l24.89 56Z"/></symbol>
 </svg>
 <h1>I2 · 卡片与首屏节奏 · D1 设计稿</h1>
-<div class="lead">390×844 · 演示数据（非真实供给）· 图位 358×201（16:9，J38）· elevation/card = 0 2 8 rgba(31,41,55,.04)</div>
+<div class="lead">390×844 · 演示数据（非真实供给）· 图位 358×201（16:9，J38）· elevation/card = 0 2 8 rgba(31,41,55,.04) · 2026-12-06 色面补档（图幅条 72px + 无图头图 tint-2）</div>
 
 <div class="board">
 
@@ -104,10 +111,11 @@
     <div class="frame">
       <div class="banner">演示数据 · 非真实供给</div>
       <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
-      <div class="appbar"><span class="t">附近</span><span class="sub">5km · 32 条</span><span class="sub" style="margin-left:auto;color:var(--primary)">地图</span></div>
+      <div class="appbar"><span class="t">附近</span><span class="sub" style="margin-left:auto;color:var(--primary)">地图</span></div>
       <div class="filters">
         <span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span><span class="chip">二手</span>
       </div>
+      <div class="sheetbar"><span>5km 内 · 32 条结果</span><span class="s">距离 · 最新</span></div>
       <div class="list">
         <div class="card">
           <div class="cover"><img alt="示意图" src="../i0/photos/house-living.jpg"><span class="flag">示意</span></div>
@@ -158,8 +166,9 @@
     <div class="frame">
       <div class="banner">演示数据 · 非真实供给</div>
       <div class="status"><span>9:41</span><span>5G ▮▮▮ 100%</span></div>
-      <div class="appbar"><span class="t">附近</span><span class="sub">5km · 32 条</span></div>
+      <div class="appbar"><span class="t">附近</span></div>
       <div class="filters"><span class="chip on">全部</span><span class="chip">房屋</span><span class="chip">服务</span><span class="chip">二手</span></div>
+      <div class="sheetbar"><span>5km 内 · 32 条结果</span><span class="s">距离 · 最新</span></div>
       <div class="list">
         <div class="card">
           <div class="vhead"><svg class="glyph" aria-hidden="true"><use href="#g-work"/></svg><span class="lab">待补封面</span></div>
@@ -386,7 +395,8 @@
     <tr><td>图位尺寸</td><td>358 × 201（16:9，卡宽 358 = 390 − 16×2），通栏、上圆角 16、下缘与卡体相接</td><td>J38 / C-2</td></tr>
     <tr><td>原始比例容忍</td><td>任意比例 → <code>object-fit: cover</code> 居中裁切；极端 1:3 竖图保留中心 60% 安全区；3:1 横图不拉伸不留白</td><td>J38</td></tr>
     <tr><td>有图态</td><td>真实缩略图（I3 接入签名 URL），角标「示意 / 缓存」贴左上 8px</td><td>C-2 / I3</td></tr>
-    <tr><td>无图态</td><td>同尺寸 201：主色浅底 + 4px 主色顶边 + 56px 类目字形 + 12px「待补封面」（主色深字）</td><td>C-1（尺寸见 D-1）</td></tr>
+    <tr><td>无图态</td><td>同尺寸 201：primary-tint-2 底（#A7DDE3）+ 4px primary 顶边 + 56px 类目字形 + 12px「待补封面」（primary-dark）</td><td>C-1 · 2026-12-06 色面补档</td></tr>
+    <tr><td>结果图幅条</td><td>高 72：primary-dark 底 + 白字，左「5km 内 · N 条结果」，右「距离 · 最新」（J27 常驻色面位，8.5%）</td><td>2026-12-06 色面补档</td></tr>
     <tr><td>加载 / 失败</td><td>加载 = 骨架块；失败 = 回落无图态 + 12px「图片加载失败」（I3 落地四态）</td><td>I3</td></tr>
   </table>
 
@@ -400,10 +410,11 @@
     <tr><td>分类徽标</td><td>44 圆盘（I1 资产）+ 12 间距</td><td>44</td><td>命中区 ≥ 44</td></tr>
   </table>
 
-  <h3>3. G5 面积核算（390×844 = 329,160 px²；首屏列表区 602px 高）</h3>
+  <h3>3. G5 面积核算（390×844 = 329,160 px²；首屏列表区约 594px 高，含 72px 图幅条）</h3>
   <table>
     <tr><th>态</th><th>可见视觉块</th><th>面积</th><th>占比</th><th>门槛</th></tr>
-    <tr><td>无图（C-1）</td><td>2 张 × 358×201（首屏列表区 602px 内）</td><td>143,916</td><td class="ok">43.7%</td><td>≥ 8% ✓</td></tr>
+    <tr><td>图幅条</td><td>390 × 72（primary-dark 实底）</td><td>28,080</td><td class="ok">8.5%</td><td>J27 ≥ 8% ✓</td></tr>
+    <tr><td>无图（C-1）</td><td>2 张 × 358×201（tint-2 底）</td><td>143,916</td><td class="ok">43.7%</td><td>≥ 8% ✓</td></tr>
     <tr><td>有图（C-2）</td><td>2 张 × 358×201</td><td>143,916</td><td class="ok">43.7%</td><td>≥ 8% ✓；V7 25–45% ✓（距上限 1.3pp，I3 接真图后复测）</td></tr>
   </table>
 
@@ -415,6 +426,7 @@
     <tr><td>D-3</td><td>价格色用 <code>accent #B4531A</code>，不用 <code>danger</code></td><td>与 `lib` 现状一致；danger 留给错误态，避免红色一码多义</td></tr>
     <tr><td>D-4</td><td>无图头图不重复写类目名（仅「待补封面」）</td><td>卡内 44 徽标已承担类目；头图再写一遍等于同一信息两次</td></tr>
     <tr><td>D-5</td><td>C-2 原文「至少 2:1 横幅」→ 采用 16:9</td><td>J38 的允许集合里 16:9 最宽（1.78）；C-2 的验收口径是「首屏 ≥8% + 图片面积 25–45%」，本稿 43.7% 达标</td></tr>
+    <tr><td>D-6</td><td>新增 72px「结果图幅条」，首屏内容整体下移 72</td><td>J27 逐屏实测本页高饱和色面积仅 1.7%，低于 8% 下限；图幅条是固定语义位（结果数 + 排序），同时承担色面，本稿 8.5%（360×800 真机 9.0%）。「5km · 32 条」从 appbar 移入该条，不重复展示</td></tr>
   </table>
 
   <h3>5. 本轮不做</h3>

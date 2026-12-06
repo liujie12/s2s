@@ -36,24 +36,47 @@ class ProfileScreen extends ConsumerWidget {
 
     return Scaffold(
       backgroundColor: Color(AppColors.background),
+      // 色面资料头（2026-12-06 P2 方向 C）：150dp tint-1 + 4dp 深青压边。
+      // 原 48dp 白 AppBar + 白卡资料头整页高饱和色仅 0.3%；改为浅青头部后
+      // 约 18.4%，深色只留在压边、实名 chip 与数字上，不给整块深底。
       appBar: AppBar(
-        toolbarHeight: 48,
-        backgroundColor: Color(AppColors.surface),
+        toolbarHeight: 150,
+        backgroundColor: Color(AppColors.primaryTint1),
         elevation: 0,
         scrolledUnderElevation: 0,
-        centerTitle: true,
         automaticallyImplyLeading: false,
-        title: Text(
-          '我的',
-          style: TextStyle(
-            fontSize: AppTypeScale.h3.size,
-            fontWeight: FontWeight.w600,
-            color: Color(AppColors.textPrimary),
-          ),
+        centerTitle: false,
+        titleSpacing: AppSpacing.lg,
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              '我的',
+              style: TextStyle(
+                fontSize: AppTypeScale.small.size,
+                fontWeight: FontWeight.w600,
+                // tint-1 上正文 12.05:1。
+                color: Color(AppColors.textPrimary),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            if (loggedIn)
+              _HeaderCard(
+                profileAsync: profileAsync,
+                onEdit: () => context.push(AppRoutes.profileEdit),
+              )
+            else
+              _SignedOutHeader(onLogin: () => context.push(AppRoutes.login)),
+            const SizedBox(height: AppSpacing.sm),
+            if (loggedIn) _HeaderStats(badges: badges),
+          ],
+        ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(4),
+          child: Container(height: 4, color: Color(AppColors.primaryDark)),
         ),
       ),
-      // 登录态决定整页形态：未登录只给「未登录 + 登录入口」，不渲染任何
-      // 账号数据与条目，避免退出后仍显示上一个账号的缓存。
       body: loggedIn
           ? RefreshIndicator(
               onRefresh: () async {
@@ -65,10 +88,6 @@ class ProfileScreen extends ConsumerWidget {
               child: ListView(
                 padding: EdgeInsets.zero,
                 children: [
-                  _HeaderCard(
-                    profileAsync: profileAsync,
-                    onEdit: () => context.push(AppRoutes.profileEdit),
-                  ),
                   _EntryGroup(
                     badges: badges,
                     realnamePassed:
@@ -86,12 +105,8 @@ class ProfileScreen extends ConsumerWidget {
                 ],
               ),
             )
-          : ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                _SignedOutHeader(onLogin: () => context.push(AppRoutes.login)),
-              ],
-            ),
+          // 未登录形态已在头部给出登录入口，正文不再重复一张白卡。
+          : ListView(padding: EdgeInsets.zero, children: const []),
     );
   }
 
@@ -144,65 +159,54 @@ class _HeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CardShell(
+    return SizedBox(
+      height: 64,
       child: profileAsync.when(
-        loading: () => const Padding(
-          padding: EdgeInsets.all(AppSpacing.lg),
-          child: _HeaderSkeleton(),
-        ),
-        error: (error, _) => Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: _HeaderError(error: asApiException(error)),
-        ),
+        loading: () => const _HeaderSkeleton(),
+        error: (error, _) => _HeaderError(error: asApiException(error)),
         data: (profile) => InkWell(
           onTap: onEdit,
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.lg),
-            child: Row(
-              children: [
-                _Avatar(url: profile.avatarUrl, showEditBadge: true),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _displayName(profile),
-                        style: TextStyle(
-                          fontSize: AppTypeScale.h3.size,
-                          fontWeight: FontWeight.w600,
-                          color: Color(AppColors.textPrimary),
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          child: Row(
+            children: [
+              _Avatar(url: profile.avatarUrl, showEditBadge: true, size: 64),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            _displayName(profile),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: AppTypeScale.h3.size,
+                              fontWeight: FontWeight.w700,
+                              color: Color(AppColors.textPrimary),
+                            ),
+                          ),
                         ),
+                        const SizedBox(width: 6),
+                        _RealnameChip(passed: profile.isRealnamePassed),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '资质认证待完成',
+                      style: TextStyle(
+                        fontSize: AppTypeScale.small.size,
+                        // tint-1 上不用次级灰（3.97:1），统一 primaryDark 6.1:1。
+                        color: Color(AppColors.primaryDark),
                       ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Row(
-                        children: [
-                          if (profile.isRealnamePassed)
-                            Icon(Icons.check,
-                                size: 14, color: Color(AppColors.success)),
-                          if (profile.isRealnamePassed)
-                            const SizedBox(width: AppSpacing.xs),
-                          Text(
-                            profile.isRealnamePassed ? '已实名' : '未实名',
-                            style: TextStyle(
-                              fontSize: AppTypeScale.small.size,
-                              color: Color(AppColors.textSecondary),
-                            ),
-                          ),
-                          Text(
-                            '· 资质认证待完成',
-                            style: TextStyle(
-                              fontSize: AppTypeScale.small.size,
-                              color: Color(AppColors.textSecondary),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -235,44 +239,46 @@ class _SignedOutHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return _CardShell(
-      padding: const EdgeInsets.all(AppSpacing.lg),
+    return SizedBox(
+      height: 64,
       child: Row(
         children: [
-          const _Avatar(url: null),
+          const _Avatar(url: null, size: 64),
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   '未登录',
                   style: TextStyle(
                     fontSize: AppTypeScale.h3.size,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     color: Color(AppColors.textPrimary),
                   ),
                 ),
-                const SizedBox(height: AppSpacing.xs),
+                const SizedBox(height: 4),
                 Text(
                   '登录后可发布、收藏与联系',
                   style: TextStyle(
                     fontSize: AppTypeScale.small.size,
-                    color: Color(AppColors.textSecondary),
+                    // tint-1 上统一 primaryDark，不用次级灰。
+                    color: Color(AppColors.primaryDark),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
+          const SizedBox(width: AppSpacing.sm),
           ElevatedButton(
             onPressed: onLogin,
             style: ElevatedButton.styleFrom(
               backgroundColor: Color(AppColors.primary),
               foregroundColor: Colors.white,
               elevation: 0,
-              minimumSize: const Size(0, 44),
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              minimumSize: const Size(0, 40),
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(AppRadius.md),
               ),
@@ -280,7 +286,7 @@ class _SignedOutHeader extends StatelessWidget {
             child: Text(
               '登录 / 注册',
               style: TextStyle(
-                fontSize: AppTypeScale.body.size,
+                fontSize: AppTypeScale.small.size,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -297,8 +303,13 @@ class _SignedOutHeader extends StatelessWidget {
 class _Avatar extends StatelessWidget {
   /// 构造头像。
   ///
-  /// 参数：[url] 头像 URL（可空）；[showEditBadge] 是否显示相机角标。
-  const _Avatar({required this.url, this.showEditBadge = false});
+  /// 参数：[url] 头像 URL（可空）；[showEditBadge] 是否显示相机角标；
+  ///   [size] 直径（资料头 64，未登录同尺寸）。
+  const _Avatar({
+    required this.url,
+    this.showEditBadge = false,
+    this.size = 56,
+  });
 
   /// 头像 URL。
   final String? url;
@@ -306,14 +317,19 @@ class _Avatar extends StatelessWidget {
   /// 是否显示相机角标。
   final bool showEditBadge;
 
+  /// 头像直径。
+  final double size;
+
   @override
   Widget build(BuildContext context) {
     final avatar = Container(
-      width: 56,
-      height: 56,
+      width: size,
+      height: size,
       decoration: BoxDecoration(
-        color: Color(AppColors.primaryLight),
+        // tint-1 头部上用 tint-2 圆，避免头像与底色糊在一起。
+        color: Color(AppColors.primaryTint2),
         shape: BoxShape.circle,
+        border: Border.all(color: Color(AppColors.surface), width: 3),
       ),
       clipBehavior: Clip.antiAlias,
       child: url == null
@@ -327,8 +343,8 @@ class _Avatar extends StatelessWidget {
     );
     if (!showEditBadge) return avatar;
     return SizedBox(
-      width: 56,
-      height: 56,
+      width: size,
+      height: size,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -355,24 +371,47 @@ class _Avatar extends StatelessWidget {
 }
 
 /// 头部骨架（首屏加载态）。
+///
+/// 色面头上不用灰色骨架块（`border` 在 tint-1 上偏脏），改用 70% 白块，
+/// 既是骨架也是亮面，避免加载瞬间头部塌回灰白。
 class _HeaderSkeleton extends StatelessWidget {
   /// 构造头部骨架。
   const _HeaderSkeleton();
 
   @override
   Widget build(BuildContext context) {
+    final block = Color(AppColors.surface).withValues(alpha: 0.7);
     return Row(
       children: [
         Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: Color(AppColors.border),
-            shape: BoxShape.circle,
-          ),
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(color: block, shape: BoxShape.circle),
         ),
         const SizedBox(width: AppSpacing.md),
-        Container(width: 140, height: 18, color: Color(AppColors.border)),
+        Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 140,
+              height: 18,
+              decoration: BoxDecoration(
+                color: block,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+            Container(
+              width: 96,
+              height: 12,
+              decoration: BoxDecoration(
+                color: block,
+                borderRadius: BorderRadius.circular(AppRadius.sm),
+              ),
+            ),
+          ],
+        ),
       ],
     );
   }
@@ -416,6 +455,130 @@ class _HeaderError extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// 资料头下方的三枚数字胶囊（在架 / 收藏 / 未读）。
+///
+/// 数字取 [myPageBadgesProvider] 的聚合快照；未就绪时显「—」而不是隐藏，
+/// 避免头部高度在一帧内跳动（150dp 色面不塌）。
+class _HeaderStats extends StatelessWidget {
+  /// 构造数字胶囊行。
+  ///
+  /// 参数：[badges] 角标快照（null＝未就绪）。
+  const _HeaderStats({required this.badges});
+
+  /// 角标快照。
+  final MyPageBadges? badges;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _StatPill(
+            label: '在架',
+            value: badges == null ? '—' : '${badges!.activePosts}',
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: _StatPill(
+            label: '收藏',
+            value: badges == null ? '—' : '${badges!.favorites}',
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: _StatPill(
+            label: '未读',
+            value: badges == null ? '—' : '${badges!.unread}',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 单枚数字胶囊（40dp 高，tint-2 底 + primaryDark 字）。
+class _StatPill extends StatelessWidget {
+  /// 构造数字胶囊。
+  ///
+  /// 参数：[label] 指标名；[value] 指标值（未就绪为「—」）。
+  const _StatPill({required this.label, required this.value});
+
+  /// 指标名。
+  final String label;
+
+  /// 指标值。
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+      decoration: BoxDecoration(
+        color: Color(AppColors.primaryTint2),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            value,
+            style: TextStyle(
+              fontSize: AppTypeScale.body.size,
+              fontWeight: FontWeight.w700,
+              // tint-2 上 primaryDark 4.99:1。
+              color: Color(AppColors.primaryDark),
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: AppTypeScale.small.size,
+              color: Color(AppColors.primaryDark),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 实名状态 chip（已实名深青底白字，未实名白底描边）。
+class _RealnameChip extends StatelessWidget {
+  /// 构造实名 chip。
+  ///
+  /// 参数：[passed] 是否已通过实名认证。
+  const _RealnameChip({required this.passed});
+
+  /// 是否已通过实名认证。
+  final bool passed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      decoration: BoxDecoration(
+        color: passed ? Color(AppColors.primaryDark) : Color(AppColors.surface),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: passed
+            ? null
+            : Border.all(color: Color(AppColors.primaryDark)),
+      ),
+      child: Text(
+        passed ? '已实名' : '未实名',
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.w600,
+          // 深青底用白字 7.44:1；白底用深青字 7.44:1。
+          color: passed ? Colors.white : Color(AppColors.primaryDark),
+        ),
+      ),
     );
   }
 }
@@ -619,19 +782,15 @@ class _SignOutButton extends StatelessWidget {
 
 /// 卡片外壳（I7）：白底 + 16 圆角 + `AppElevation.card` 轻阴影。
 ///
-/// 只承载版式，不读任何业务状态；头像卡与入口组共用同一几何，
-/// 避免「头部是卡片、入口还是通栏白块」的两种卡片语言并存。
+/// 只承载版式，不读任何业务状态；入口行组自行撑满，避免出现两种卡片语言。
 class _CardShell extends StatelessWidget {
   /// 构造卡片外壳。
   ///
-  /// 参数：[child] 卡片内容；[padding] 内容内边距（默认 0，入口行组自行撑满）。
-  const _CardShell({required this.child, this.padding = EdgeInsets.zero});
+  /// 参数：[child] 卡片内容。
+  const _CardShell({required this.child});
 
   /// 卡片内容。
   final Widget child;
-
-  /// 内容内边距。
-  final EdgeInsetsGeometry padding;
 
   @override
   Widget build(BuildContext context) {
@@ -659,7 +818,7 @@ class _CardShell extends StatelessWidget {
         color: Color(AppColors.surface),
         borderRadius: radius,
         clipBehavior: Clip.antiAlias,
-        child: Padding(padding: padding, child: child),
+        child: child,
       ),
     );
   }

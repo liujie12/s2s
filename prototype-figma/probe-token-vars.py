@@ -243,7 +243,9 @@ float_total = len(type_scale) + len(spacing) + len(radius)
 # 的形态。现在把 COLOR 也纳入实际计数。
 check(
     f"变量总数 = COLOR {color_total} + FLOAT {float_total} = {color_total + float_total}",
-    float_total == 18 and color_total == 26,
+    # 26 -> 29（2026-12-06 色面补档，新增 primary-tint-1/2/3）：
+    # COLOR 仍写死期望值，新增 token 必须同步改这里，否则「悄悄多出变量」不会被发现。
+    float_total == 18 and color_total == 29,
     f"语义 {len(semantic_colors)} + 分类 {len(category_colors)}"
     f" + 分类深色 {len(category_deep)} = COLOR {color_total}；FLOAT {float_total}",
 )

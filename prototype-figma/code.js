@@ -23,6 +23,15 @@ var SEMANTIC_COLORS = {
   'primary':        '#0B7C8C',
   'primary-dark':   '#075E6B',
   'primary-light':  '#E6F6F8',
+  // 色面补档（2026-12-06）。原三档只有「近白」（#E6F6F8 饱和 7.3%）与
+  // 「饱和」（primary / primary-dark）两端，中间没有任何一档能大面积铺开
+  // 又不刺眼，导致全站高饱和色面积只有 0.3%–2.4%，J27「每屏 ≥8% 非文字
+  // 色面」持续不达标（判据实测债 26/6）。以下三档中间青专供「色面」：
+  // tint-1 大面浅底、tint-2 中面强调底、tint-3 只作图形/进度条底。
+  // 取值约束：浅底配深字、深底配白字，tint-3 不承载白字（2.13:1）。
+  'primary-tint-1': '#D3EEF1',
+  'primary-tint-2': '#A7DDE3',
+  'primary-tint-3': '#62BFCC',
   // Accent 由 #FF8A3D 压深至 #B4531A（2026-08-26，实机对比度核查后用户拍定）。
   //
   // 原值白字压其上仅 2.345:1，远低于 PRD §1.8 的 4.5:1，而 Accent 的两处用途
@@ -101,7 +110,7 @@ var CATEGORY_DEEP = {
 /**
  * 对比度校验组合清单（PRD §1.4.2 全色板实测表的真源，2026-09-01 条目 [77] 第三层）
  *
- * 为什么必须存在（e5 读真源时查出的一处真空）：PRD §1.4.2 那张 26 行实测表
+ * 为什么必须存在（e5 读真源时查出的一处真空）：PRD §1.4.2 那张逐行实测表
  * 是**手写的**，而 `code.js` 里既没有组合清单、也没有对比度算法（唯二的
  * 亮度实现在 probe-layout-offline.js 与 color-preview.html，两处都只算自己
  * 关心的那几组）。后果是「改一个色值」与「回算它涉及的所有组合」之间没有
@@ -140,6 +149,16 @@ var CONTRAST_PAIRS = [
   { fg: 'color/border', bg: 'color/surface', label: 'border 相邻 surface', threshold: null, verdict: 'exempt', note: '纯装饰分隔线，不承载信息，豁免' },
   { fg: 'color/border', bg: 'color/background', label: 'border 相邻 background', threshold: null, verdict: 'exempt', note: '同上' },
   { fg: 'color/primary-light', bg: 'color/surface', label: 'primary-light 相邻 surface', threshold: null, verdict: 'exempt', note: '纯装饰底色区块，豁免' },
+  // 色面补档三档（2026-12-06）：只允许「浅底 + 深字 / 深底 + 白字」两种配对。
+  { fg: 'color/text-primary', bg: 'color/primary-tint-1', label: 'text-primary 在 primary-tint-1 上', threshold: 4.5, verdict: 'pass', note: '大面积浅底（分组底、卡面）的正文' },
+  { fg: 'color/text-primary', bg: 'color/primary-tint-2', label: 'text-primary 在 primary-tint-2 上', threshold: 4.5, verdict: 'pass', note: '中面积强调底（图幅条、无封面图位）的正文' },
+  { fg: 'color/text-primary', bg: 'color/primary-tint-3', label: 'text-primary 在 primary-tint-3 上', threshold: 4.5, verdict: 'pass', note: 'tint-3 面上只用 text-primary，不用白字' },
+  { fg: 'color/primary-dark', bg: 'color/primary-tint-2', label: 'primary-dark 作文字在 primary-tint-2 上', threshold: 4.5, verdict: 'pass', note: 'tint-2 面上的品牌色文字正确取法' },
+  { fg: 'color/primary-dark', bg: 'color/primary-tint-3', label: 'primary-dark 作文字在 primary-tint-3 上', threshold: 4.5, verdict: 'ban', note: '差 1.01，禁用。tint-3 面上的品牌色文字改 text-primary，或把底换成 tint-2' },
+  { fg: 'color/surface', bg: 'color/primary-tint-2', label: '白字压 primary-tint-2 底', threshold: 4.5, verdict: 'ban', note: '禁用此组合。白字只压 primary / primary-dark / *-deep 这类深底' },
+  { fg: 'color/primary-tint-1', bg: 'color/surface', label: 'primary-tint-1 相邻 surface', threshold: null, verdict: 'exempt', note: '大面积底色区块，不承载信息，豁免' },
+  { fg: 'color/primary-tint-2', bg: 'color/surface', label: 'primary-tint-2 相邻 surface', threshold: null, verdict: 'exempt', note: '同上，但需与 4px primary 顶边并用以形成边界' },
+  { fg: 'color/primary-tint-3', bg: 'color/surface', label: 'primary-tint-3 相邻 surface', threshold: null, verdict: 'exempt', note: '同上；tint-3 只用于图形与进度条' },
   { fg: 'color/text-placeholder', bg: 'color/primary-light', label: 'text-placeholder 在 primary-light 上', threshold: 4.5, verdict: 'ban', note: '禁用此组合（承载真实信息时）。浅青底上不得用 placeholder 级灰' },
   { fg: 'color/text-placeholder', bg: 'color/surface', label: 'text-placeholder 在 surface 上', threshold: null, verdict: 'exempt', note: '占位符豁免：WCAG 对「输入前的提示文字」不作正文要求，但它不得承载唯一信息' },
   { fg: 'color/text-placeholder', bg: 'color/border', label: 'disabled 按钮（placeholder 压 border 底）', threshold: null, verdict: 'exempt', note: '禁用态豁免：低对比正是「不可用」的视觉表达。故此档禁止用于任何可点元素' },

@@ -13,7 +13,7 @@
 // 本文件刻意不 import 'package:flutter/material.dart'：颜色以 int 存
 // 0xAARRGGBB，任何 Dart 项目都能直接引用，消费侧自行包 Color()。
 //
-// 计数：COLOR 26 + FLOAT 18 = 44
+// 计数：COLOR 29 + FLOAT 18 = 47
 
 /// 语义色板（PRD §1.4.2）。对应 Figma 变量 color/*。
 ///
@@ -29,6 +29,15 @@ class AppColors {
 
   /// color/primary-light  ·  #E6F6F8
   static const int primaryLight = 0xFFE6F6F8;
+
+  /// color/primary-tint-1  ·  #D3EEF1
+  static const int primaryTint1 = 0xFFD3EEF1;
+
+  /// color/primary-tint-2  ·  #A7DDE3
+  static const int primaryTint2 = 0xFFA7DDE3;
+
+  /// color/primary-tint-3  ·  #62BFCC
+  static const int primaryTint3 = 0xFF62BFCC;
 
   /// color/accent  ·  #B4531A
   static const int accent = 0xFFB4531A;
