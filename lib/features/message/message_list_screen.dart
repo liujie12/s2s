@@ -678,7 +678,7 @@ class _ServiceRow extends StatelessWidget {
 /// 服务号头像内的品牌脚印（主色圆底 + 白色脚印，A3 同源）。
 ///
 /// 变换与登录页 `_BrandFootprintPainter` 一致（72dp 基准
-/// translate(36,33.5) rotate(14°) scale(0.52) translate(-54,-45)），
+/// translate(36,36) rotate(14°) scale(0.46) translate(-center)），
 /// 按实际边长等比缩放；几何走共享真源 [FootprintGeometry]，不复制坐标。
 class _ServiceFootprintPainter extends CustomPainter {
   const _ServiceFootprintPainter();
@@ -688,10 +688,10 @@ class _ServiceFootprintPainter extends CustomPainter {
     final double k = size.width / 72;
     canvas.save();
     canvas
-      ..translate(36 * k, 33.5 * k)
+      ..translate(36 * k, 36 * k)
       ..rotate(14 * math.pi / 180)
-      ..scale(0.52 * k)
-      ..translate(-54, -45);
+      ..scale(0.46 * k)
+      ..translate(-FootprintGeometry.center.dx, -FootprintGeometry.center.dy);
     FootprintGeometry.paint(
       canvas,
       Paint()

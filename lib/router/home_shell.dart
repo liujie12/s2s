@@ -12,7 +12,7 @@
 ///
 /// 四键图标一律矢量（PRD §10.2「不得用 emoji」）：`map` / 脚印 inverse /
 /// 线性对话气泡 / `person`。脚印几何真源是
-/// prototype-figma/assets/duck-symbol-inverse.svg，见 [_FootprintPainter] 文件头说明；
+/// prototype-figma/assets/footprint-standalone.svg，见 [_FootprintPainter] 文件头说明；
 /// 气泡几何取自设计稿 §01 的原始 path，见 [_BubblePainter]。
 ///
 /// **未读唯一来源**（KTD14）：Tab 数字角标读 [unreadSummaryProvider]，不在本壳
@@ -399,12 +399,12 @@ class _PublishTab extends StatelessWidget {
 
 /// 脚印发布图标（inverse 变体结构：外围双波纹圈 + 中央圆盘 + 白色脚印）。
 ///
-/// 几何真源 duck-symbol-inverse.svg viewBox `0 0 1024 1024`：
+/// 几何真源 footprint-standalone.svg viewBox `0 0 1024 1024`：
 /// - 波纹圈 1：外 r=395.84 / 内 r=361.87（环带）
 /// - 波纹圈 2：外 r=305.84 / 内 r=273.54（环带）
 /// - 中央圆盘：r=227.08 实心
-/// - 脚印 fp0（三趾 ellipse + 掌形贝塞尔）白色反相，
-///   translate(506.1, 458.5) rotate(14°) scale(4.20) translate(-54,-45)
+/// - 脚印 fp2（大趾 + 三趾 + 足弓足底）白色反相，
+///   translate(506.1, 506) rotate(14°) scale(3.60) translate(-center)
 ///
 /// 未选中态全部用 [fill]（textSecondary），脚印用白色反相，与原鸭头
 /// 「圆盘+反相」结构一致。当前唯一使用处是发布键 32dp（[_PublishTab]）。
@@ -425,9 +425,9 @@ class _FootprintIcon extends StatelessWidget {
 
 /// 脚印绘制器（inverse 变体：双波纹圈 + 中央圆盘 + 白色脚印）。
 ///
-/// 坐标系：画布缩放到 `size / 1024`，坐标直接沿用 duck-symbol-inverse.svg
+/// 坐标系：画布缩放到 `size / 1024`，坐标直接沿用 footprint-standalone.svg
 /// 原文；脚印部分复用共享真源 [FootprintGeometry]（与 SVG / Android
-/// build_android_foonote.py 同一份 fp0 坐标）。
+/// build_android_foonote.py 同一份 fp2 坐标）。
 class _FootprintPainter extends CustomPainter {
   const _FootprintPainter({required this.fill});
 
@@ -467,18 +467,18 @@ class _FootprintPainter extends CustomPainter {
         ..style = PaintingStyle.fill,
     );
 
-    // 白色脚印：translate(506.1,458.5) rotate(14°) scale(4.20) translate(-54,-45)
+    // 白色脚印：translate(506.1,506) rotate(14°) scale(3.60) translate(-center)
     final Paint fpPaint = Paint()
       ..color = const Color(0xFFFFFFFF)
       ..style = PaintingStyle.fill;
     canvas.save();
     canvas
-      ..translate(506.1, 458.5)
+      ..translate(506.1, 506)
       ..rotate(14 * math.pi / 180)
-      ..scale(4.20)
-      ..translate(-54, -45);
+      ..scale(3.60)
+      ..translate(-FootprintGeometry.center.dx, -FootprintGeometry.center.dy);
 
-    // 三趾 + 掌形：几何复用共享真源，禁在此复制坐标字面量（规范 §1.1）。
+    // 大趾 + 三趾 + 足弓足底：几何复用共享真源，禁在此复制坐标字面量（规范 §1.1）。
     FootprintGeometry.paint(canvas, fpPaint);
     canvas.restore();
     canvas.restore();

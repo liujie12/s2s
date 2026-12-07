@@ -497,7 +497,7 @@ class _BindHeader extends StatelessWidget {
 ///
 /// Logo 采用 A3 方案（2026-11-02 用户选定）：72dp 浅青圆底 + 主色实心脚印。
 /// CustomPaint 自绘，不引入 flutter_svg；几何复用 [FootprintGeometry]
-/// （fp0 真源），与桌面图标、发布键同一份坐标。原 travel_explore 几何占位
+/// （fp2 真源），与桌面图标、发布键同一份坐标。原 travel_explore 几何占位
 /// 与 TODO(M4-4) 就此关闭。
 class _BrandHeader extends StatelessWidget {
   const _BrandHeader();
@@ -546,8 +546,8 @@ class _BrandHeader extends StatelessWidget {
 
 /// 登录页品牌脚印绘制器（A3：浅青圆底上的主色实心脚印）。
 ///
-/// 变换与候选预览页 logoA3 同源：translate(36, 33.5) rotate(14°)
-/// scale(0.52) translate(-54, -45)，脚印在 72dp 圆内居中、重心略偏上，
+/// 变换与候选预览页 logoA3 同源：translate(36, 36) rotate(14°)
+/// scale(0.46) translate(-center)，脚印在 72dp 圆内居中，
 /// 与桌面图标 / 发布键 inverse 变体同一手感。
 class _BrandFootprintPainter extends CustomPainter {
   const _BrandFootprintPainter();
@@ -557,10 +557,10 @@ class _BrandFootprintPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 72);
     canvas
-      ..translate(36, 33.5)
+      ..translate(36, 36)
       ..rotate(14 * math.pi / 180)
-      ..scale(0.52)
-      ..translate(-54, -45);
+      ..scale(0.46)
+      ..translate(-FootprintGeometry.center.dx, -FootprintGeometry.center.dy);
     FootprintGeometry.paint(
       canvas,
       Paint()

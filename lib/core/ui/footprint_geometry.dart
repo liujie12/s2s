@@ -1,35 +1,57 @@
-/// fp0 脚印几何真源（三趾 + 掌形贝塞尔）。
+/// fp2 人类脚印几何真源（用户指定 iconfont 脚印：大趾 + 三趾 + 足弓足底）。
 ///
-/// 坐标与 `prototype-figma/assets/duck-symbol-inverse.svg`、
-/// `footprint-standalone.svg`、Android 图标生成脚本 `build_android_foonote.py`
-/// 共用同一份 fp0 原文（0..108 × 0..90 坐标系，由使用方自行
-/// translate(-54,-45) 居中、rotate、scale）。2026-11-02 登录页品牌区接入
-/// 脚印后出现第二处使用，按编码规范 §1.1「第二处即抽取」收敛到此文件，
-/// 各处禁再复制几何字面量。
+/// 原始图形为 1024×1024（用户 2026-12-06 选定，fill #F06048），此处保留原始
+/// 1024 坐标逐字不动，只在 [paint] 内统一归一化到 108 局部坐标（视觉高度
+/// 80.7），供 `footprint-standalone.svg`、`app-icon-ios.svg`、
+/// `app-icon-android-foreground.svg` 与 Android 图标生成脚本
+/// `build_android_foonote.py` 共用。各处禁再复制几何字面量（编码规范 §1.1）。
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// fp0 脚印几何（仅几何，不含颜色与位置变换）。
+/// fp2 人类脚印几何（仅几何，不含颜色与位置变换）。
 class FootprintGeometry {
   const FootprintGeometry._();
 
-  /// 三趾参数（每个趾自身再自转）：(趾心 cx, 趾心 cy, 横向半径 rx, 纵向半径 ry, 自转角度°)。
+  /// 视觉中心（归一化到 108 局部坐标后的 bbox 中心），供各处变换链复用。
+  static const Offset center = Offset(54, 54);
+
+  /// 原始图形画布尺寸。
+  static const double _rawSize = 1024;
+
+  /// 原始图形中心。
+  static const Offset _rawCenter = Offset(512, 512);
+
+  /// 归一化后视觉高度（108 局部坐标）；与设计稿候选同高，保证各处缩放口径不变。
+  static const double _normalizedHeight = 80.7;
+
+  /// 原始 1024 坐标 → 108 局部坐标的统一缩放。
+  static const double _unitScale = _normalizedHeight / _rawSize;
+
+  /// 四趾参数：(趾心 cx, 趾心 cy, 横向半径 rx, 纵向半径 ry, 自转角度°)。
+  /// 大趾为最大圆，其余三趾等径；原始坐标 1024 画布。
   static const List<(double, double, double, double, double)> toes = [
-    (40.0, 35.0, 7.2, 9.8, -15.0), // 左趾
-    (54.0, 30.5, 7.6, 10.6, 0.0), // 中趾
-    (68.0, 35.0, 7.2, 9.8, 15.0), // 右趾
+    (196.105, 158.906, 158.955, 158.955, 0.0), // 大趾
+    (490.140, 79.477, 79.480, 79.480, 0.0), // 第二趾
+    (720.571, 99.311, 79.480, 79.480, 0.0), // 第三趾
+    (907.329, 202.626, 79.480, 79.480, 0.0), // 小趾
   ];
 
-  /// 在当前 canvas 状态下绘制整只 fp0 脚印（三趾 + 掌形）。
+  /// 在当前 canvas 状态下绘制整只 fp2 脚印（四趾 + 足弓足底）。
   ///
-  /// 调用方负责位置/旋转/缩放变换与 [paint] 颜色；本方法内部 save/restore 平衡。
+  /// 调用方负责位置/旋转/缩放变换与 [paint] 颜色；本方法内部 save/restore 平衡，
+  /// 并把原始 1024 坐标归一化到以 [center] 为中心的 108 局部坐标。
   ///
   /// 参数：[canvas] 已完成定位变换的画布；[paint] 填充画刷。
   /// 返回：void。
   static void paint(Canvas canvas, Paint paint) {
+    canvas.save();
+    canvas
+      ..translate(center.dx, center.dy)
+      ..scale(_unitScale)
+      ..translate(-_rawCenter.dx, -_rawCenter.dy);
     for (final toe in toes) {
       final (tcx, tcy, rx, ry, selfRot) = toe;
       canvas.save();
@@ -42,21 +64,22 @@ class FootprintGeometry {
       );
       canvas.restore();
     }
-    canvas.drawPath(palmPath(), paint);
+    canvas.drawPath(solePath(), paint);
+    canvas.restore();
   }
 
-  /// fp0 掌形贝塞尔 path，坐标逐字对应 Python 版 FP_PALM_PATH_D。
+  /// fp2 足底贝塞尔 path（原始 1024 坐标，已转为绝对 M/C 指令）。
   ///
-  /// 返回：[Path] 闭合掌形路径。
-  static Path palmPath() {
+  /// 返回：[Path] 闭合足底路径。
+  static Path solePath() {
     return Path()
-      ..moveTo(37, 57)
-      ..cubicTo(37, 50.5, 44.5, 48.5, 54, 48.5)
-      ..cubicTo(63.5, 48.5, 71, 50.5, 71, 57)
-      ..cubicTo(71, 62.5, 67.5, 66.5, 64, 72)
-      ..cubicTo(60.5, 78, 59.5, 84, 54, 84)
-      ..cubicTo(48.5, 84, 47.5, 78, 44, 72)
-      ..cubicTo(40.5, 66.5, 37, 62.5, 37, 57)
+      ..moveTo(284.478, 407.255)
+      ..cubicTo(284.478, 407.255, 335.137, 267.204, 528.832, 243.366)
+      ..cubicTo(528.832, 243.366, 827.849, 222.507, 879.346, 517.320)
+      ..cubicTo(904.489, 661.375, 894.013, 973.415, 662.928, 1020.905)
+      ..cubicTo(607.147, 1032.360, 445.394, 1018.112, 466.253, 872.103)
+      ..cubicTo(473.610, 820.468, 522.034, 736.428, 466.253, 663.518)
+      ..cubicTo(427.514, 612.861, 233.820, 597.962, 284.478, 407.255)
       ..close();
   }
 }

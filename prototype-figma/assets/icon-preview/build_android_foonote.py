@@ -1,14 +1,15 @@
 # -*- coding: utf-8 -*-
-"""按「黄油体找字 + 脚印作点」方案生成 Android 桌面图标。
+"""按「黄油体找字 + 人类脚印作点」方案生成 Android 桌面图标。
 
 替换自 build_android_icons.py：
-  - 鸭头 DUCK_HEAD_PATH → 脚印三趾 + 掌（F-01 形态，右斜 +14°）
+  - 鸭头 DUCK_HEAD_PATH → 人类脚印 fp2（大趾 + 三趾 + 足弓足底，右斜 +14°）
   - 其余参数完全不动（字体、字高压缩、隔离带 GAP 等）
-  - 脚印中心对齐原鸭头中心 dot_x/dot_y（656, 398.56），
-    缩放 2.62 使高度 131px ≈ 原鸭头视觉占位，旋转 +14°
+  - 脚印中心对齐原鸭头位，缩放 1.35 让大趾与足弓在 108px 可辨
 
 2026-11-02：脚印填充色独立为 FP_COLOR（用户裁定 D5 橙红 #FF6B35），
 找字固定白色不变；build_art() 相应拆为找字/脚印两层掩膜分别上色。
+2026-12-06：三趾兽掌替换为用户指定的人类脚印（设计稿
+docs/design/ui/app-icon-footprint-human.html，iconfont fp2）。
 """
 import os, math
 
@@ -48,32 +49,34 @@ DENSITIES = [
     ("xxxhdpi", 192, 432),
 ]
 
-# —— 脚印参数（F-01，fp0 viewBox 0 0 108 108）——
-# 精确对齐原鸭头占位：原鸭头合成后 bbox 约 101×88，fp0 bbox 约 44×65
-# → FP_SCALE = 88 / 65 ≈ 1.35（1:1 等高对齐）
-FP_CENTER = (54.0, 45.0)
-FP_SCALE  = 1.70              # 继续放大：1.55→1.70
-FP_ROTATE_DEG = 23.0          # 更斜：20→23
+# —— 脚印参数（fp2，用户指定 iconfont 脚印，原始 1024 坐标）——
+# 归一化：108 局部坐标视觉高度 80.7；1.35 → 约 109px，比旧兽掌（约 91px）更易辨认
+FP_NORMALIZED_HEIGHT = 80.7
+FP_RAW_SIZE = 1024.0
+FP_CENTER = (512.0, 512.0)
+FP_SCALE = 1.35 * FP_NORMALIZED_HEIGHT / FP_RAW_SIZE
+FP_ROTATE_DEG = 23.0
 # 脚印位置微调（合成画板坐标系原点在 (0,0)，向右 +X、向下 +Y）
-FP_DOT_OFFSET_X = 12.0        # 向右挪 12px
-FP_DOT_OFFSET_Y = -18.0       # 继续上移：-10→-18
+FP_DOT_OFFSET_X = 13.0
+FP_DOT_OFFSET_Y = -23.0
 
-# 三趾（fp0 局部）
+# 四趾（fp2 原始坐标）：大趾最大且偏内，其余三趾等径
 FP_TOES = [
     # (cx, cy, rx, ry, rot_deg)
-    (40, 35, 7.2, 9.8, -15),   # 左趾
-    (54, 30.5, 7.6, 10.6, 0),  # 中趾
-    (68, 35, 7.2, 9.8, 15),    # 右趾
+    (196.105, 158.906, 158.955, 158.955, 0),  # 大趾
+    (490.140, 79.477, 79.480, 79.480, 0),     # 第二趾
+    (720.571, 99.311, 79.480, 79.480, 0),     # 第三趾
+    (907.329, 202.626, 79.480, 79.480, 0),    # 小趾
 ]
 
-# 掌 path（fp0 局部，采样成 polygon）
-# M37 57 C37 50.5 44.5 48.5 54 48.5 S71 50.5 71 57
-# C71 62.5 67.5 66.5 64 72 C60.5 78 59.5 84 54 84
-# S47.5 78 44 72 C40.5 66.5 37 62.5 37 57 Z
-FP_PALM_PATH_D = (
-    "M37 57 C37 50.5 44.5 48.5 54 48.5 S71 50.5 71 57 "
-    "C71 62.5 67.5 66.5 64 72 C60.5 78 59.5 84 54 84 "
-    "S47.5 78 44 72 C40.5 66.5 37 62.5 37 57 Z"
+# 足底 path（fp2 原始坐标，绝对 M/C 指令，采样成 polygon）
+FP_SOLE_PATH_D = (
+    "M284.478 407.255 C284.478 407.255 335.137 267.204 528.832 243.366 "
+    "C528.832 243.366 827.849 222.507 879.346 517.320 "
+    "C904.489 661.375 894.013 973.415 662.928 1020.905 "
+    "C607.147 1032.360 445.394 1018.112 466.253 872.103 "
+    "C473.610 820.468 522.034 736.428 466.253 663.518 "
+    "C427.514 612.861 233.820 597.962 284.478 407.255 Z"
 )
 
 
@@ -162,17 +165,17 @@ def _path_to_polygon(d, steps=10):
 # 绘制脚印（直接在 supersample 合成画板上用变换矩阵）
 # ============================================================
 
-def _fp0_to_canvas(dot_x, dot_y, s=SUPERSAMPLE):
-    """返回 fp0 局部坐标 → 合成画板 supersample 坐标的变换函数。
+def _fp_to_canvas(dot_x, dot_y, s=SUPERSAMPLE):
+    """返回 fp2 局部坐标 → 合成画板 supersample 坐标的变换函数。
 
     变换链（和 SVG 版完全一致）：
-      fp0 → translate(-center) → rotate(+14°) → scale(FP_SCALE) → translate(dot_x, dot_y) → ×s
+      fp2 → translate(-center) → rotate(+14°) → scale(FP_SCALE) → translate(dot_x, dot_y) → ×s
 
     注意：PIL y 轴向下，rotate 用 +14°（逆时针），
           但数学上 rotate(-θ) = rotate(+180-θ)...
           让我用和 SVG 完全相同的变换顺序。
     SVG 变换：translate(dot) rotate(+14) scale(FP_SCALE) translate(-center)
-    → 对 fp0 点 p 先 translate(-center) 变成 p-c
+    → 对 fp2 点 p 先 translate(-center) 变成 p-c
     → 然后 scale(FP_SCALE)
     → 然后 rotate(+14°)
     → 然后 translate(dot)
@@ -200,10 +203,10 @@ def _fp0_to_canvas(dot_x, dot_y, s=SUPERSAMPLE):
 
 def _draw_footprint_on_mask(fp_mask, dot_x, dot_y, s=SUPERSAMPLE):
     """在 supersample 合成画板上直接绘制脚印多边形。"""
-    transform = _fp0_to_canvas(dot_x, dot_y, s)
+    transform = _fp_to_canvas(dot_x, dot_y, s)
     d = ImageDraw.Draw(fp_mask)
 
-    # 三趾 ellipse → polygon（采样 48 点 + 趾内自旋转）
+    # 趾列 ellipse → polygon（采样 48 点 + 趾内自旋转）
     for cxi, cyi, rxi, ryi, toe_rot in FP_TOES:
         c_sin = math.sin(math.radians(toe_rot))
         c_cos = math.cos(math.radians(toe_rot))
@@ -221,43 +224,11 @@ def _draw_footprint_on_mask(fp_mask, dot_x, dot_y, s=SUPERSAMPLE):
         if len(pts) >= 3:
             d.polygon(pts, fill=255)
 
-    # 掌形 polygon
-    palm_pts = _palm_polygon_fp0()
-    palm_canvas = [transform(p[0], p[1]) for p in palm_pts]
-    if len(palm_canvas) >= 3:
-        d.polygon(palm_canvas, fill=255)
-
-
-def _palm_polygon_fp0():
-    """手工采样 fp0 掌形 path 成 polygon。
-
-    Path: M37 57 C37 50.5 44.5 48.5 54 48.5 S71 50.5 71 57
-          C71 62.5 67.5 66.5 64 72 C60.5 78 59.5 84 54 84
-          S47.5 78 44 72 C40.5 66.5 37 62.5 37 57 Z
-    手工采样控制点近似贝塞尔曲线。
-    """
-    pts = []
-    # 第一段: M37 57 → C37 50.5 44.5 48.5 54 48.5
-    pts.append((37, 57))
-    pts.extend(_sample_bezier(
-        [(37, 57), (37, 50.5), (44.5, 48.5), (54, 48.5)], steps=12))
-    # 第二段: S71 50.5 71 57 → C54+2*(54-44.5), 48.5+2*(48.5-48.5) = C63.5 48.5 71 50.5 71 57
-    pts.extend(_sample_bezier(
-        [(54, 48.5), (63.5, 48.5), (71, 50.5), (71, 57)], steps=12))
-    # 第三段: C71 62.5 67.5 66.5 64 72
-    pts.extend(_sample_bezier(
-        [(71, 57), (71, 62.5), (67.5, 66.5), (64, 72)], steps=12))
-    # 第四段: C60.5 78 59.5 84 54 84
-    pts.extend(_sample_bezier(
-        [(64, 72), (60.5, 78), (59.5, 84), (54, 84)], steps=12))
-    # 第五段: S47.5 78 44 72 → C54-2*(54-59.5), 84+2*(84-84) = C48.5 84 47.5 78 44 72
-    pts.extend(_sample_bezier(
-        [(54, 84), (48.5, 84), (47.5, 78), (44, 72)], steps=12))
-    # 第六段: C40.5 66.5 37 62.5 37 57 Z
-    pts.extend(_sample_bezier(
-        [(44, 72), (40.5, 66.5), (37, 62.5), (37, 57)], steps=12))
-    pts.append((37, 57))  # 闭合
-    return pts
+    # 足底 polygon（前掌 + 足弓 + 足跟）
+    sole_pts = _path_to_polygon(FP_SOLE_PATH_D, steps=16)
+    sole_canvas = [transform(p[0], p[1]) for p in sole_pts]
+    if len(sole_canvas) >= 3:
+        d.polygon(sole_canvas, fill=255)
 
 
 # ============================================================

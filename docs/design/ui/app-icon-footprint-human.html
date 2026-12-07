@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>找丫找 · 桌面图标脚印符号修正设计稿</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --primary:#0B7C8C;
+    --primary-dark:#075E6B;
+    --primary-light:#E6F6F8;
+    --accent:#FF6B35;
+    --ink:#16232E;
+    --text:#1F2937;
+    --text-2:#5B6773;
+    --text-3:#8B96A2;
+    --line:#E2E5DE;
+    --card:#FFFFFF;
+    --mono:"JetBrains Mono","SFMono-Regular",Consolas,monospace;
+  }
+  html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    font-family:"HarmonyOS Sans SC","PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    color:var(--text);
+    padding:48px 32px 96px;
+    background:
+      radial-gradient(1100px 620px at 8% -8%, #E2EEE7 0%, rgba(226,238,231,0) 62%),
+      radial-gradient(900px 520px at 98% 2%, #F6EADF 0%, rgba(246,234,223,0) 58%),
+      #F4F5F1;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      linear-gradient(rgba(31,41,55,.035) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(31,41,55,.035) 1px,transparent 1px);
+    background-size:34px 34px;
+    -webkit-mask-image:radial-gradient(circle at 50% 12%,#000 18%,transparent 76%);
+    mask-image:radial-gradient(circle at 50% 12%,#000 18%,transparent 76%);
+  }
+  .wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto}
+
+  /* ============ 页头 ============ */
+  .kicker{font-family:var(--mono);font-size:11px;letter-spacing:.18em;color:var(--primary);margin-bottom:14px}
+  h1{font-size:36px;line-height:1.2;letter-spacing:-.02em;font-weight:750;color:var(--ink);max-width:900px}
+  .lede{margin-top:16px;max-width:860px;font-size:14.5px;line-height:1.9;color:#45505C}
+  .lede b{color:var(--ink)}
+  .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+  .tag{font-size:11px;line-height:1;padding:7px 11px;border-radius:999px;background:#fff;border:1px solid var(--line);color:#4B5563}
+  .tag.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+  .tag.warn{background:#FDF1E9;border-color:#F3D3BE;color:#9A4A1E}
+  .tag.ok{background:var(--primary-light);border-color:#BFE3E8;color:var(--primary-dark)}
+
+  /* ============ 通用 ============ */
+  section{margin-top:56px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:8px}
+  .sec-no{font-family:var(--mono);font-size:11px;color:var(--primary);letter-spacing:.1em}
+  h2{font-size:22px;font-weight:750;color:var(--ink);letter-spacing:-.01em}
+  .sec-sub{margin-top:8px;font-size:13.5px;line-height:1.85;color:var(--text-2);max-width:920px}
+  .sec-sub b{color:var(--text)}
+  .rule{height:1px;background:var(--line);margin-top:22px}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px}
+
+  /* ============ 诊断 ============ */
+  .diag{display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start;margin-top:22px}
+  .diag-visual{padding:22px;display:flex;gap:22px;align-items:flex-end;justify-content:center}
+  .icon-fig{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .icon-fig img{width:168px;height:168px;display:block}
+  .icon-fig .cap{font-size:11.5px;color:var(--text-3)}
+  .icon-fig .cap b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+  .diag-list{display:grid;gap:12px}
+  .diag-item{padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff}
+  .diag-item .n{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--accent);margin-bottom:6px}
+  .diag-item h4{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:4px}
+  .diag-item p{font-size:12.5px;line-height:1.8;color:var(--text-2)}
+
+  /* ============ 解剖四要素 ============ */
+  .anatomy{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px}
+  .ana{padding:18px;border:1px solid var(--line);border-radius:16px;background:#fff;display:flex;flex-direction:column;gap:12px}
+  .ana .glyph{height:88px;display:grid;place-items:center}
+  .ana h4{font-size:13.5px;font-weight:700;color:var(--ink)}
+  .ana p{font-size:12px;line-height:1.75;color:var(--text-2)}
+
+  /* ============ 候选 ============ */
+  .cands{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+  .cand{padding:20px;border:1px solid var(--line);border-radius:18px;background:#fff;display:flex;flex-direction:column;gap:14px}
+  .cand.pick{border-color:#9FD3D9;box-shadow:0 0 0 3px rgba(11,124,140,.07);position:relative}
+  .cand.pick::after{content:"推荐";position:absolute;top:14px;right:14px;font-size:10.5px;line-height:1;padding:6px 9px;border-radius:999px;background:var(--primary);color:#fff}
+  .cand-head{display:flex;align-items:flex-start;gap:14px}
+  .cand-head img{width:96px;height:96px;flex:none;display:block}
+  .cand-head .no{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--primary);margin-bottom:5px}
+  .cand-head h3{font-size:15px;font-weight:750;color:var(--ink);line-height:1.3}
+  .cand-head p{font-size:11.5px;line-height:1.65;color:var(--text-2);margin-top:5px}
+  .cand .desc{font-size:12.5px;line-height:1.8;color:var(--text-2)}
+  .cand .desc b{color:var(--ink)}
+  .ladder{display:flex;align-items:flex-end;gap:14px;padding:14px 12px;background:#F7F8F5;border-radius:12px}
+  .ladder .sz{display:flex;flex-direction:column;align-items:center;gap:5px}
+  .ladder .sz img{display:block}
+  .ladder .sz span{font-family:var(--mono);font-size:9.5px;color:var(--text-3)}
+  .cand-foot{display:flex;flex-wrap:wrap;gap:7px;padding-top:12px;border-top:1px dashed var(--line);margin-top:auto}
+  .fit{font-size:10.5px;line-height:1;padding:6px 9px;border-radius:999px;background:#EEF2EE;color:#52605A;white-space:nowrap}
+  .fit.good{background:var(--primary-light);color:var(--primary-dark)}
+  .fit.warn{background:#FDF1E9;color:#9A4A1E}
+  .fit.bad{background:#FBE9E7;color:#9B3B31}
+
+  /* ============ 最终采用 ============ */
+  .final-banner{
+    display:grid;grid-template-columns:190px 1fr;gap:24px;align-items:center;
+    margin-top:22px;padding:22px;border:1px solid #9FD3D9;border-radius:18px;
+    background:linear-gradient(135deg,#F1FAFB 0%,#FFFFFF 72%);
+  }
+  .final-banner > img{width:170px;height:170px;display:block}
+  .final-banner .no{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--primary);margin-bottom:6px}
+  .final-banner h3{font-size:18px;font-weight:750;color:var(--ink);margin-bottom:6px}
+  .final-banner p{font-size:12.5px;line-height:1.8;color:var(--text-2);max-width:640px}
+  .final-banner .ladder{margin-top:14px;max-width:430px}
+
+  /* ============ 应用 ============ */
+  .apply{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;margin-top:22px;align-items:start}
+  .apply-card{padding:22px;border:1px solid var(--line);border-radius:18px;background:#fff}
+  .apply-card h3{font-size:14.5px;font-weight:750;color:var(--ink);margin-bottom:4px}
+  .apply-card .hint{font-size:12px;line-height:1.7;color:var(--text-3);margin-bottom:16px}
+  .pair{display:flex;gap:22px;align-items:flex-end}
+  .pair .p{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .pair img{width:150px;height:150px;display:block}
+  .pair .lb{font-size:11.5px;color:var(--text-3)}
+  .pair .lb b{color:var(--ink)}
+
+  .size-row{display:flex;align-items:flex-end;gap:22px;padding:18px 16px;background:#F7F8F5;border-radius:14px}
+  .size-item{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .size-item img{display:block}
+  .size-item span{font-family:var(--mono);font-size:9.5px;color:var(--text-3)}
+  .masks{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px}
+  .mask-item{display:flex;flex-direction:column;align-items:center;gap:7px}
+  .mask{width:96px;height:96px;overflow:hidden;background:#EDF1EC}
+  .mask img{width:100%;height:100%;display:block}
+  .m-squircle{border-radius:24%}
+  .m-circle{border-radius:50%}
+  .m-rounded{border-radius:14px}
+  .mask-item span{font-size:10.5px;color:var(--text-3)}
+
+  /* ============ 导航同源 ============ */
+  .nav-demo{display:flex;align-items:flex-end;gap:36px;flex-wrap:wrap;margin-top:22px;padding:26px 24px;background:#fff;border:1px solid var(--line);border-radius:18px}
+  .nav-item{display:flex;flex-direction:column;align-items:center;gap:9px}
+  .nav-item .lb{font-size:10.5px;color:var(--text-3)}
+  .nav-item .lb b{display:block;text-align:center;color:var(--ink);font-size:11.5px;margin-bottom:2px}
+  .nav-note{margin-top:18px;padding:16px 18px;border-left:3px solid var(--primary);background:var(--primary-light);border-radius:0 12px 12px 0;font-size:12.5px;line-height:1.85;color:#2E5358}
+  .nav-note b{color:var(--primary-dark)}
+
+  /* ============ 落地 ============ */
+  .handoff{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px;align-items:start}
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  th,td{padding:12px 14px;text-align:left;font-size:12px;line-height:1.65;vertical-align:top;border-bottom:1px solid var(--line)}
+  th{background:#F7F8F5;font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--text-2);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  td code{font-family:var(--mono);font-size:10.5px;color:var(--primary-dark);background:var(--primary-light);padding:1px 5px;border-radius:5px;white-space:nowrap}
+  .check{display:grid;gap:10px;margin-top:14px}
+  .check-row{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:12px}
+  .check-row .dot{width:18px;height:18px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:10px;background:var(--primary-light);color:var(--primary-dark);margin-top:1px}
+  .check-row .dot.warn{background:#FDF1E9;color:#9A4A1E}
+  .check-row p{font-size:12px;line-height:1.7;color:var(--text-2)}
+  .check-row p b{color:var(--ink)}
+
+  .footnote{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);font-size:11.5px;line-height:1.8;color:var(--text-3)}
+  .mono{font-family:var(--mono)}
+
+  @media (max-width:1080px){
+    .diag{grid-template-columns:1fr}
+    .anatomy{grid-template-columns:repeat(2,1fr)}
+    .cands{grid-template-columns:1fr}
+    .apply,.handoff{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">S2S · APP ICON · SYMBOL REVIEW · 2026-12-06</div>
+    <h1>桌面图标「脚印」符号修正</h1>
+    <p class="lede">
+      现行图标右上角的橙色符号是「三趾 + 圆掌」，在 108px 以上会读成<b>动物脚掌</b>。本稿把它改为人类脚印：
+      <b>大趾 + 三趾 + 足弓足底</b>（2026-12-06 用户指定 iconfont 脚印）。下方给出最终合成、尺寸阶梯、底部导航同源验证与落地参数。
+    </p>
+    <div class="meta">
+      <span class="tag primary">已落码 · 2026-12-06</span>
+      <span class="tag">品牌色 #0B7C8C</span>
+      <span class="tag">脚印色 #FF6B35</span>
+      <span class="tag ok">保留「找」字矢量</span>
+      <span class="tag warn">仅替换右上角鸭头位</span>
+    </div>
+  </header>
+
+  <!-- ================= 00 诊断 ================= -->
+  <section>
+    <div class="sec-head"><span class="sec-no">00</span><h2>为什么现在像动物脚印</h2></div>
+    <p class="sec-sub">不是颜色或大小的问题，是<b>形态语言</b>的问题。三趾等距 + 圆掌 + 近似左右对称，正好命中「兽掌」的三个识别特征。</p>
+
+    <div class="diag">
+      <div class="card diag-visual">
+        <div class="icon-fig">
+          <img src="app-icon-human-before.png" alt="现行三趾兽掌图标">
+          <div class="cap"><b>现行</b>三趾 + 圆掌</div>
+        </div>
+        <div class="icon-fig">
+          <img src="app-icon-human-final.png" alt="最终人类脚印图标">
+          <div class="cap"><b>最终方案</b>大趾 + 三趾 + 足弓</div>
+        </div>
+      </div>
+      <div class="diag-list">
+        <div class="diag-item">
+          <div class="n">FINDING 01</div>
+          <h4>三趾等距，没有大趾</h4>
+          <p>人类脚印的第一识别特征是内侧明显更大的大趾。三趾等距排列没有主次，天然读成兽掌。</p>
+        </div>
+        <div class="diag-item">
+          <div class="n">FINDING 02</div>
+          <h4>圆掌替代了足弓</h4>
+          <p>人类足底是「前掌 → 内收足弓 → 拉长足跟」的连续轮廓；圆形掌垫会把这条轮廓压成一个点。</p>
+        </div>
+        <div class="diag-item">
+          <div class="n">FINDING 03</div>
+          <h4>左右近似对称</h4>
+          <p>兽掌接近左右对称；人类脚印是不对称的。大趾必须偏内侧，其余四趾沿弧线递减。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 01 解剖四要素 ================= -->
+  <section>
+    <div class="sec-head"><span class="sec-no">01</span><h2>人类脚印的四个识别要素</h2></div>
+    <p class="sec-sub">四条同时成立，才不会被读成兽掌。本次所有候选都按这四条建模。</p>
+
+    <div class="anatomy">
+      <div class="ana">
+        <div class="glyph">
+          <svg width="76" height="76" viewBox="0 0 108 108" aria-hidden="true">
+            <g fill="#E7ECEA">
+              <ellipse cx="50" cy="17.5" rx="5.4" ry="7.6" transform="rotate(-3 50 17.5)"/>
+              <ellipse cx="60" cy="15.6" rx="4.8" ry="6.9" transform="rotate(5 60 15.6)"/>
+              <ellipse cx="69" cy="19.6" rx="3.9" ry="5.7" transform="rotate(15 69 19.6)"/>
+              <ellipse cx="75.6" cy="25.6" rx="3" ry="4.6" transform="rotate(24 75.6 25.6)"/>
+              <path d="M35 43C35 36.5 42 33 50 33C61 33 70 35 74.5 40C77 44 76 50.5 72 54.5C69 57.5 69 64 68.5 71C68 81 63 88 54.5 88C46 88 41 81 42 71C42.5 66 44 62 42.5 57C41 52 37.5 49 35 43Z"/>
+            </g>
+            <ellipse cx="37" cy="25" rx="7.8" ry="9.6" transform="rotate(-10 37 25)" fill="#0B7C8C"/>
+            <circle cx="37" cy="25" r="17" fill="none" stroke="#FF6B35" stroke-width="2" stroke-dasharray="3 4"/>
+          </svg>
+        </div>
+        <h4>大趾偏移</h4>
+        <p>大趾最大、位于内侧，与其余四趾拉开间距；这是人脚与兽掌最直接的差别。</p>
+      </div>
+      <div class="ana">
+        <div class="glyph">
+          <svg width="76" height="76" viewBox="0 0 108 108" aria-hidden="true">
+            <g fill="#0B7C8C">
+              <ellipse cx="37" cy="25" rx="7.8" ry="9.6" transform="rotate(-10 37 25)"/>
+              <ellipse cx="50" cy="17.5" rx="5.4" ry="7.6" transform="rotate(-3 50 17.5)"/>
+              <ellipse cx="60" cy="15.6" rx="4.8" ry="6.9" transform="rotate(5 60 15.6)"/>
+              <ellipse cx="69" cy="19.6" rx="3.9" ry="5.7" transform="rotate(15 69 19.6)"/>
+              <ellipse cx="75.6" cy="25.6" rx="3" ry="4.6" transform="rotate(24 75.6 25.6)"/>
+            </g>
+          </svg>
+        </div>
+        <h4>趾列递减</h4>
+        <p>大趾最大，其余趾沿弧线递减；最终图标按小尺寸可读性收为「大趾 + 三趾」。</p>
+      </div>
+      <div class="ana">
+        <div class="glyph">
+          <svg width="76" height="76" viewBox="0 0 108 108" aria-hidden="true">
+            <path d="M35 43C35 36.5 42 33 50 33C61 33 70 35 74.5 40C77 44 76 50.5 72 54.5C69 57.5 69 64 68.5 71C68 81 63 88 54.5 88C46 88 41 81 42 71C42.5 66 44 62 42.5 57C41 52 37.5 49 35 43Z" fill="#0B7C8C"/>
+            <path d="M39 47C43 54 43.5 60 42 66" fill="none" stroke="#FF6B35" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="4 4"/>
+          </svg>
+        </div>
+        <h4>足弓内凹</h4>
+        <p>足底中段内侧收窄，形成负空间；没有这道内收，脚掌就会读成圆垫。</p>
+      </div>
+      <div class="ana">
+        <div class="glyph">
+          <svg width="76" height="76" viewBox="0 0 108 108" aria-hidden="true">
+            <path d="M35 43C35 36.5 42 33 50 33C61 33 70 35 74.5 40C77 44 76 50.5 72 54.5C69 57.5 69 64 68.5 71C68 81 63 88 54.5 88C46 88 41 81 42 71C42.5 66 44 62 42.5 57C41 52 37.5 49 35 43Z" fill="#0B7C8C"/>
+            <path d="M88 12V92" stroke="#FF6B35" stroke-width="2" stroke-dasharray="3 4"/>
+            <path d="M83 12H93M83 92H93" stroke="#FF6B35" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h4>足跟拉长</h4>
+        <p>整体长宽比约 1:1.7，重心落在后半段；兽掌的掌垫更接近正圆。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 02 最终与探索 ================= -->
+  <section>
+    <div class="sec-head"><span class="sec-no">02</span><h2>最终采用与探索候选</h2></div>
+    <p class="sec-sub">最终采用用户 2026-12-06 指定的 iconfont 人类脚印（fp2）；下方 A / B / C 为探索记录，保留用于说明取舍。预览均为真实「找」字 + 脚印合成，1024 画布。</p>
+
+    <div class="final-banner">
+      <img src="app-icon-human-final.png" alt="最终采用的人类脚印图标">
+      <div>
+        <div class="no">FINAL · 用户指定 fp2</div>
+        <h3>大趾 + 三趾 + 足弓足底</h3>
+        <p>保留原始 1024 坐标逐字不动，仅统一归一化到 108 局部坐标（视觉高度 80.7）；右斜 23°、隔离带 20px 与旧兽掌一致。48px 字形评审 5 分、24px 4 分。</p>
+        <div class="ladder">
+          <div class="sz"><img src="app-icon-human-final-108.png" width="108" height="108" alt="108px"><span>108</span></div>
+          <div class="sz"><img src="app-icon-human-final-48.png" width="48" height="48" alt="48px"><span>48</span></div>
+          <div class="sz"><img src="app-icon-human-final-24.png" width="24" height="24" alt="24px"><span>24</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="cands">
+      <div class="cand">
+        <div class="cand-head">
+          <img src="app-icon-human-a.png" alt="方案 A 五趾足弓">
+          <div>
+            <div class="no">CANDIDATE A</div>
+            <h3>五趾足弓</h3>
+            <p>连续足底 + 内收足弓，最接近真实足印。</p>
+          </div>
+        </div>
+        <p class="desc"><b>形态：</b>大趾最大并偏内，四趾沿弧线递减；前掌到足跟由一条连续轮廓连接，中段内侧内收。</p>
+        <div class="ladder">
+          <div class="sz"><img src="app-icon-human-a-108.png" width="108" height="108" alt="108px"><span>108</span></div>
+          <div class="sz"><img src="app-icon-human-a-48.png" width="48" height="48" alt="48px"><span>48</span></div>
+          <div class="sz"><img src="app-icon-human-a-24.png" width="24" height="24" alt="24px"><span>24</span></div>
+        </div>
+        <div class="cand-foot">
+          <span class="fit good">字形 48px 5 分</span>
+          <span class="fit good">字形 24px 可辨</span>
+          <span class="fit good">视觉重量稳</span>
+        </div>
+      </div>
+
+      <div class="cand">
+        <div class="cand-head">
+          <img src="app-icon-human-b.png" alt="方案 B 双段足底">
+          <div>
+            <div class="no">CANDIDATE B</div>
+            <h3>双段足底</h3>
+            <p>前掌与足跟分离，最像「足迹轨道」。</p>
+          </div>
+        </div>
+        <p class="desc"><b>形态：</b>五趾 + 独立前掌垫 + 独立足跟垫。语义最直白，但小尺寸下足跟会缩成第二颗点。</p>
+        <div class="ladder">
+          <div class="sz"><img src="app-icon-human-b-108.png" width="108" height="108" alt="108px"><span>108</span></div>
+          <div class="sz"><img src="app-icon-human-b-48.png" width="48" height="48" alt="48px"><span>48</span></div>
+          <div class="sz"><img src="app-icon-human-b-24.png" width="24" height="24" alt="24px"><span>24</span></div>
+        </div>
+        <div class="cand-foot">
+          <span class="fit warn">足跟易糊</span>
+          <span class="fit bad">24px 两段粘连</span>
+        </div>
+      </div>
+
+      <div class="cand">
+        <div class="cand-head">
+          <img src="app-icon-human-c.png" alt="方案 C 五趾展开">
+          <div>
+            <div class="no">CANDIDATE C</div>
+            <h3>五趾展开</h3>
+            <p>加大趾距，换小尺寸清晰度。</p>
+          </div>
+        </div>
+        <p class="desc"><b>形态：</b>与 A 同构，但五趾更展开、脚掌略窄。108px 以下趾间更清楚，代价是大尺寸时略松散。</p>
+        <div class="ladder">
+          <div class="sz"><img src="app-icon-human-c-108.png" width="108" height="108" alt="108px"><span>108</span></div>
+          <div class="sz"><img src="app-icon-human-c-48.png" width="48" height="48" alt="48px"><span>48</span></div>
+          <div class="sz"><img src="app-icon-human-c-24.png" width="24" height="24" alt="24px"><span>24</span></div>
+        </div>
+        <div class="cand-foot">
+          <span class="fit good">108px 趾间清楚</span>
+          <span class="fit warn">24px 略粘连</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 03 桌面图标应用 ================= -->
+  <section>
+    <div class="sec-head"><span class="sec-no">03</span><h2>桌面图标实景合成</h2></div>
+    <p class="sec-sub">保留原「找」字矢量与品牌底，<b>只替换右上角鸭头位</b>；脚印 1:1 对齐原鸭头中心，隔离带仍为 20px。下图为真实字体渲染，不是示意图。</p>
+
+    <div class="apply">
+      <div class="apply-card">
+        <h3>替换前后</h3>
+        <div class="hint">1024 画布，同字体、同字重、同隔离带。</div>
+        <div class="pair">
+          <div class="p"><img src="app-icon-human-before.png" alt="替换前"><div class="lb"><b>替换前</b>三趾兽掌</div></div>
+          <div class="p"><img src="app-icon-human-final.png" alt="替换后"><div class="lb"><b>替换后</b>最终方案 fp2</div></div>
+        </div>
+      </div>
+
+      <div class="apply-card">
+        <h3>尺寸阶梯与遮罩</h3>
+        <div class="hint">桌面实际尺寸与 Android 自适应遮罩下的表现。</div>
+        <div class="size-row">
+          <div class="size-item"><img src="app-icon-human-final-108.png" width="108" height="108" alt="108px 图标"><span>108</span></div>
+          <div class="size-item"><img src="app-icon-human-final-48.png" width="48" height="48" alt="48px 图标"><span>48</span></div>
+          <div class="size-item"><img src="app-icon-human-final-24.png" width="24" height="24" alt="24px 图标"><span>24</span></div>
+        </div>
+        <div class="masks">
+          <div class="mask-item"><div class="mask m-squircle"><img src="app-icon-human-final.png" alt="Squircle"></div><span>Squircle</span></div>
+          <div class="mask-item"><div class="mask m-circle"><img src="app-icon-human-final.png" alt="Circle"></div><span>Circle</span></div>
+          <div class="mask-item"><div class="mask m-rounded"><img src="app-icon-human-final.png" alt="Rounded"></div><span>Rounded</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-note">
+      <b>小尺寸说明：</b>脚印在图标内是「找」字右上角的点符号，24–48px 会退化为品牌色点。这一点与替换前的兽掌完全一致，<b>不是本次新增问题</b>；人脚特征的验收看 108px 及以上。
+    </div>
+  </section>
+
+  <!-- ================= 04 底部导航同源 ================= -->
+  <section>
+    <div class="sec-head"><span class="sec-no">04</span><h2>底部导航同源验证</h2></div>
+    <p class="sec-sub">发布键的 inverse 脚印与桌面图标共用同一套几何真源。圆盘与双波纹圈不动，只把内部脚印换成最终 fp2（用户指定脚印）；32dp 下仍保持可辨。</p>
+
+    <div class="nav-demo">
+      <div class="nav-item">
+        <svg width="120" height="120" viewBox="0 0 1024 1024" aria-label="导航选中态">
+          <g fill="#0B7C8C">
+            <path d="M115.46 506 A395.84 395.84 0 1 0 907.14 506 A395.84 395.84 0 1 0 115.46 506 Z M149.43 506 A361.87 361.87 0 1 0 873.17 506 A361.87 361.87 0 1 0 149.43 506 Z" fill-rule="evenodd"/>
+            <path d="M205.46 506 A305.84 305.84 0 1 0 817.14 506 A305.84 305.84 0 1 0 205.46 506 Z M237.76 506 A273.54 273.54 0 1 0 784.84 506 A273.54 273.54 0 1 0 237.76 506 Z" fill-rule="evenodd"/>
+            <circle cx="506" cy="506" r="227.08"/>
+          </g>
+          <g transform="translate(506 500) rotate(14) scale(0.26795) translate(-512 -512)" fill="#FFFFFF">
+            <circle cx="196.105" cy="158.906" r="158.955"/>
+            <circle cx="490.140" cy="79.477" r="79.480"/>
+            <circle cx="720.571" cy="99.311" r="79.480"/>
+            <circle cx="907.329" cy="202.626" r="79.480"/>
+            <path d="M284.478 407.255 C284.478 407.255 335.137 267.204 528.832 243.366 C528.832 243.366 827.849 222.507 879.346 517.320 C904.489 661.375 894.013 973.415 662.928 1020.905 C607.147 1032.360 445.394 1018.112 466.253 872.103 C473.610 820.468 522.034 736.428 466.253 663.518 C427.514 612.861 233.820 597.962 284.478 407.255 Z"/>
+          </g>
+        </svg>
+        <div class="lb"><b>选中态 · 120</b>发布键</div>
+      </div>
+
+      <div class="nav-item">
+        <svg width="64" height="64" viewBox="0 0 1024 1024" aria-label="导航选中态 64">
+          <g fill="#0B7C8C">
+            <path d="M115.46 506 A395.84 395.84 0 1 0 907.14 506 A395.84 395.84 0 1 0 115.46 506 Z M149.43 506 A361.87 361.87 0 1 0 873.17 506 A361.87 361.87 0 1 0 149.43 506 Z" fill-rule="evenodd"/>
+            <path d="M205.46 506 A305.84 305.84 0 1 0 817.14 506 A305.84 305.84 0 1 0 205.46 506 Z M237.76 506 A273.54 273.54 0 1 0 784.84 506 A273.54 273.54 0 1 0 237.76 506 Z" fill-rule="evenodd"/>
+            <circle cx="506" cy="506" r="227.08"/>
+          </g>
+          <g transform="translate(506 500) rotate(14) scale(0.26795) translate(-512 -512)" fill="#FFFFFF">
+            <circle cx="196.105" cy="158.906" r="158.955"/>
+            <circle cx="490.140" cy="79.477" r="79.480"/>
+            <circle cx="720.571" cy="99.311" r="79.480"/>
+            <circle cx="907.329" cy="202.626" r="79.480"/>
+            <path d="M284.478 407.255 C284.478 407.255 335.137 267.204 528.832 243.366 C528.832 243.366 827.849 222.507 879.346 517.320 C904.489 661.375 894.013 973.415 662.928 1020.905 C607.147 1032.360 445.394 1018.112 466.253 872.103 C473.610 820.468 522.034 736.428 466.253 663.518 C427.514 612.861 233.820 597.962 284.478 407.255 Z"/>
+          </g>
+        </svg>
+        <div class="lb"><b>选中态 · 64</b>导航栏</div>
+      </div>
+
+      <div class="nav-item">
+        <svg width="32" height="32" viewBox="0 0 1024 1024" aria-label="导航选中态 32">
+          <g fill="#0B7C8C">
+            <path d="M115.46 506 A395.84 395.84 0 1 0 907.14 506 A395.84 395.84 0 1 0 115.46 506 Z M149.43 506 A361.87 361.87 0 1 0 873.17 506 A361.87 361.87 0 1 0 149.43 506 Z" fill-rule="evenodd"/>
+            <path d="M205.46 506 A305.84 305.84 0 1 0 817.14 506 A305.84 305.84 0 1 0 205.46 506 Z M237.76 506 A273.54 273.54 0 1 0 784.84 506 A273.54 273.54 0 1 0 237.76 506 Z" fill-rule="evenodd"/>
+            <circle cx="506" cy="506" r="227.08"/>
+          </g>
+          <g transform="translate(506 500) rotate(14) scale(0.26795) translate(-512 -512)" fill="#FFFFFF">
+            <circle cx="196.105" cy="158.906" r="158.955"/>
+            <circle cx="490.140" cy="79.477" r="79.480"/>
+            <circle cx="720.571" cy="99.311" r="79.480"/>
+            <circle cx="907.329" cy="202.626" r="79.480"/>
+            <path d="M284.478 407.255 C284.478 407.255 335.137 267.204 528.832 243.366 C528.832 243.366 827.849 222.507 879.346 517.320 C904.489 661.375 894.013 973.415 662.928 1020.905 C607.147 1032.360 445.394 1018.112 466.253 872.103 C473.610 820.468 522.034 736.428 466.253 663.518 C427.514 612.861 233.820 597.962 284.478 407.255 Z"/>
+          </g>
+        </svg>
+        <div class="lb"><b>选中态 · 32</b>真机尺寸</div>
+      </div>
+
+      <div class="nav-item">
+        <svg width="64" height="64" viewBox="0 0 1024 1024" aria-label="导航未选中态">
+          <g fill="#9AA3A8">
+            <path d="M115.46 506 A395.84 395.84 0 1 0 907.14 506 A395.84 395.84 0 1 0 115.46 506 Z M149.43 506 A361.87 361.87 0 1 0 873.17 506 A361.87 361.87 0 1 0 149.43 506 Z" fill-rule="evenodd"/>
+            <path d="M205.46 506 A305.84 305.84 0 1 0 817.14 506 A305.84 305.84 0 1 0 205.46 506 Z M237.76 506 A273.54 273.54 0 1 0 784.84 506 A273.54 273.54 0 1 0 237.76 506 Z" fill-rule="evenodd"/>
+            <circle cx="506" cy="506" r="227.08"/>
+          </g>
+          <g transform="translate(506 500) rotate(14) scale(0.26795) translate(-512 -512)" fill="#FFFFFF">
+            <circle cx="196.105" cy="158.906" r="158.955"/>
+            <circle cx="490.140" cy="79.477" r="79.480"/>
+            <circle cx="720.571" cy="99.311" r="79.480"/>
+            <circle cx="907.329" cy="202.626" r="79.480"/>
+            <path d="M284.478 407.255 C284.478 407.255 335.137 267.204 528.832 243.366 C528.832 243.366 827.849 222.507 879.346 517.320 C904.489 661.375 894.013 973.415 662.928 1020.905 C607.147 1032.360 445.394 1018.112 466.253 872.103 C473.610 820.468 522.034 736.428 466.253 663.518 C427.514 612.861 233.820 597.962 284.478 407.255 Z"/>
+          </g>
+        </svg>
+        <div class="lb"><b>未选中 · 64</b>textSecondary</div>
+      </div>
+    </div>
+
+    <div class="nav-note">
+      <b>同源规则：</b>桌面图标、底部导航、登录页品牌位共用 <span class="mono">FootprintGeometry</span> 一份几何；本次只改几何，不改圆盘、波纹圈、颜色与尺寸结构。禁止在任一处再复制几何字面量。
+    </div>
+  </section>
+
+  <!-- ================= 05 最终落地 ================= -->
+  <section>
+    <div class="sec-head"><span class="sec-no">05</span><h2>最终落地</h2></div>
+    <p class="sec-sub"><b>最终采用用户指定的 fp2（大趾 + 三趾 + 足弓足底）</b>：保留 iconfont 原始 1024 坐标，统一归一化到 108 局部坐标；48px 字形评审 5 分、24px 4 分，已按下方清单落码。</p>
+
+    <div class="handoff">
+      <div>
+        <table>
+          <thead><tr><th>落地文件</th><th>改动内容</th></tr></thead>
+          <tbody>
+            <tr><td><code>lib/core/ui/footprint_geometry.dart</code></td><td>三趾 <code>toes</code> + <code>palmPath()</code> → fp2 <code>toes</code> + <code>solePath()</code>；保留 1024 原始坐标，<code>paint</code> 内归一化到 108 局部坐标</td></tr>
+            <tr><td><code>assets/footprint-standalone.svg</code></td><td>发布键 inverse 脚印：只换内部脚印组</td></tr>
+            <tr><td><code>assets/app-icon-ios.svg</code></td><td>右上角脚印组替换，找字环不动</td></tr>
+            <tr><td><code>assets/app-icon-android-foreground.svg</code></td><td>同上，按 675.84 内层坐标重算缩放</td></tr>
+            <tr><td><code>assets/duck-symbol-*.svg</code></td><td>full / inverse / compact / mono / mini 五档环内脚印同步；按旧脚印视觉尺寸换算缩放，mini 居中避让圆盘裁切</td></tr>
+            <tr><td><code>assets/logo-*.svg</code> / <code>splash.svg</code> / <code>empty-state.svg</code></td><td>品牌锁定、启动页、空状态内脚印同步</td></tr>
+            <tr><td><code>docs/design/ui/message-center.html</code></td><td>服务号头像内联 <code>&lt;symbol&gt;</code> 由 fp0 更新为 fp2，尺寸 23×23</td></tr>
+            <tr><td><code>icon-preview/build_android_foonote.py</code></td><td><code>FP_TOES</code> / <code>FP_SOLE_PATH_D</code> / <code>FP_SCALE</code> / 偏移量</td></tr>
+            <tr><td><code>lib/router/home_shell.dart</code></td><td>复用 <code>FootprintGeometry</code>，结构无需改动</td></tr>
+            <tr><td><code>android/.../mipmap-*</code></td><td>五档 <code>ic_launcher</code> 与前景层重出</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div>
+        <div class="apply-card" style="padding:18px 20px">
+          <h3 style="margin-bottom:10px">几何参数（原始 1024 → 108 归一化）</h3>
+          <table>
+            <tbody>
+              <tr><td>旋转</td><td><code>23°</code>（沿用现参数）</td></tr>
+              <tr><td>外层缩放</td><td><code>1.35</code>（归一化后视觉高度 80.7）</td></tr>
+              <tr><td>归一化</td><td><code>80.7 / 1024</code>，中心由 <code>(512,512)</code> 映射到 <code>(54,54)</code></td></tr>
+              <tr><td>偏移</td><td><code>(+13, −23)</code> 对齐原鸭头位</td></tr>
+              <tr><td>隔离带</td><td><code>GAP = 20</code> 不变</td></tr>
+              <tr><td>趾列</td><td>大趾 <code>r=158.955</code>，其余三趾 <code>r=79.48</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="check">
+          <div class="check-row"><span class="dot">✓</span><p><b>找字不变</b>：字重、圆头、隔离带与旧资产一致，仅右上角符号替换。</p></div>
+          <div class="check-row"><span class="dot">✓</span><p><b>字形评审</b>：MCP <span class="mono">icon_review</span> 字形 48px 5 分 / 24px 4 分，<span class="mono">recognizable24 = true</span>。</p></div>
+          <div class="check-row"><span class="dot">✓</span><p><b>占位与重量</b>：字形占位 24.9%（旧兽掌 13.4%）；造型更饱满，108px 以上辨识明显提升。</p></div>
+          <div class="check-row"><span class="dot">✓</span><p><b>已落码</b>：Dart 几何、三份 SVG、Android 五档 mipmap 已按 fp2 更新；登录/消息/发布键同源生效。</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      设计依据：本地设计能力库 §4.5 图标生成与校验（MCP icon_render / icon_review）。最终采用用户 2026-12-06 指定的 iconfont 脚印（fp2），已同步
+      <span class="mono">lib/core/ui/footprint_geometry.dart</span>、全部品牌组合 SVG（9 份）、<span class="mono">message-center.html</span> 内联符号与 Android 五档 mipmap；预览图位于
+      <span class="mono">docs/design/ui/app-icon-human-final*.png</span>。实心品牌符号不适用 icon-spec-v2 的 1.8–2.0 线宽口径，故以小尺寸可辨性与实景合成为验收依据。
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
