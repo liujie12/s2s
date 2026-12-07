@@ -1,7 +1,7 @@
 /// 个人中心页（PRD §10.1 `profile-screen`；[B2-11]）。
 ///
 /// 结构（对齐设计稿 `buildProfile`）：头部卡（头像 + 昵称/脱敏号 + 实名状态）
-/// → 五个入口行（我的发布/我的收藏/通知中心/信任与认证/设置）→ 退出登录。
+/// → 六个入口行（我的发布/我的收藏/通知中心/信任与认证/意见反馈/设置）→ 退出登录。
 ///
 /// 数据两条流：头部取 [myProfileProvider]（`GET /users/me`），入口右侧角标取
 /// [myPageBadgesProvider]（并行聚合三路）。角标独立降级：未就绪时不显右值，
@@ -97,6 +97,7 @@ class ProfileScreen extends ConsumerWidget {
                     onTapNotifications: () =>
                         context.push(AppRoutes.notifications),
                     onTapTrust: () => context.push(AppRoutes.trust),
+                    onTapFeedback: () => context.push(AppRoutes.feedback),
                     onTapSettings: () => context.push(AppRoutes.settings),
                   ),
                   _SignOutButton(
@@ -583,13 +584,13 @@ class _RealnameChip extends StatelessWidget {
   }
 }
 
-/// 入口行组（五个入口，每行右侧角标 + chevron）。
+/// 入口行组（六个入口，每行右侧角标 + chevron）。
 class _EntryGroup extends StatelessWidget {
   /// 构造入口行组。
   ///
   /// 参数：[badges] 角标快照（null＝未就绪，不显右值）；[realnamePassed] 是否已实名；
-  ///   [onTapMyPublish]/[onTapFavorites]/[onTapNotifications]/[onTapTrust]/[onTapSettings]
-  ///   各入口点击回调。
+  ///   [onTapMyPublish]/[onTapFavorites]/[onTapNotifications]/[onTapTrust]/
+  ///   [onTapFeedback]/[onTapSettings] 各入口点击回调。
   const _EntryGroup({
     required this.badges,
     required this.realnamePassed,
@@ -597,6 +598,7 @@ class _EntryGroup extends StatelessWidget {
     required this.onTapFavorites,
     required this.onTapNotifications,
     required this.onTapTrust,
+    required this.onTapFeedback,
     required this.onTapSettings,
   });
 
@@ -617,6 +619,9 @@ class _EntryGroup extends StatelessWidget {
 
   /// 信任与认证入口回调。
   final VoidCallback onTapTrust;
+
+  /// 意见反馈入口回调。
+  final VoidCallback onTapFeedback;
 
   /// 设置入口回调。
   final VoidCallback onTapSettings;
@@ -649,6 +654,11 @@ class _EntryGroup extends StatelessWidget {
             value: realnamePassed ? null : '去完善',
             emphasize: !realnamePassed,
             onTap: onTapTrust,
+          ),
+          _EntryRow(
+            label: '意见反馈',
+            value: null,
+            onTap: onTapFeedback,
           ),
           _EntryRow(
             label: '设置',

@@ -323,7 +323,8 @@ final List<RouteBase> _routes = [
   ),
   GoRoute(
     path: AppRoutes.feedback,
-    // 2026-12-04：意见反馈（feedback-screen），入口在设置页「关于」组。
+    // 2026-12-04：意见反馈（feedback-screen）；2026-12-07 起入口迁到「我的」页，
+    // 与「设置」并列（设置页不再重复）。
     builder: (context, state) => const FeedbackScreen(),
   ),
   GoRoute(
