@@ -192,6 +192,13 @@ const List<RegisteredSecretFinding> registeredSecretFindings = [
     reason: '§三「当前节点」B2-6a 条目摘要引用了任务书的表单答案',
     remediation: '无需作废；同上',
   ),
+  RegisteredSecretFinding(
+    file: '说明文档.md',
+    lineContains: '30fbc1a8a7a4d57e9cb87bfd9b22d076',
+    provider: 'Android 签名证书 MD5 指纹（公开信息，非私钥）',
+    reason: '§三 2026-12-07 release 条目以小写形式引用同一证书 MD5（与 B2-6a 同值）',
+    remediation: '无需作废；如后续统一改为省略式写法，可移除本登记',
+  ),
 ];
 
 /// 不参与密钥扫描的路径后缀/目录（依赖锁、生成物、第三方资产、二进制文档）。
