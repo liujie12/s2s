@@ -444,22 +444,23 @@ class _FootprintPainter extends CustomPainter {
     canvas.save();
     canvas.scale(size.width / 1024);
 
-    final Paint bandPaint = Paint()
-      ..color = fill
-      ..style = PaintingStyle.stroke;
+    final Paint ringPaint = Paint()..color = fill;
 
-    // 波纹圈 1：外 395.84 / 内 361.87 → 环带半径取中、描边取差
-    canvas.drawCircle(
-      _center,
-      (395.84 + 361.87) / 2,
-      bandPaint..strokeWidth = 395.84 - 361.87,
-    );
-    // 波纹圈 2：外 305.84 / 内 273.54
-    canvas.drawCircle(
-      _center,
-      (305.84 + 273.54) / 2,
-      bandPaint..strokeWidth = 305.84 - 273.54,
-    );
+    // 波纹圈 1：外 395.84 / 内 361.87。
+    // 用「双圆 evenOdd 填充」而非描边：Impeller 不保证按画布矩阵缩放
+    // strokeWidth，32dp 下 1dp 的圈会被画成约 34dp 粗环，糊成实心圆。
+    final Path ring1 = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addOval(Rect.fromCircle(center: _center, radius: 395.84))
+      ..addOval(Rect.fromCircle(center: _center, radius: 361.87));
+    canvas.drawPath(ring1, ringPaint);
+
+    // 波纹圈 2：外 305.84 / 内 273.54。
+    final Path ring2 = Path()
+      ..fillType = PathFillType.evenOdd
+      ..addOval(Rect.fromCircle(center: _center, radius: 305.84))
+      ..addOval(Rect.fromCircle(center: _center, radius: 273.54));
+    canvas.drawPath(ring2, ringPaint);
 
     // 中央实心圆盘 r=227.08
     canvas.drawCircle(
