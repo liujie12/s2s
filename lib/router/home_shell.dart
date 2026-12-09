@@ -82,6 +82,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
   void initState() {
     super.initState();
     final push = ref.read(pushServiceProvider);
+    // 每次进入首页都补报一次厂商 token：覆盖「登录时取 token 失败/网络抖动」
+    // 与「重装后会话仍在、不会再次走登录回调」两种场景。
+    unawaited(push.registerIfAvailable());
     _clickSubscription = push.clicks.listen(_onPushClick);
     unawaited(_consumeInitialClick(push));
   }

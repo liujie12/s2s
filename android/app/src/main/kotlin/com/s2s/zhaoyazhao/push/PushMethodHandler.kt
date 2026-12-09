@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import android.util.Log
 import com.huawei.hms.aaid.HmsInstanceId
 import com.s2s.zhaoyazhao.BuildConfig
 import com.xiaomi.mipush.sdk.MiPushClient
@@ -70,20 +71,33 @@ class PushMethodHandler(private val activity: Activity) : MethodChannel.MethodCa
      * @param result 异步回执。
      */
     private fun registerPush(result: MethodChannel.Result) {
+        Log.i(
+            TAG,
+            "registerPush 入口 miId=${BuildConfig.MIPUSH_APP_ID.isNotBlank()} " +
+                "miKey=${BuildConfig.MIPUSH_APP_KEY.isNotBlank()} " +
+                "hwIdLen=${BuildConfig.HUAWEI_PUSH_APP_ID.length}",
+        )
         var anyConfigured = false
         // 小米：regId 通过 MiPushReceiver.onReceiveRegisterResult 异步回传。
+        // 非小米机型上 MiPushClient 可能抛异常，必须与华为通道隔离，否则会把华为注册一起打断。
         if (BuildConfig.MIPUSH_APP_ID.isNotBlank() && BuildConfig.MIPUSH_APP_KEY.isNotBlank()) {
-            MiPushClient.registerPush(
-                activity.applicationContext,
-                BuildConfig.MIPUSH_APP_ID,
-                BuildConfig.MIPUSH_APP_KEY,
-            )
             anyConfigured = true
+            runCatching {
+                MiPushClient.registerPush(
+                    activity.applicationContext,
+                    BuildConfig.MIPUSH_APP_ID,
+                    BuildConfig.MIPUSH_APP_KEY,
+                )
+            }.onFailure {
+                Log.w(TAG, "小米推送注册失败，跳过该通道（不影响华为）", it)
+            }
         }
         // 华为：token 通过 HmsPushService.onNewToken 回传；这里补一次主动拉取兜底。
         if (BuildConfig.HUAWEI_PUSH_APP_ID.isNotBlank()) {
             anyConfigured = true
             Thread { requestHuaweiToken(activity.applicationContext) }.start()
+        } else {
+            Log.w(TAG, "华为 AppID 为空，跳过华为通道")
         }
         result.success(if (anyConfigured) STATUS_OK else STATUS_NOT_CONFIGURED)
     }
@@ -100,7 +114,14 @@ class PushMethodHandler(private val activity: Activity) : MethodChannel.MethodCa
         val appId = BuildConfig.HUAWEI_PUSH_APP_ID
         runCatching {
             val token = HmsInstanceId.getInstance(context).getToken(appId, HUAWEI_TOKEN_SCOPE)
-            if (!token.isNullOrBlank()) saveToken(context, CHANNEL_HW, token)
+            if (!token.isNullOrBlank()) {
+                Log.i(TAG, "华为 token 获取成功 appId=$appId len=${token.length}")
+                saveToken(context, CHANNEL_HW, token)
+            } else {
+                Log.w(TAG, "华为 token 为空 appId=$appId")
+            }
+        }.onFailure {
+            Log.w(TAG, "华为 token 获取失败 appId=$appId", it)
         }
     }
 
@@ -160,6 +181,9 @@ class PushMethodHandler(private val activity: Activity) : MethodChannel.MethodCa
     }
 
     companion object {
+        /** 日志标签（华为取 token 成败；不打印 token 内容）。 */
+        private const val TAG = "S2sPush"
+
         /** 通道名（与 Dart 侧 PushService.channelName 同名）。 */
         const val CHANNEL_NAME = "com.s2s.zhaoyazhao/push"
 
