@@ -12,8 +12,9 @@
 ///
 /// 四键图标一律矢量（PRD §10.2「不得用 emoji」）：`map` / 脚印 inverse /
 /// 线性对话气泡 / `person`。脚印几何真源是
-/// prototype-figma/assets/footprint-standalone.svg，见 [_FootprintPainter] 文件头说明；
-/// 气泡几何取自设计稿 §01 的原始 path，见 [_BubblePainter]。
+/// prototype-figma/assets/footprint-standalone.svg，绘制唯一实现见
+/// [BrandMarkPainter]；气泡几何取自设计稿 §01 的原始 path，由
+/// [MessageBubbleIcon] 绘制。
 ///
 /// **未读唯一来源**（KTD14）：Tab 数字角标读 [unreadSummaryProvider]，不在本壳
 /// 或任何页面做二次求和；0 时不渲染角标，超过 [NfrChat.unreadBadgeMax] 显示
@@ -21,14 +22,13 @@
 library;
 
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../core/badge/app_badge.dart';
-import '../core/ui/footprint_geometry.dart';
+import '../core/ui/brand_mark.dart';
 import '../design_tokens.dart';
 import '../features/auth/auth_repository.dart';
 import '../features/message/conversation_entry.dart';
@@ -117,13 +117,15 @@ class _HomeShellState extends ConsumerState<HomeShell> {
     final conversationId = target.targetId!;
 
     var items = ref.read(conversationsProvider).asData?.value.items;
-    var conversation =
-        items == null ? null : conversationById(items, conversationId);
+    var conversation = items == null
+        ? null
+        : conversationById(items, conversationId);
     if (conversation == null) {
       await ref.read(conversationsProvider.notifier).refresh();
       items = ref.read(conversationsProvider).asData?.value.items;
-      conversation =
-          items == null ? null : conversationById(items, conversationId);
+      conversation = items == null
+          ? null
+          : conversationById(items, conversationId);
     }
     if (!mounted) return;
 
@@ -135,9 +137,9 @@ class _HomeShellState extends ConsumerState<HomeShell> {
       return;
     }
     context.go(AppRoutes.messages);
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('该会话已隐藏，可在消息列表查看')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('该会话已隐藏，可在消息列表查看')));
   }
 
   /// 切换底部分支；「我的」要求登录，未登录时先打开登录页，登录成功后再落到「我的」。
@@ -306,7 +308,11 @@ class _TabItem extends StatelessWidget {
                 children: [
                   glyph,
                   if (badge != null && badge.isNotEmpty)
-                    Positioned(top: -6, left: 14, child: _TabBadge(label: badge)),
+                    Positioned(
+                      top: -6,
+                      left: 14,
+                      child: _TabBadge(label: badge),
+                    ),
                 ],
               ),
             ),
@@ -357,7 +363,6 @@ class _TabBadge extends StatelessWidget {
     );
   }
 }
-
 
 /// 「发布」中键。
 ///
@@ -421,75 +426,12 @@ class _FootprintIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomPaint(
       size: Size.square(size),
-      painter: _FootprintPainter(fill: fill),
+      // 圈盘同色 + 足迹白色（反相），与启动页「白色圈盘 + 主色足迹」共用同一份几何。
+      painter: BrandMarkPainter(
+        ringColor: fill,
+        discColor: fill,
+        footprintColor: const Color(AppColors.surface),
+      ),
     );
-  }
-}
-
-/// 脚印绘制器（inverse 变体：双波纹圈 + 中央圆盘 + 白色脚印）。
-///
-/// 坐标系：画布缩放到 `size / 1024`，坐标直接沿用 footprint-standalone.svg
-/// 原文；脚印部分复用共享真源 [FootprintGeometry]（与 SVG / Android
-/// build_android_foonote.py 同一份 fp2 坐标）。
-class _FootprintPainter extends CustomPainter {
-  const _FootprintPainter({required this.fill});
-
-  final Color fill;
-
-  /// 波纹圈 / 圆盘公共圆心（inverse SVG：cx=511.3, cy=506）。
-  static const Offset _center = Offset(511.3, 506);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 1024);
-
-    final Paint ringPaint = Paint()..color = fill;
-
-    // 波纹圈 1：外 395.84 / 内 361.87。
-    // 用「双圆 evenOdd 填充」而非描边：Impeller 不保证按画布矩阵缩放
-    // strokeWidth，32dp 下 1dp 的圈会被画成约 34dp 粗环，糊成实心圆。
-    final Path ring1 = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addOval(Rect.fromCircle(center: _center, radius: 395.84))
-      ..addOval(Rect.fromCircle(center: _center, radius: 361.87));
-    canvas.drawPath(ring1, ringPaint);
-
-    // 波纹圈 2：外 305.84 / 内 273.54。
-    final Path ring2 = Path()
-      ..fillType = PathFillType.evenOdd
-      ..addOval(Rect.fromCircle(center: _center, radius: 305.84))
-      ..addOval(Rect.fromCircle(center: _center, radius: 273.54));
-    canvas.drawPath(ring2, ringPaint);
-
-    // 中央实心圆盘 r=227.08
-    canvas.drawCircle(
-      _center,
-      227.08,
-      Paint()
-        ..color = fill
-        ..style = PaintingStyle.fill,
-    );
-
-    // 白色脚印：translate(506.1,506) rotate(14°) scale(3.60) translate(-center)
-    final Paint fpPaint = Paint()
-      ..color = const Color(0xFFFFFFFF)
-      ..style = PaintingStyle.fill;
-    canvas.save();
-    canvas
-      ..translate(506.1, 506)
-      ..rotate(14 * math.pi / 180)
-      ..scale(3.60)
-      ..translate(-FootprintGeometry.center.dx, -FootprintGeometry.center.dy);
-
-    // 大趾 + 三趾 + 足弓足底：几何复用共享真源，禁在此复制坐标字面量（规范 §1.1）。
-    FootprintGeometry.paint(canvas, fpPaint);
-    canvas.restore();
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _FootprintPainter oldDelegate) {
-    return oldDelegate.fill != fill;
   }
 }

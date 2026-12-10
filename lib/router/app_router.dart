@@ -50,6 +50,7 @@ import '../features/publish/publish_screen_args.dart';
 import '../features/publish/publish_success_screen.dart';
 import '../features/publish/route_pair_picker_screen.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/splash/splash_screen.dart';
 
 /// 路由路径常量。
 ///
@@ -59,6 +60,8 @@ class AppRoutes {
   const AppRoutes._();
 
   // ── 准入 ──
+  /// 冷启动品牌启动页（PRD §10.1 splash-screen）：无交互，播完即分流。
+  static const String splash = '/splash';
   static const String privacyGate = '/privacy-gate';
   static const String login = '/login';
 
@@ -126,7 +129,7 @@ class AppRoutes {
 /// 各页自查等于每加一页就多一个可能漏判的地方，而漏判的后果是上架驳回。
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.splash,
 
     // 同意状态一变就重算重定向。没有它，用户在协议门点「同意」后仍会停在门内。
     refreshListenable: _ConsentListenable(ref),
@@ -135,6 +138,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     ///
     /// 返回：需要跳转时返回目标路径，无需跳转返回 null。
     redirect: (context, state) {
+      // 启动页自行决定去向（需等首帧动效与同意态读盘完成）；此处放行，
+      // 否则刚进启动页就会被守卫改写，品牌首帧一闪而过。
+      if (state.matchedLocation == AppRoutes.splash) return null;
+
       final status = ref.read(privacyConsentProvider);
       final atGate = state.matchedLocation == AppRoutes.privacyGate;
 
@@ -173,6 +180,10 @@ class _ConsentListenable extends ChangeNotifier {
 ///   由壳内 push 后覆盖底部导航，属标准「全屏页」语义。
 final List<RouteBase> _routes = [
   GoRoute(
+    path: AppRoutes.splash,
+    builder: (context, state) => const SplashScreen(),
+  ),
+  GoRoute(
     path: AppRoutes.privacyGate,
     builder: (context, state) => const PrivacyGateScreen(),
   ),
@@ -181,47 +192,53 @@ final List<RouteBase> _routes = [
         HomeShell(navigationShell: navigationShell),
     branches: [
       // 丫圈：地图（/）与列表（/list）是同层级两视图，靠 context.go 互切。
-      StatefulShellBranch(routes: [
-        GoRoute(
-          path: AppRoutes.home,
-          builder: (context, state) => const MapScreen(),
-        ),
-        GoRoute(
-          path: AppRoutes.list,
-          builder: (context, state) => const ListScreen(),
-        ),
-      ]),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.home,
+            builder: (context, state) => const MapScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.list,
+            builder: (context, state) => const ListScreen(),
+          ),
+        ],
+      ),
       // 消息：会话列表（服务号 + 会话行）。会话详情作为子路由挂在本分支，
       // 使切 Tab 不丢会话栈（R33 / 计划 U11 测试场景）。
-      StatefulShellBranch(routes: [
-        GoRoute(
-          path: AppRoutes.messages,
-          builder: (context, state) => const MessageListScreen(),
-          routes: [
-            GoRoute(
-              // 子路由用相对路径（go_router 约定），对外路径为 [AppRoutes.messageDetail]。
-              path: ':id',
-              builder: (context, state) => ConversationScreen(
-                conversationId:
-                    int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
-                // extra 传 [ConversationDto]（列表行），供标题、头像与取号跳转；
-                // 深链/推送允许为空，此时只缺帖子上下文，消息主链照常可用。
-                peer: state.extra is ConversationDto
-                    ? state.extra! as ConversationDto
-                    : null,
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.messages,
+            builder: (context, state) => const MessageListScreen(),
+            routes: [
+              GoRoute(
+                // 子路由用相对路径（go_router 约定），对外路径为 [AppRoutes.messageDetail]。
+                path: ':id',
+                builder: (context, state) => ConversationScreen(
+                  conversationId:
+                      int.tryParse(state.pathParameters['id'] ?? '') ?? -1,
+                  // extra 传 [ConversationDto]（列表行），供标题、头像与取号跳转；
+                  // 深链/推送允许为空，此时只缺帖子上下文，消息主链照常可用。
+                  peer: state.extra is ConversationDto
+                      ? state.extra! as ConversationDto
+                      : null,
+                ),
               ),
-            ),
-          ],
-        ),
-      ]),
+            ],
+          ),
+        ],
+      ),
       // 我的：个人中心。
-      StatefulShellBranch(routes: [
-        GoRoute(
-          path: AppRoutes.profile,
-          // [B2-11]：profile-screen 由占位屏转为真页（头部 + 五入口 + 退出登录）。
-          builder: (context, state) => const ProfileScreen(),
-        ),
-      ]),
+      StatefulShellBranch(
+        routes: [
+          GoRoute(
+            path: AppRoutes.profile,
+            // [B2-11]：profile-screen 由占位屏转为真页（头部 + 五入口 + 退出登录）。
+            builder: (context, state) => const ProfileScreen(),
+          ),
+        ],
+      ),
     ],
   ),
   GoRoute(
@@ -278,9 +295,8 @@ final List<RouteBase> _routes = [
     path: AppRoutes.publishSuccess,
     // extra 为提交时的表单快照（`PublishFormState?`），用于算 §9.8 档位；
     // 为空时按 🔴 档展示。
-    builder: (context, state) => PublishSuccessScreen(
-      form: state.extra as PublishFormState?,
-    ),
+    builder: (context, state) =>
+        PublishSuccessScreen(form: state.extra as PublishFormState?),
   ),
   GoRoute(
     path: AppRoutes.contact,

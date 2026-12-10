@@ -1,12 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Modify this file to customize your launch splash screen -->
+<!-- 原生启动底色（冷启动首帧，Flutter 首帧绘制前可见）。
+     只铺品牌主色、不画符号：Flutter 启动页的符号是从 opacity 0 + scale 0.92
+     淡入的，若原生先画出符号，交接瞬间会「符号消失再重新淡入」闪一下。
+     品牌底色与启动页同色，交接即无白屏、无跳变。 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@android:color/white" />
-
-    <!-- You can insert your own image assets here -->
-    <!-- <item>
-        <bitmap
-            android:gravity="center"
-            android:src="@mipmap/launch_image" />
-    </item> -->
+    <item android:drawable="@color/ic_launcher_background" />
 </layer-list>
